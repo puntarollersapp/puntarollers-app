@@ -46,7 +46,7 @@ select auth.uid() is not null and exists(select 1 from public.profiles p where p
 $$;
 create function public.pr_smart_pass_manage(p_action text default 'read',p_credential uuid default null,p_identity uuid default null,p_value boolean default null,p_class uuid default null,p_minutes integer default 30)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare c public.pr_smart_pass_credentials%rowtype; s public.pr_smart_pass_settings%rowtype; cl public.pr_check_classes%rowtype; result jsonb;
+declare c public.pr_smart_pass_credentials%rowtype; s public.pr_smart_pass_settings%rowtype; cl public.pr_check_classes%rowtype; v_result jsonb;
 begin
  if not public.pr_smart_pass_admin() then raise exception 'No autorizado'; end if;
  select * into s from public.pr_smart_pass_settings where singleton for update;
@@ -78,8 +78,8 @@ begin
  'credentials',coalesce((select jsonb_agg(jsonb_build_object('id',i.id,'student_type',case when i.child_id is null then 'adulto' else 'kids' end,'name',coalesce(nullif(trim(concat_ws(' ',p.nombre,p.apellido)),''),k.nombre_confirmado),'photo',case when i.child_id is null then p.foto end,'group',p.grupos,'identity_enabled',i.enabled,'credential',to_jsonb(c2)) order by coalesce(p.nombre,k.nombre_confirmado)) from public.pr_check_ids i left join public.profiles p on p.id=i.profile_id left join public.pr_kids_children k on k.id=i.child_id left join public.pr_smart_pass_credentials c2 on c2.identity_id=i.id and c2.revoked_at is null where i.enabled and (k.id is not null or (p.role='alumno' and not exists(select 1 from public.pr_kids_children kc where kc.treasury_profile_id=p.id)))),'[]'::jsonb),
  'classes',coalesce((select jsonb_agg(to_jsonb(x) order by x.starts_at) from (select id,title,starts_at,ends_at,venue,audience from public.pr_check_classes where is_test and status='scheduled' and ends_at>now() and starts_at<now()+interval '24 hours') x),'[]'::jsonb),
  'artwork',coalesce((select jsonb_agg(side) from public.pr_smart_pass_artwork),'[]'::jsonb),
- 'audit',coalesce((select jsonb_agg(to_jsonb(x) order by x.at desc) from (select at,action,result from public.pr_smart_pass_audit order by at desc limit 20) x),'[]'::jsonb)) into result;
- return result;
+ 'audit',coalesce((select jsonb_agg(to_jsonb(x) order by x.at desc) from (select at,action,result from public.pr_smart_pass_audit order by at desc limit 20) x),'[]'::jsonb)) into v_result;
+ return v_result;
 end $$;
 create function public.pr_smart_pass_art(p_side text,p_data text default null) returns text language plpgsql security definer set search_path='' as $$
 declare v text;
