@@ -48,3 +48,25 @@
 .sp-ring-row{display:flex;gap:14px;align-items:center;margin:12px 0}.sp-ring{width:82px;height:82px;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--lime) var(--progress),#2e2838 0);position:relative;flex:none}.sp-ring:before{content:"";position:absolute;inset:7px;border-radius:50%;background:#17151d}.sp-ring strong{z-index:1;font-size:20px;color:var(--lime);font-weight:900}.sp-progress{height:7px;border-radius:10px;background:#ffffff12;margin:12px 0;overflow:hidden}.sp-progress i{display:block;height:100%;background:linear-gradient(90deg,#a92bff,#daff00);border-radius:10px}.sp-mini-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:14px 0}.sp-mini-cards img{width:100%;aspect-ratio:5/7;object-fit:contain;border-radius:6px;border:1px solid #ffffff26}.sp-module-link{color:var(--lime);font-size:12px;font-weight:850;display:inline-flex;align-items:center;min-height:44px;text-decoration:none}.sp-achievements{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.sp-achievements span{font-size:11px;color:#e3d4ff;padding:7px 9px;background:#a92bff15;border:1px solid #a92bff3a;border-radius:8px}.sp-personal-footer{text-align:center;color:#a9a1b4;font-size:10px;font-weight:800;letter-spacing:.12em;padding:27px 0 0}
 @media(min-width:650px){.sp-performance{grid-template-columns:repeat(2,minmax(0,1fr))}.sp-perf-heading,.sp-performance-module:first-of-type{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.sp-premium *{animation:none!important;transition:none!important}.sp-premium .sp-face:after{display:none}.sp-premium .sp-card{translate:none}}
+
+/* PR TAP receipt: displayed only after the server confirms an authorized scan. */
+.sp-tap-receipt{min-width:0;display:grid;gap:12px;padding:14px 0 0;border-top:1px solid #ffffff14;text-align:left}
+.sp-tap-receipt .sp-card-shell{padding:12px 0;gap:8px}
+.sp-tap-receipt .sp-card-shell .sp-card{max-width:360px}
+.sp-tap-receipt .sp-card-kicker{max-width:360px}
+.sp-attendance-receipt{position:relative;isolation:isolate;overflow:hidden;display:flex;gap:14px;align-items:center;border:1px solid #daff0080;border-radius:20px;padding:18px 14px;background:linear-gradient(125deg,#273511,#17230f 45%,#111a17);box-shadow:0 0 30px #daff0020;color:#daff00;animation:sp-receipt-in .55s .8s both}
+.sp-attendance-receipt:after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(115deg,transparent 28%,#daff002e 49%,transparent 70%);transform:translateX(-110%);animation:sp-receipt-sweep 1.05s 1.05s both}
+.sp-attendance-mark{flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#daff0015;box-shadow:0 0 24px #daff0033;animation:sp-confirm .6s .95s both}
+.sp-attendance-mark svg{width:42px;height:42px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sp-attendance-mark path{stroke-dasharray:40;stroke-dashoffset:40;animation:sp-receipt-check .45s 1.1s forwards}
+.sp-attendance-copy{display:flex;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+.sp-attendance-copy small{font-size:10px;letter-spacing:.15em;font-weight:900}
+.sp-attendance-copy strong{font-size:clamp(18px,5vw,25px);line-height:1.1;font-weight:950;letter-spacing:-.025em}
+.sp-attendance-copy span{font-size:12px;color:#f0f4e9}
+.sp-attendance-copy em{font-size:10px;font-style:normal;color:#c7d4b8;font-weight:700}
+.sp-attendance-receipt.is-duplicate{border-color:#cfb86a80;color:#f3d884;background:linear-gradient(125deg,#302a19,#1a1914);box-shadow:none}
+.sp-attendance-receipt.is-duplicate .sp-attendance-mark{background:#f3d88412;box-shadow:none}
+@keyframes sp-receipt-in{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sp-receipt-sweep{to{transform:translateX(110%)}}
+@keyframes sp-receipt-check{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.sp-tap-receipt *,.sp-tap-receipt *:after{animation:none!important;transition:none!important}.sp-attendance-mark path{stroke-dashoffset:0}.sp-tap-receipt .sp-face:after{display:none}}
