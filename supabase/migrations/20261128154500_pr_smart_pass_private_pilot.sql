@@ -4,14 +4,14 @@ create table public.pr_smart_pass_settings (
   student_enabled boolean not null default false,
   artwork_enabled boolean not null default false,
   attendance_enabled boolean not null default false,
-  class_id uuid references public.pr_check_classes(id),
+  class_id uuid references public.pr_check_classes(id) on delete set null,
   expires_at timestamptz,
   updated_at timestamptz not null default now()
 );
 insert into public.pr_smart_pass_settings(singleton) values(true);
 create table public.pr_smart_pass_credentials (
   id uuid primary key default gen_random_uuid(),
-  identity_id uuid not null references public.pr_check_ids(id) on delete restrict,
+  identity_id uuid not null references public.pr_check_ids(id) on delete cascade,
   token text not null unique default (replace(gen_random_uuid()::text,'-','')||replace(gen_random_uuid()::text,'-','')),
   issued_at timestamptz not null default now(),
   active boolean not null default true,
@@ -32,7 +32,7 @@ create table public.pr_smart_pass_audit (
   at timestamptz not null default now(),
   actor uuid not null,
   action text not null,
-  credential_id uuid references public.pr_smart_pass_credentials(id),
+  credential_id uuid references public.pr_smart_pass_credentials(id) on delete set null,
   class_id uuid references public.pr_check_classes(id),
   result text
 );
