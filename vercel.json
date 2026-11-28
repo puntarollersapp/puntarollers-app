@@ -1,6 +1,20 @@
 {
   "routes": [
-    {"handle": "filesystem"},
-    {"src": "/.*", "dest": "/index.html"}
+    {
+      "src": "/(pass/.*|admin/smart-pass)",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+        "Referrer-Policy": "no-referrer",
+        "Cache-Control": "private, no-store"
+      },
+      "continue": true
+    },
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/.*",
+      "dest": "/index.html"
+    }
   ]
 }
