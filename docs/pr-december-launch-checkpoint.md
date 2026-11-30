@@ -44,3 +44,8 @@ Apertura pública: 01/12/2026 00:00 UY (03:00 UTC). No adelantar.
 9. Auditoría final, sin datos ficticios ni cambios fuera del alcance.
 
 Cada bloque requiere verificación GitHub main, Vercel READY/production, datos y permisos cuando corresponda. No guardar secretos.
+
+### Secret Santa — participación definitiva (30/11/2026)
+- Por decisión del propietario, enviar la carta confirma participación irrevocable: sin edición ni baja posterior por participante. Antes del envío, se puede corregir el borrador; se exige confirmación explícita en el paso final. Quien aún no participó puede cambiar su negativa hasta el cierre.
+- Supabase producción: migración `secret_santa_final_participation_lock`. El dispatcher serializa la escritura mediante el bloqueo existente del evento y rechaza cualquier nuevo guardado de un participante ya confirmado, incluso por las RPC antiguas. Sin cambios de fechas, presupuesto, género ni sorteo.
+- Commit: Lock confirmed Secret Santa letters and participation. Pendiente comprobación de despliegue y primeras inscripciones reales. No se crearon cartas de prueba.
