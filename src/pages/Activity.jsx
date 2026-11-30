@@ -1258,7 +1258,26 @@ export default function Activity() {
         {feedDecember&&<div className="rf-december-priority space-y-5">
           <OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>
           <RollerFeedCommunity onlyAnnouncement initialPosts={socialPosts}/>
-          <section className="rf-season-motion rf-meetup rounded-2xl border border-lime-300/25 bg-gradient-to-r from-[#20301c] to-[#151b20] p-4"><div className="flex items-center gap-3"><span className="rf-meetup-icon text-3xl" aria-hidden="true">🍔</span><div><p className="text-[9px] font-black uppercase tracking-widest text-lime-200">PR · DICIEMBRE AL AIRE LIBRE</p><h2 className="mt-1 text-base font-black text-white">¡Hamburguesada PR!</h2><p className="mt-1 text-xs leading-5 text-white/70">Un domingo de diciembre nos juntamos en un parque al aire libre para compartir hamburguesas, juegos y actividades. Anunciaremos el lugar, la fecha y el horario con anticipación.</p></div></div></section>
+          <section className="rf-season-motion rf-meetup rf-meetup-v2" aria-label="Hamburguesada PR en Parque Indígena">
+            <div className="rf-meetup-sun" aria-hidden="true"/>
+            <div className="rf-meetup-spark rf-meetup-spark-one" aria-hidden="true">✦</div>
+            <div className="rf-meetup-spark rf-meetup-spark-two" aria-hidden="true">✧</div>
+            <div className="rf-meetup-content">
+              <p className="rf-meetup-kicker"><span/> PR · SUMMER MEETUP <span/></p>
+              <div className="rf-meetup-art" aria-hidden="true">
+                <span className="rf-meetup-mini rf-meetup-mini-left">🌿</span>
+                <span className="rf-meetup-icon">🍔</span>
+                <span className="rf-meetup-mini rf-meetup-mini-right">☀️</span>
+              </div>
+              <h2 className="font-display">¡HAMBURGUESADA <span>PR!</span></h2>
+              <p className="rf-meetup-tagline">¡Un domingo diferente con la comunidad!</p>
+              <p className="rf-meetup-place"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Parque Indígena</p>
+              <p className="rf-meetup-description">Hamburguesas, juegos, risas y actividades al aire libre. ¡Vení a compartir un día distinto con Punta Rollers!</p>
+              <div className="rf-meetup-tags" aria-label="Actividades"><span>🍔 Hamburguesas</span><span>🎯 Juegos</span><span>🌳 Aire libre</span></div>
+              <div className="rf-meetup-date"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span><strong>DICIEMBRE 2026</strong><small>Día y horario a confirmar</small></span></div>
+              <p className="rf-meetup-end">Más que patinar, compartir. 💚</p>
+            </div>
+          </section>
           <ConversometroBanner />
         </div>}
 
