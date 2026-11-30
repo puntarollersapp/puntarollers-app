@@ -65,3 +65,17 @@
 @keyframes rfCmFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
 @keyframes rfCmMeter{0%{transform:scaleY(.5)}100%{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){.rf-cm-bubble,.rf-cm-meter i{animation:none}}
+
+/* December editorial banners: motion is decorative, never blocks interaction. */
+.rf-season-motion{position:relative;isolation:isolate;overflow:hidden}
+.rf-season-motion::before,.rf-cm-banner::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(112deg,transparent 28%,rgba(255,235,170,.10) 47%,transparent 64%);transform:translateX(-125%);animation:rfSeasonSweep 8s ease-in-out infinite;z-index:0}
+.rf-season-motion>*{position:relative;z-index:1}
+.rf-gold-announcement::after{content:"✦";position:absolute;right:13px;top:42px;color:#e7c88c;opacity:.45;pointer-events:none;animation:rfSeasonSpark 4s ease-in-out infinite}
+.rf-meetup::before{background:linear-gradient(112deg,transparent 28%,rgba(201,255,128,.09) 47%,transparent 64%);animation-delay:1.6s}
+.rf-meetup-icon{display:inline-block;flex-shrink:0;animation:rfMeetupFloat 3.6s ease-in-out infinite}
+.rf-reaction-spark{position:absolute;pointer-events:none;left:50%;top:-6px;white-space:nowrap;color:#ffd789;z-index:3;animation:rfReactionSpark .85s ease-out both}
+@keyframes rfSeasonSweep{0%,20%{transform:translateX(-125%)}65%,100%{transform:translateX(125%)}}
+@keyframes rfSeasonSpark{0%,100%{opacity:.2;transform:scale(.85)}50%{opacity:.65;transform:scale(1.15) rotate(12deg)}}
+@keyframes rfMeetupFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+@keyframes rfReactionSpark{0%{opacity:1;transform:translate(-50%,0) scale(.55)}45%{opacity:1;transform:translate(-50%,-16px) scale(1.15)}100%{opacity:0;transform:translate(-50%,-34px) scale(.85)}}
+@media(prefers-reduced-motion:reduce){.rf-season-motion::before,.rf-season-motion::after,.rf-cm-banner::before,.rf-meetup-icon,.rf-reaction-spark{animation:none!important}.rf-season-motion::before,.rf-season-motion::after,.rf-cm-banner::before,.rf-reaction-spark{display:none}}
