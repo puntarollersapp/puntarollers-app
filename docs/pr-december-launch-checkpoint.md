@@ -14,7 +14,9 @@ Apertura pública: 01/12/2026 00:00 UY (03:00 UTC). No adelantar.
 - Segunda corrección visual (30/11): nuevo botón global Publicar en PR, conserva editor y permisos; banner Hamburguesada PR centrado y animado, Parque Indígena confirmado por propietario, día y horario a confirmar. No cambia fecha de apertura ni lógica de publicación. Commit: Modernize PR composer launcher and summer meetup invitation.
 - Segundo despliegue confirmado READY production: 4599fd7c56daf10a2ec3495e5882f8cdbfe967d2, dpl_934Jn4kcrFYNApq6FrqQdZKPfgmW. Propietario aprobó el rediseño y solicitó mantener Collectibles fijo durante el scroll.
 - Tercera corrección: se eliminó IntersectionObserver/MutationObserver del acceso flotante para restaurar la posición fija y animación original en RollerFeed. Commit: Keep Collectibles shortcut fixed throughout RollerFeed scrolling.
-- Pendiente: verificar tercer despliegue y confirmar visualmente el acceso fijo con el propietario; luego PR Tareas. No declarar pruebas móviles ni notificaciones reales sin evidencia.
+- Tercer despliegue confirmado READY production: 701d3a782d410d3247c533b0702e297f70d10f0a, dpl_8qsNwdgfYVkjBJxF1dU1XN6JdjHu.
+- Cuarta corrección visual solicitada: cabecera RollerFeed primera, perfiles en línea debajo, botón Publicar en PR compacto a la derecha del bloque En línea; se conserva editor global único, permisos y vista privada. Otras rutas conservan su botón original. Commit: Prioritize RollerFeed masthead and compact its composer launcher.
+- Pendiente: verificar cuarto despliegue y revisión visual del propietario; luego PR Tareas. No declarar pruebas móviles ni notificaciones reales sin evidencia.
 
 ## Próxima acción (solo después de aprobación del propietario)
 1. PR Tareas: volver a auditar padrón y elegibilidad; preparar seis deberes por alumno sin duplicar ni tocar noviembre, B1 individuales sin Strava, B3 adaptativos. Última auditoría informada: 41 B1, 39 B3, 0 planes diciembre; verificar cifras actuales. Ciclo privado y automatización de apertura pendientes de verificar/crear.

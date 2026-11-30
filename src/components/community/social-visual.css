@@ -109,3 +109,16 @@
 @keyframes prLaunchSheen{0%,67%{transform:translateX(-120%)}90%,100%{transform:translateX(120%)}}
 @media(max-width:380px){.pr-social-launch{gap:8px;padding:10px}.pr-social-launch-icon{width:40px;height:40px}.pr-social-launch-kicker{font-size:7px;letter-spacing:.04em}.pr-social-launch-copy strong{font-size:22px}.pr-social-launch-preview{font-size:8px;padding:3px 4px}.pr-social-launch-sub{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.pr-social-launch,.pr-social-launch::before{animation:none!important;transition:none!important;transform:none!important}.pr-social-launch::before{display:none}}
+
+/* RollerFeed: compact composer in the online panel, not a separate masthead. */
+.pr-social-launch.pr-social-launch-compact{width:auto;min-height:44px;padding:5px 9px 5px 5px;gap:6px;border-radius:13px;box-shadow:0 4px 14px #ff005526,inset 0 1px 0 #ffb6ce42}
+.pr-social-launch-compact .pr-social-launch-icon{width:32px;height:32px;border-radius:9px}
+.pr-social-launch-compact .pr-social-launch-icon svg{width:21px;height:21px}
+.pr-social-launch-compact .pr-social-launch-copy{gap:1px;flex:none}
+.pr-social-launch-compact .pr-social-launch-copy strong{font-size:16px;white-space:nowrap}
+.pr-social-launch-compact .pr-social-launch-kicker,.pr-social-launch-compact .pr-social-launch-sub{display:none}
+.pr-social-launch-compact .pr-social-launch-end{gap:0;justify-items:center}
+.pr-social-launch-compact .pr-social-launch-end svg{width:14px;height:14px}
+.pr-social-launch-compact:has(.pr-social-launch-preview) .pr-social-launch-end svg{display:none}
+.pr-social-launch-compact .pr-social-launch-preview{font-size:8px;line-height:1.2;padding:3px 4px;white-space:normal;text-align:center;max-width:40px}
+@media(max-width:380px){.pr-social-launch.pr-social-launch-compact{gap:5px;padding-right:6px}.pr-social-launch-compact .pr-social-launch-copy strong{font-size:15px}.pr-social-launch-compact .pr-social-launch-icon{width:30px;height:30px}}

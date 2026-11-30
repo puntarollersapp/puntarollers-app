@@ -1,5 +1,5 @@
 import ProfileAccessory from '../components/ProfileAccessory'
-import {SocialDaily,useSocialStatus} from '../components/community/PRSocial2'
+import {SocialDaily,SocialLaunchButton,useSocialStatus} from '../components/community/PRSocial2'
 import RollerFeedOnline from '../components/RollerFeedOnline'
 import RollerFeedNotifications from '../components/RollerFeedNotifications'
 import PRWeather from '../components/PRWeather'
@@ -1233,7 +1233,6 @@ export default function Activity() {
   return (
     <AppLayout title="RollerFeed ⚡️">
       <div className={"pr-page pr-desktop-feed space-y-5 animate-page-enter "+(socialVisualStatus?.enabled?"pr-social-first":"")+(feedDecember?" rf-december-layout":"")}>
-        <RollerFeedOnline/>
         <section className="rf-hero relative overflow-hidden rounded-[30px] border border-[#FF0055]/25 bg-[#0D0303] px-5 py-6 text-center shadow-[0_22px_60px_rgba(0,0,0,.48)] sm:p-7">
           <RollerFeedNotifications />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,0,85,.08),transparent_65%),radial-gradient(ellipse_at_50%_100%,rgba(187,255,31,.035),transparent_55%)]" />
@@ -1254,6 +1253,7 @@ export default function Activity() {
             </div>
           </div>
         </section>
+        <RollerFeedOnline action={socialVisualStatus?.enabled?<SocialLaunchButton status={socialVisualStatus} compact/>:null}/>
 
         {feedDecember&&<div className="rf-december-priority space-y-5">
           <OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>
