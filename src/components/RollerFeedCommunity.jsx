@@ -34,7 +34,7 @@ const DECEMBER_ANNOUNCEMENT='b8ac2026-1201-4a11-9c01-5f6d073bd301'
 const DECEMBER_ARCHIVED=new Set(['f1dcc6fb-596b-4a35-bf85-e6718ba8dabc','5dab45cb-6b3e-45ce-b6d3-100ec0ec4953','6fc7e455-8856-4f25-a5e4-e114ea81bf36'])
 const DECEMBER_GOLD_CARD='rf-season-motion rf-gold-announcement relative isolate overflow-hidden rounded-[26px] border border-[#D4B477]/50 shadow-xl'
 const DECEMBER_RESULTS=[
-  {icon:'🎄',title:'Rolleada navideña',place:'Piriápolis',detail:'Miércoles 23 de diciembre · 20:00 h',description:'Punta Rollers × Piria Rollers. ¡Nos encontramos para celebrar la Navidad sobre ruedas!',christmas:true},
+  {icon:'🎄',title:'Rolleada navideña',place:'Skatepark de Piriápolis',detail:'Frente a la Terminal de Ómnibus · Miércoles 23 de diciembre · 20:00 h',description:'Punta Rollers × Piria Rollers. ¡Nos encontramos para celebrar la Navidad sobre ruedas!',christmas:true},
   {icon:'✨',title:'Rolleada de Año Nuevo',place:'A confirmar',description:'Próximamente anunciaremos fecha, horario y lugar.'},
   {icon:'🥂',title:'Fiesta de fin de año',place:'Enero 2027',detail:'En salón · Sin vestimenta de gala',description:'Tal como eligió la mayoría.'},
 ]
