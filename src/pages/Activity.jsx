@@ -12,7 +12,7 @@ import {useProfileVisualRefresh} from '../lib/profileAccessories'
 import { supabase } from '../lib/supabase'
 import RollerFeedComments from '../components/RollerFeedComments'
 import RollerFeedSeasonal from '../components/RollerFeedSeasonal'
-import RollerFeedCommunity from '../components/RollerFeedCommunity'
+import RollerFeedCommunity, { ConversometroBanner } from '../components/RollerFeedCommunity'
 import '../styles/rollerfeed-hero.css'
 import { loadActiveMoments, timeLeft } from '../lib/moments'
 import VerifiedBadge from '../components/VerifiedBadge'
@@ -1257,6 +1257,7 @@ export default function Activity() {
         {feedDecember&&<div className="rf-december-priority space-y-5">
           <OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>
           <div id="rollerfeed-votaciones" className="scroll-mt-36"><RollerFeedSeasonal section="polls" /></div>
+          <ConversometroBanner />
         </div>}
 
         {!socialVisualStatus?.enabled&&<button type="button" onClick={()=>socialVisualStatus?.enabled?window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind:'choose'}})):window.dispatchEvent(new Event('pr-social-open-composer'))} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-[#FF0055]/35 bg-[#FF0055]/[.09] px-4 py-3 text-left text-white"><span className="text-sm font-bold">¿Qué querés compartir hoy?</span><span className="shrink-0 rounded-xl bg-[#FF0055] px-3 py-2 text-xs font-black">＋ Publicar</span></button>}
@@ -1347,7 +1348,7 @@ export default function Activity() {
 
         </div>
         <div className="pr-feed-desktop-main">
-        <RollerFeedCommunity initialPosts={socialPosts} albums={shifterAlbums} showConversometro={feedDecember} />
+        <RollerFeedCommunity initialPosts={socialPosts} albums={shifterAlbums} />
 
         <section id="rollerfeed-actividades" className="scroll-mt-36">
           <div className="flex items-end justify-between gap-4 mb-3">
