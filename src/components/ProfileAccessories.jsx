@@ -10,19 +10,30 @@ export default function ProfileAccessories({profile}){
  const equipped=useEquippedAccessory(id)
  const [open,setOpen]=useState(false),[catalog,setCatalog]=useState([]),[owned,setOwned]=useState([]),[chosen,setChosen]=useState(null)
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(''),[now,setNow]=useState(Date.now)
+ const allowed=accessoryAccess(user,now)
  useEffect(()=>{const update=()=>setNow(Date.now());const t=setInterval(update,30000);window.addEventListener('focus',update);return()=>{clearInterval(t);window.removeEventListener('focus',update)}},[])
  useEffect(()=>{
-  if(!accessoryAccess(user,now)||!id||profile?.id!==id)return
-  let active=true
-  setLoading(true);setError('')
-  supabase.rpc('pr_accessories_sync_my').then(({error})=>{if(error)throw error;return Promise.all([supabase.from('pr_accessory_catalog').select('code,title,asset_file,unlock_description').eq('enabled',true).order('sort_order'),supabase.from('pr_accessory_grants').select('accessory_code').eq('profile_id',id)])}).then(([c,g])=>{
-   if(!active)return
-   if(c.error||g.error){setError('No pudimos cargar tus accesorios.');setCatalog([]);setOwned([])}
-   else{setCatalog(c.data||[]);setOwned((g.data||[]).map(r=>r.accessory_code))}
-   setLoading(false)
-  }).catch(()=>{if(active){setError('Error de conexión.');setLoading(false)}})
-  return()=>{active=false}
- },[open,id,profile?.id,accessoryAccess(user,now)])
+  if(!allowed||!id||profile?.id!==id)return
+  let active=true,running=false
+  async function load(){
+   if(!active||running||document.visibilityState==='hidden')return
+   running=true
+   try{
+    const sync=await supabase.rpc('pr_accessories_sync_my')
+    if(sync.error)throw sync.error
+    const [c,g]=await Promise.all([supabase.from('pr_accessory_catalog').select('code,title,asset_file,unlock_description').eq('enabled',true).order('sort_order'),supabase.from('pr_accessory_grants').select('accessory_code').eq('profile_id',id)])
+    if(!active)return
+    if(c.error||g.error)throw c.error||g.error
+    setCatalog(c.data||[]);setOwned((g.data||[]).map(r=>r.accessory_code));setError('')
+   }catch{if(active)setError('No pudimos actualizar tus accesorios.')}
+   finally{running=false;if(active)setLoading(false)}
+  }
+  setLoading(true);load()
+  const timer=setInterval(load,60000)
+  window.addEventListener('focus',load);document.addEventListener('visibilitychange',load)
+  return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',load);document.removeEventListener('visibilitychange',load)}
+ },[open,id,profile?.id,allowed])
+ useEffect(()=>{setCatalog([]);setOwned([]);setChosen(null);setOpen(false)},[id])
  if(!accessoryAccess(user,now)||!id||profile?.id!==id)return null
  async function equip(code){
   if(busy||!owned.includes(code)&&code!==null)return
