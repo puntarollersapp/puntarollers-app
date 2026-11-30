@@ -18,3 +18,28 @@ export function useDecemberNavigation(adminPreview=false) {
   },[adminPreview])
   return active
 }
+
+// The November campaigns expire permanently at the real December boundary,
+// independently of the administrator's early navigation preview.
+export function campaignSeason(now=Date.now()){
+ return now<DECEMBER_NAV_START?'november':now<DECEMBER_NAV_END?'december':null
+}
+export function useCampaignSeason(){
+ const [season,setSeason]=useState(()=>campaignSeason())
+ useEffect(()=>{
+  let boundary
+  const refresh=()=>{
+   clearTimeout(boundary)
+   const now=Date.now()
+   setSeason(campaignSeason(now))
+   const next=now<DECEMBER_NAV_START?DECEMBER_NAV_START:now<DECEMBER_NAV_END?DECEMBER_NAV_END:null
+   if(next)boundary=setTimeout(refresh,Math.min(2147483647,Math.max(1,next-now)))
+  }
+  refresh()
+  const timer=setInterval(refresh,15000)
+  window.addEventListener('focus',refresh)
+  document.addEventListener('visibilitychange',refresh)
+  return()=>{clearTimeout(boundary);clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
+ },[])
+ return season
+}
