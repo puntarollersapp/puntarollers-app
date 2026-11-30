@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate ,Link} from 'react-router-dom'
 import { isSantaAudience, isDecemberNavigation } from '../lib/prDecemberNavigation'
 import AppLayout from '../layouts/AppLayout'
 import { SantaAtmosphere, SantaWorkshop, SantaCount, SantaLetterStory, SantaRevealStory } from '../components/SecretSantaStory'
@@ -51,7 +51,7 @@ export default function SecretSanta(){
  <Countdown title="REVELACIÓN DEL AMIGO INVISIBLE" start={start} end={e.reveal_at} now={now} done={drawn||e.status==='finished'}/><Countdown title="ENTREGA DE REGALOS" start={e.reveal_at||start} end={e.delivery_at} now={now} done={e.status==='finished'}/>
  {preview&&<section className="rounded-xl border border-amber-200/20 p-4"><button onClick={()=>setStory('demo-reveal')} className="min-h-12 w-full rounded-xl bg-amber-200 p-3 font-bold text-black">Probar apertura del regalo (demo)</button></section>}
  </>}
- {data?.admin&&<details className="rounded-2xl border border-white/15 bg-[#181a20] p-4"><summary className="cursor-pointer text-sm font-bold text-amber-200">Configuración administrativa · Solo vos</summary><div className="mt-3"><AdminSanta data={data} onSave={action} busy={busy}/></div></details>}
+ {user?.id==='admin-claudio'&&data?.admin&&<Link to="/admin/secret-santa" className="block rounded-2xl border border-amber-200/30 bg-[#181a20] p-4 text-center text-sm font-bold text-amber-200">Abrir administración de Amigo Invisible →</Link>}
  {story==='letter'&&open&&<SantaLetterStory initial={letter} requireAdult={data?.adult_confirmation_required} onSend={sendStory} onClose={()=>setStory(null)}/>}
  {story==='demo-letter'&&preview&&<SantaLetterStory initial={empty} demo requireAdult={false} onClose={()=>setStory(null)}/>}
  {story==='reveal'&&drawn&&participating&&<SantaRevealStory recipient={recipient} onOpen={revealStory} onClose={()=>setStory(null)}/>}
