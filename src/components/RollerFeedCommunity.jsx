@@ -59,7 +59,7 @@ export default function RollerFeedCommunity({ initialPosts = [], albums = [], sh
         try{
           const {data,error:loadError}=await supabase.rpc('community_social_feed')
           if(loadError)setError(previous=>previous||'No se pudieron actualizar las publicaciones. Intentá de nuevo.')
-          else{const next=Array.isArray(data)?data:[];const id=targetId.current;if(id&&!next.some(p=>p.id===id)){const {data:target,error:targetError}=await supabase.rpc('community_social_post',{p_post_id:id});if(targetError)throw targetError;if(targetId.current===id){if(Array.isArray(target)&&target.length)next.push(target[0]);setTargetUnavailable(!target?.length)}}else setTargetUnavailable(false);setPosts(previous=>JSON.stringify(previous)===JSON.stringify(next)?previous:next);setError('')}
+          else{const next=Array.isArray(data)?data:[];const id=onlyAnnouncement?DECEMBER_ANNOUNCEMENT:targetId.current;if(id&&!next.some(p=>p.id===id)){const {data:target,error:targetError}=await supabase.rpc('community_social_post',{p_post_id:id});if(targetError)throw targetError;if(onlyAnnouncement||targetId.current===id){if(Array.isArray(target)&&target.length)next.push(target[0]);setTargetUnavailable(!target?.length)}}else setTargetUnavailable(false);setPosts(previous=>JSON.stringify(previous)===JSON.stringify(next)?previous:next);setError('')}
         }catch{setError('No se pudieron actualizar las publicaciones. Intentá de nuevo.')}
         setLoaded(true)
       }while(refreshAgain.current)
