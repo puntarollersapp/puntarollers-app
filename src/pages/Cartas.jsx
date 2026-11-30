@@ -11,7 +11,7 @@ import { albumSlots } from '../lib/prCollectiblesArt'
 
 const TABS = [['todas','Todas'],['plata','Classic'],['holo','Prism'],['oro','Gold'],['ruby','Rubí'],['diamond','Diamond'],['navidad','Limited Edition']]
 const RARITY_TONE={plata:"#d2d5e3",holo:"#74d5ef",oro:"#f6cc72",ruby:"#ff6c95",diamond:"#b9e7ff",navidad:"#cbb5ff"}
-const EMPTY = { loading: true, error: '', badges: [], grants: [], metrics: {}, previewEligible: [] }
+const EMPTY = { hasSnapshot: false, loading: true, error: '', badges: [], grants: [], metrics: {}, previewEligible: [] }
 export default function Cartas() {
   const { user } = useAuth()
   const allowed = useCardsAccess(user)
@@ -28,30 +28,36 @@ export default function Cartas() {
   const motionRequest=useRef(null)
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
-  const [retry, setRetry] = useState(0)
+  const refreshRef = useRef(null)
   const closeRef = useRef(null)
   const openerRef = useRef(null)
 
   useEffect(() => {
     setState(EMPTY); setOpen(null)
     if (!uid || !allowed) return undefined
-    let live = true
-    ;(async () => {
+    let live = true, inFlight = false
+    async function load() {
+      if (!live || inFlight || document.visibilityState === 'hidden') return
+      inFlight = true
       try {
-        const sync=await supabase.rpc('pr_collectibles_sync_my_cards')
+        const sync=await supabase.rpc('pr_collectibles_sync_my_cards').catch(()=>({error:true}))
         const [b,g]=await Promise.all([
           supabase.from('actividad_pr').select('id,titulo,descripcion,fecha,creado_por_nombre').eq('alumno_id',uid).eq('tipo','Insignia').or('eliminado.is.null,eliminado.eq.false').order('fecha',{ascending:false}),
           supabase.from('pr_collectibles_grants').select('card_code,granted_at,reason,source').eq('profile_id',uid),
         ])
-        if(b.error)throw b.error
-        const errors=[sync.error?'No se pudo sincronizar el progreso.':null,g.error?'No se pudieron leer las entregas.':null].filter(Boolean)
-        if(live)setState({loading:false,error:errors.join(' '),badges:b.data||[],grants:g.data||[],metrics:sync.error?{}:sync.data?.metrics||{},previewEligible:sync.data?.preview?sync.data.eligible_numbers||[]:[]})
-      } catch (e) {
-        if (live) setState({ ...EMPTY, loading: false, error: 'No se pudieron cargar tus cartas. Probá de nuevo.' })
-      }
-    })()
-    return () => { live = false }
-  }, [uid, allowed, retry])
+        const errors=[sync.error?'No se pudo sincronizar el progreso.':null,b.error?'No se pudieron leer las insignias.':null,g.error?'No se pudieron leer las entregas.':null].filter(Boolean)
+        if(live)setState(prev=>({...prev,loading:false,error:errors.join(' '),hasSnapshot:prev.hasSnapshot||(!b.error&&!g.error),badges:b.error?prev.badges:b.data||[],grants:g.error?prev.grants:g.data||[],metrics:sync.error?prev.metrics:sync.data?.metrics||{},previewEligible:sync.error?prev.previewEligible:sync.data?.preview?sync.data.eligible_numbers||[]:[]}))
+      } catch {
+        if (live) setState(prev=>({...prev,loading:false,error:'No se pudieron actualizar tus cartas. Probá de nuevo.'}))
+      } finally { inFlight=false }
+    }
+    refreshRef.current=load
+    load()
+    const timer=window.setInterval(load,60000)
+    window.addEventListener('focus',load)
+    document.addEventListener('visibilitychange',load)
+    return () => { live=false; refreshRef.current=null; window.clearInterval(timer); window.removeEventListener('focus',load); document.removeEventListener('visibilitychange',load) }
+  }, [uid, allowed])
   const cards=useMemo(()=>buildCollectibles(state),[state])
   const owned=cards.filter(c=>!c.locked).length
   const permanent=cards.filter(c=>c.countsTowardMain&&!c.locked).length
@@ -86,7 +92,7 @@ export default function Cartas() {
     const prev = document.body.style.overflow; document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
     return () => { document.removeEventListener('keydown', k); document.body.style.overflow = prev }
-  }, [current])
+  }, [current?.id])
   async function save() {
     if (busy || !current || current.locked) return
     setBusy(true); setMsg('Preparando imagen…')
@@ -122,14 +128,14 @@ export default function Cartas() {
             className="prc-filter">{l}</button>)}
         </div>
         <p className="text-xs text-white/60" aria-live="polite">{tab==='todas'?`${total} espacios · orden oficial 001–050`:`${shown.length} espacios de esta rareza · numeración original`}</p>
-        {state.error && <div className="rounded-2xl bg-rose-500/15 px-4 py-3 text-xs text-rose-200" role="alert">{state.error} <button type="button" onClick={() => setRetry(v => v + 1)} className="ml-2 font-bold underline">Reintentar</button></div>}
+        {state.error && <div className="rounded-2xl bg-rose-500/15 px-4 py-3 text-xs text-rose-200" role="alert">{state.error} <button type="button" onClick={() => refreshRef.current?.()} className="ml-2 font-bold underline">Reintentar</button></div>}
         {state.loading ? (
           <div className="grid grid-cols-2 justify-items-center gap-x-3 gap-y-6">{[0,1,2,3].map(i => <div key={i} className="aspect-[5/7] w-full max-w-[190px] animate-pulse rounded-[22px] bg-white/[.05]"/>)}</div>
         ) : shown.length ? (
           <div className="grid grid-cols-2 justify-items-center gap-x-3 gap-y-6">
             {shown.map(c => <div key={c.id} className="flex w-full min-w-0 flex-col items-center gap-2"><HoloCard size="grid" rarity={c.rarity} title={c.title} subtitle={c.subtitle} art={c.art} frontArt={c.frontArt} backArt={c.backArt} upcoming={c.upcoming} emoji={c.emoji} number={c.number} total={c.total} locked={viewLocked(c)} onClick={() => openCard(c.id)}/><span className="text-[10px] font-bold tabular-nums tracking-widest text-white/55">PR-{String(c.number).padStart(3,'0')}</span>{!viewLocked(c)?<button type="button" className="prc-open-card" aria-label={'Ver '+c.title+' en grande con efecto holográfico'} onClick={()=>openCard(c.id)}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/></svg><span>VER EN GRANDE</span><span className="prc-open-spark" aria-hidden="true">✦</span></button>:<button type="button" className="prc-slot-details" aria-label={'Ver detalles de '+c.title} onClick={()=>openCard(c.id)}>{c.upcoming?'Próximamente · info':'Cómo conseguirla'} <span aria-hidden="true">›</span></button>}</div>)}
           </div>
-        ) : !state.error && (
+        ) : (state.hasSnapshot || !state.error) && (
           <section className="rounded-[28px] border border-white/[.08] bg-white/[.025] p-6 text-center">
             <div className="mx-auto grid h-16 w-16 place-items-center rounded-[22px] bg-white/[.06] text-3xl">🃏</div>
             <h2 className="mt-4 text-xl font-black text-white">{cards.length ? 'No tenés cartas de este tipo todavía' : 'Tu colección empieza acá'}</h2>
