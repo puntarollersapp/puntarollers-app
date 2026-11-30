@@ -34,10 +34,47 @@ const DECEMBER_ANNOUNCEMENT='b8ac2026-1201-4a11-9c01-5f6d073bd301'
 const DECEMBER_ARCHIVED=new Set(['f1dcc6fb-596b-4a35-bf85-e6718ba8dabc','5dab45cb-6b3e-45ce-b6d3-100ec0ec4953','6fc7e455-8856-4f25-a5e4-e114ea81bf36'])
 const DECEMBER_GOLD_CARD='rf-season-motion rf-gold-announcement relative isolate overflow-hidden rounded-[26px] border border-[#D4B477]/50 shadow-xl'
 const DECEMBER_RESULTS=[
-  {icon:'🎄',title:'Rolleada navideña',place:'Piriápolis',description:'Una actividad en conjunto que compartiremos sobre ruedas.'},
-  {icon:'✨',title:'Rolleada de Año Nuevo',place:'Punta del Este',description:'Despedimos el año juntos sobre ruedas.'},
+  {icon:'🎄',title:'Rolleada navideña',place:'Piriápolis',detail:'Miércoles 23 de diciembre · 20:00 h',description:'Punta Rollers × Piria Rollers. ¡Nos encontramos para celebrar la Navidad sobre ruedas!',christmas:true},
+  {icon:'✨',title:'Rolleada de Año Nuevo',place:'A confirmar',description:'Próximamente anunciaremos fecha, horario y lugar.'},
   {icon:'🥂',title:'Fiesta de fin de año',place:'Enero 2027',detail:'En salón · Sin vestimenta de gala',description:'Tal como eligió la mayoría.'},
 ]
+function ChristmasRSVP({preview=false}){
+  const [data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[expanded,setExpanded]=useState(false)
+  const generation=useRef(0),saving=useRef(false)
+  async function load(answer=null){
+    if(preview||saving.current)return
+    const current=++generation.current
+    if(answer!==null){saving.current=true;setBusy(true)}
+    setError('')
+    try{
+      const result=await supabase.rpc('pr_christmas_2026_rsvp',{p_attending:answer})
+      if(result.error)throw result.error
+      if(current===generation.current)setData(result.data)
+    }catch{if(current===generation.current)setError('No pudimos actualizar las confirmaciones. Intentá nuevamente.')}
+    finally{if(answer!==null){saving.current=false;setBusy(false)}}
+  }
+  useEffect(()=>{
+    if(preview)return
+    load()
+    const refresh=()=>{if(document.visibilityState==='visible')load()}
+    const timer=window.setInterval(refresh,30000)
+    window.addEventListener('focus',refresh)
+    document.addEventListener('visibilitychange',refresh)
+    return()=>{generation.current++;window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
+  },[preview])
+  const people=data?.people||[],count=data?.count
+  return <div className="mt-4 w-full rounded-2xl border border-emerald-300/20 bg-[#08231d]/80 p-3 text-center sm:p-4">
+    <p className="text-[10px] font-black uppercase tracking-[.16em] text-emerald-200">¿Te sumás?</p>
+    {preview?<p className="mt-2 text-xs text-white/60">Las confirmaciones se habilitan el 1 de diciembre.</p>:<>
+      {data&&<p aria-live="polite" className="mt-2 text-sm font-bold text-white">{count===0?'Sé el primero en sumarte':count+' '+(count===1?'persona confirmó':'personas confirmaron')+' que asistirán'}</p>}
+      {people.length>0&&<div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="Perfiles que confirmaron y permiten mostrar su foto">{(expanded?people:people.slice(0,8)).map(p=><Link key={p.id} to={'/app/comunidad/perfil/'+p.id} title={[p.nombre,p.apellido].filter(Boolean).join(' ')} aria-label={[p.nombre,p.apellido].filter(Boolean).join(' ')} className="rounded-full border-2 border-emerald-300/45"><ProfileAvatar profile={p} className="h-9 w-9" badge={false}/></Link>)}{people.length>8&&<button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)} className="rounded-full border border-emerald-200/30 px-2.5 py-2 text-[11px] font-bold text-emerald-200">{expanded?'Ver menos':'+'+(people.length-8)}</button>}</div>}
+      <button type="button" aria-pressed={Boolean(data?.attending)} disabled={!data?.open||busy||Boolean(error)} onClick={()=>load(!data.attending)} className={'mt-4 w-full rounded-xl border px-3 py-3 text-sm font-black transition active:scale-[.98] disabled:opacity-50 '+(data?.attending?'border-emerald-300/50 bg-emerald-300/10 text-emerald-200':'border-emerald-300 bg-emerald-300 text-[#08231d]')}>{busy?'Guardando…':data?.attending?'✓ Asistiré · Cancelar':data&&!data.open?'Confirmaciones cerradas':'Asistir'}</button>
+      {!data&&!error&&<p role="status" className="mt-2 text-[11px] text-white/50">Cargando confirmaciones…</p>}
+      {error&&<div role="alert" className="mt-2 text-xs text-amber-200">{error} <button type="button" onClick={()=>load()} className="font-bold underline">Reintentar</button></div>}
+      {data&&people.length<count&&<p className="mt-2 text-[10px] text-white/45">Las fotos se muestran según la privacidad de cada perfil.</p>}
+    </>}
+  </div>
+}
 function DecemberResultsEditorial({post,preview=false}){
   return <div className="rf-results-editorial">
     <div className="rf-results-kicker"><span aria-hidden="true">✦</span> Punta Rollers · Comunicado oficial <span aria-hidden="true">✦</span></div>
@@ -48,17 +85,19 @@ function DecemberResultsEditorial({post,preview=false}){
       <p>En base a sus votos, confirmamos lo siguiente:</p>
     </header>
     <div className="rf-results-grid">
-      {DECEMBER_RESULTS.map((item,index)=><section key={item.title} className="rf-results-event">
+      {DECEMBER_RESULTS.map((item,index)=><section key={item.title} className="rf-results-event" style={item.christmas?{gridColumn:"1 / -1",background:"linear-gradient(150deg,#17382c,#171b15 65%,#38241b)",padding:"18px",borderColor:"rgba(167,243,208,.28)"}:undefined}>
         <span className="rf-results-index" aria-hidden="true">0{index+1}</span>
         <span className="rf-results-icon" aria-hidden="true">{item.icon}</span>
+        {item.christmas&&<p className="mb-2 text-[10px] font-black uppercase tracking-[.16em] text-emerald-200">Evento confirmado</p>}
         <h3 className="font-display">{item.title}</h3>
         <p className="rf-results-place font-display">{item.place}</p>
         {item.detail&&<p className="rf-results-detail">{item.detail}</p>}
         <p className="rf-results-description">{item.description}</p>
+        {item.christmas&&<ChristmasRSVP preview={preview}/>}
       </section>)}
     </div>
     <footer className="rf-results-footer">
-      <p>Próximamente anunciaremos las fechas, horarios y detalles de cada encuentro.</p>
+      <p>Próximamente anunciaremos los detalles pendientes de los demás encuentros.</p>
       <strong>¡Nos esperan muchos momentos juntos sobre ruedas!</strong>
     </footer>
     {preview&&<p className="rf-results-preview">Vista privada · Publicación programada para el 1 de diciembre.</p>}
