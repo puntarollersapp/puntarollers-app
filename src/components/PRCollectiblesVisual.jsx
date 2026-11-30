@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router-dom'
 import { createPortal } from 'react-dom'
+import { useEffect, useState } from 'react'
 import { useCardsAccess } from '../lib/cartas'
 import { DECEMBER_NAV_START } from '../lib/prDecemberNavigation'
 import './PRCollectiblesVisual.css'
@@ -24,10 +25,23 @@ export function CollectiblesBanner({user}) {
 export function PRSideShortcut({user}) {
  const allowed=useCardsAccess(user)
  const {pathname}=useLocation()
+ const [announcementVisible,setAnnouncementVisible]=useState(false)
+ useEffect(()=>{
+   if(pathname!=='/app/actividad'){setAnnouncementVisible(false);return}
+   if(typeof IntersectionObserver==='undefined'){setAnnouncementVisible(true);return}
+   let target=null
+   const observer=new IntersectionObserver(entries=>{const entry=entries.find(item=>item.target===target);if(entry)setAnnouncementVisible(entry.isIntersecting)},{rootMargin:'12px 0px 12px 0px'})
+   const sync=()=>{const next=document.querySelector('#rollerfeed-votaciones .rf-gold-announcement');if(next===target)return;if(target)observer.unobserve(target);target=next;if(target){setAnnouncementVisible(true);observer.observe(target)}else setAnnouncementVisible(false)}
+   const mutations=new MutationObserver(sync)
+   const main=document.querySelector('main')
+   if(main)mutations.observe(main,{childList:true,subtree:true})
+   sync()
+   return()=>{observer.disconnect();mutations.disconnect()}
+ },[pathname])
  const visible=pathname.startsWith('/app/')&&!/^\/app\/(?:rollermap|mensajes|comunidad)(?:\/|$)/.test(pathname)
  if(!visible||typeof document==='undefined')return null
  if(allowed){
-   if(pathname.startsWith('/app/cartas'))return null
+   if(pathname.startsWith('/app/cartas')||(pathname==='/app/actividad'&&announcementVisible))return null
    return createPortal(<Link to="/app/cartas" className="prc-side" aria-label="Abrir mi álbum PR Collectibles"><span className="prc-side-card"><img src={root+'PR-BACK.png'} alt="" draggable="false" decoding="async"/><span className="prc-side-sheen"/></span></Link>,document.body)
  }
  if(Date.now()>=DECEMBER_NAV_START||pathname==='/app/conversometro')return null
