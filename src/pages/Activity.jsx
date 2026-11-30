@@ -1352,6 +1352,7 @@ export default function Activity() {
         <RollerFeedCommunity initialPosts={socialPosts} albums={shifterAlbums} cleanDecember={feedDecember} />
         {feedDecember&&<details id="rollerfeed-novedades" className="scroll-mt-36 rounded-2xl border border-white/10 p-3"><summary className="cursor-pointer text-xs font-bold text-white/70">Novedades y comunicados anteriores</summary><div className="mt-3"><RollerFeedSeasonal section="news" /></div></details>}
 
+        {feedDecember&&<RecentApprovedDuties/>}
         <section id="rollerfeed-actividades" className="scroll-mt-36">
           <div className="flex items-end justify-between gap-4 mb-3">
             <div>
@@ -1455,6 +1456,12 @@ export default function Activity() {
   )
 }
 
+function RecentApprovedDuties(){
+ const [items,setItems]=useState([]),[failed,setFailed]=useState(false)
+ useEffect(()=>{let alive=true;async function refresh(){try{const {data,error}=await supabase.rpc('pr_rollerfeed_recent_duties');if(alive){setFailed(Boolean(error));if(!error)setItems(Array.isArray(data)?data:[])}}catch{if(alive)setFailed(true)}}refresh();const timer=setInterval(()=>{if(document.visibilityState==='visible')refresh()},60000);window.addEventListener('focus',refresh);return()=>{alive=false;clearInterval(timer);window.removeEventListener('focus',refresh)}},[])
+ if(!items.length&&!failed)return null
+ return <section className="rounded-2xl border border-lime-300/20 bg-[#181e16] p-4"><p className="text-[10px] font-black tracking-widest text-lime-200">PR TAREAS · ACTIVIDAD RECIENTE</p><h2 className="mt-1 text-lg font-black">¡Deberes completados!</h2>{failed&&<p role="status" className="mt-2 text-xs text-white/50">No pudimos actualizar los deberes. Volvé a abrir RollerFeed.</p>}<div className="mt-3 space-y-2">{items.map(item=><div key={item.id} className="flex items-center gap-3 rounded-xl bg-black/20 p-3"><ProfileAvatar profile={{id:item.profile_id,nombre:item.name,foto:item.foto}} className="h-9 w-9 shrink-0" badge={false}/><div className="min-w-0 flex-1"><p className="text-xs font-black text-white">{item.name}</p><p className="mt-1 break-words text-xs text-white/70">Completó {item.title}</p><p className="mt-1 text-[10px] text-lime-200">{formatRelativeDate(item.completed_at)} · Aprobado</p></div><span className="text-lime-300" aria-label="Aprobado">✓</span></div>)}</div></section>
+}
 function RollerFeedTopRanking({ profilesByAnyId, profileId }) {
   const [period,setPeriod]=useState('month')
   const [rankingRows,setRankingRows]=useState({week:[],month:[]})
