@@ -9,6 +9,9 @@ const modules=[
  ['campaigns','EVENTS','Eventos y tesoros','Temporadas y Coin Hunt','flag'],
  ['backup','VAULT','Respaldos','Configuración y originales','download'],
  ['audit','SECURITY','Auditoría','Historial e integridad','activity'],
+ ['zone','PR ZONES','Zonas','Referencias y propuestas','pin'],
+ ['notification','COMMS','Notificaciones','Plantillas privadas','flag'],
+ ['release','BUILDS','Versiones','Registro de candidatos','download'],
  ['connection','LINK','Conexión','Comprobaciones privadas','link']
 ]
 const paths={grid:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',gem:'M3 8l4-5h10l4 5-9 13z M3 8h18 M7 3l5 18 5-18',pin:'M12 22s8-7 8-13a8 8 0 0 0-16 0c0 6 8 13 8 13z M12 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6',bag:'M4 8h16l1 13H3z M8 8V5a4 4 0 0 1 8 0v3',users:'M16 21v-2a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v2 M9.5 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8 M16 4a4 4 0 0 1 0 7 M18 15a5 5 0 0 1 3 4v2',shield:'M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z M8 12l3 3 5-6',flag:'M5 22V3 M5 4c5-4 10 4 15 0v11c-5 4-10-4-15 0',download:'M12 3v12 M7 10l5 5 5-5 M4 17v4h16v-4',activity:'M3 12h4l3-8 4 16 3-8h4',link:'M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2 M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2'}

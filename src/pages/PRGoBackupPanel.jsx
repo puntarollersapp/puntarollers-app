@@ -10,7 +10,7 @@ export default function PRGoBackupPanel({call,errorText}){
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[manifest,setManifest]=useState(null),[progress,setProgress]=useState(null),[failed,setFailed]=useState([])
  const lock=useRef(false)
  async function download(){if(lock.current)return;lock.current=true;setBusy(true);setError('');setNotice('');try{
-  const c=await call('/catalog',{action:'list'}),b=catalogBackup(c),plans=await call('/campaigns',{action:'list'});b.campaignPlans=plans;const blob=new Blob([JSON.stringify(b,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a')
+  const c=await call('/catalog',{action:'list'}),b=catalogBackup(c),plans=await call('/campaigns',{action:'list'});b.campaignPlans=plans;b.preparation={};for(const kind of ['zone','notification','release'])b.preparation[kind]=await call('/preparation',{action:'list',kind});const blob=new Blob([JSON.stringify(b,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a')
   a.href=url;a.download='PR-GO-catalogo-privado-'+b.exportedAt.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);setManifest(b.manifest);setNotice('Archivo preparado: '+b.rows.length+' registros, planes de eventos y el inventario de imágenes. Verificá que se haya descargado.')
  }catch(e){setError(errorText(e))}finally{lock.current=false;setBusy(false)}}
 
