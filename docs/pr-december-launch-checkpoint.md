@@ -34,7 +34,7 @@ Apertura pública: 01/12/2026 00:00 UY (03:00 UTC). No adelantar.
 - Próximo bloque: Amigo Invisible. No modificar noviembre ni reejecutar asignación sin necesidad.
 
 ## Próximas acciones
-2. Secret Santa adultos: apertura 01/12, sorteo 08/12, entrega 16/12 19:30; mínimo sugerido $500 UYU. Género, lugar, privacidad y asignación sin autoasignaciones pendientes.
+2. Secret Santa adultos: apertura 01/12, sorteo 08/12, entrega 16/12 19:30; mínimo sugerido $500 UYU. Auditoría 30/11: fecha y presupuesto verificados; 0 cartas y asignaciones, evento no sorteado. Tablas privadas con RLS y sin SELECT directo para anon/authenticated. Sorteo usa permutación aleatoria circular, restricciones de un receptor y un emisor por participante, sin autoasignación; mínimo dos participantes. Cron 17 activo. Se agregó campo género opcional a la carta (migración secret_santa_optional_private_gender), visible solo a quien recibe asignación para regalarle; conserva compatibilidad RPC anterior. Lugar actual Punta del Este · Clase especial #AmigoInvisible, punto exacto pendiente de confirmación del propietario. Pendiente verificación del despliegue y pruebas autenticadas reales tras apertura.
 3. Wrapped: conservar estética, sin asistencias, cron pr-wrapped-2026-launch-once; verificar audio y experiencia móvil.
 4. Awards: fechas discrepantes; no modificar hasta autorización específica. Revisar empates, consentimiento, categorías y cron pr-awards-2026-transition.
 5. Unlock: cierre noviembre 01/12 00:10; verificar inicio de diciembre y premios sin otorgar pruebas.
