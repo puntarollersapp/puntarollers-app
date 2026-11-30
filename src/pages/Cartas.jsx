@@ -40,7 +40,7 @@ export default function Cartas() {
       if (!live || inFlight || document.visibilityState === 'hidden') return
       inFlight = true
       try {
-        const sync=await supabase.rpc('pr_collectibles_sync_my_cards').catch(()=>({error:true}))
+        const sync=await Promise.resolve(supabase.rpc('pr_collectibles_sync_my_cards')).catch(()=>({error:true}))
         const [b,g]=await Promise.all([
           supabase.from('actividad_pr').select('id,titulo,descripcion,fecha,creado_por_nombre').eq('alumno_id',uid).eq('tipo','Insignia').or('eliminado.is.null,eliminado.eq.false').order('fecha',{ascending:false}),
           supabase.from('pr_collectibles_grants').select('card_code,granted_at,reason,source').eq('profile_id',uid),
