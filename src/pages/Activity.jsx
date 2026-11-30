@@ -1256,7 +1256,8 @@ export default function Activity() {
 
         {feedDecember&&<div className="rf-december-priority space-y-5">
           <OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>
-          <div id="rollerfeed-votaciones" className="scroll-mt-36"><RollerFeedSeasonal section="polls" /></div>
+          <RollerFeedCommunity onlyAnnouncement initialPosts={socialPosts}/>
+          <section className="rounded-2xl border border-lime-300/25 bg-gradient-to-r from-[#20301c] to-[#151b20] p-4"><div className="flex items-center gap-3"><span className="text-3xl" aria-hidden="true">🍔</span><div><p className="text-[9px] font-black uppercase tracking-widest text-lime-200">PR · DICIEMBRE AL AIRE LIBRE</p><h2 className="mt-1 text-base font-black text-white">¡Hamburguesada PR!</h2><p className="mt-1 text-xs leading-5 text-white/70">Un domingo de diciembre nos juntamos en un parque al aire libre para compartir hamburguesas, juegos y actividades. Anunciaremos el lugar, la fecha y el horario con anticipación.</p></div></div></section>
           <ConversometroBanner />
         </div>}
 
@@ -1295,13 +1296,13 @@ export default function Activity() {
 
         <div className="pr-feed-desktop-rail">
         {!feedDecember&&socialVisualStatus?.enabled&&<OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>}
-        <RollerFeedTopRanking profilesByAnyId={profilesByAnyId} profileId={profileId} />
+        {!feedDecember&&<RollerFeedTopRanking profilesByAnyId={profilesByAnyId} profileId={profileId} />}
 
 
 
         {loading && <RollerFeedLoading syncing={syncing} />}
 
-        {myLatest && (
+        {!feedDecember && myLatest && (
           <section className="rounded-[20px] border border-[#FF0055]/20 bg-gradient-to-r from-[#FF0055]/[.09] via-white/[.025] to-transparent p-3">
             <div className="flex items-center justify-between gap-4">
               <div className="min-w-0">
@@ -1342,13 +1343,14 @@ export default function Activity() {
 
 
 
-        <div id="rollerfeed-novedades" className="scroll-mt-36"><RollerFeedSeasonal section="news" /></div>
+        {!feedDecember&&<div id="rollerfeed-novedades" className="scroll-mt-36"><RollerFeedSeasonal section="news" /></div>}
 
         {!feedDecember&&<div id="rollerfeed-votaciones" className="scroll-mt-36"><RollerFeedSeasonal section="polls" /></div>}
 
         </div>
         <div className="pr-feed-desktop-main">
-        <RollerFeedCommunity initialPosts={socialPosts} albums={shifterAlbums} />
+        <RollerFeedCommunity initialPosts={socialPosts} albums={shifterAlbums} cleanDecember={feedDecember} />
+        {feedDecember&&<details id="rollerfeed-novedades" className="scroll-mt-36 rounded-2xl border border-white/10 p-3"><summary className="cursor-pointer text-xs font-bold text-white/70">Novedades y comunicados anteriores</summary><div className="mt-3"><RollerFeedSeasonal section="news" /></div></details>}
 
         <section id="rollerfeed-actividades" className="scroll-mt-36">
           <div className="flex items-end justify-between gap-4 mb-3">
