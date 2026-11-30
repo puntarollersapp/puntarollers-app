@@ -372,6 +372,7 @@ function StudentEvidenceLink({task,revision}) {
 }
 
 function PRTareasHome({user,coneBanner}){
+ const noticeHash=useLocation().hash;
  const [info,setInfo]=useState(''),[open,setOpen]=useState(null),[plan,setPlan]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[revealed,setRevealed]=useState(0),[profile,setProfile]=useState(null),[files,setFiles]=useState({}),[sending,setSending]=useState(null),[feedback,setFeedback]=useState(''),[revision,setRevision]=useState(0)
  const [demoCatalog,setDemoCatalog]=useState({});
  const [stravaConnected,setStravaConnected]=useState(null);
@@ -396,6 +397,7 @@ function PRTareasHome({user,coneBanner}){
   setBusy(false)
  }
  useEffect(()=>{refresh()},[month])
+ useEffect(()=>{const target=noticeHash.slice(1);if(!['tareas-duo','trabajo-en-equipo'].includes(target))return;let stopped=false;let observer;let timer;const scroll=()=>{const el=document.getElementById(target);if(!el||stopped)return false;stopped=true;observer?.disconnect();window.clearTimeout(timer);requestAnimationFrame(()=>el.scrollIntoView({block:'start',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));return true};if(!scroll()){observer=new MutationObserver(scroll);observer.observe(document.body,{childList:true,subtree:true});timer=window.setTimeout(()=>observer.disconnect(),10000)}return()=>{stopped=true;observer?.disconnect();window.clearTimeout(timer)}},[noticeHash,month])
  useEffect(()=>{try{const stored=Number(localStorage.getItem('pr-tareas-reveal-'+user?.id+'-'+month)||0);setRevealed(Number.isFinite(stored)?Math.max(0,Math.min(6,stored)):0)}catch{setRevealed(0)}},[user?.id,month])
  useEffect(()=>{let cancelled=false;async function loadProfile(){if(!user?.id)return;let {data}=await supabase.from('profiles').select('id,nombre,foto,pr_avatar').eq('id',user.id).maybeSingle();if(!data){const fallback=await supabase.from('profiles').select('id,nombre,foto,pr_avatar').eq('auth_user_id',user.id).maybeSingle();data=fallback.data}if(!cancelled&&data)setProfile(data)}loadProfile();return()=>{cancelled=true}},[user?.id])
  const tasks=Array.isArray(plan?.duties)?plan.duties:[]
