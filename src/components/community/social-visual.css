@@ -80,3 +80,14 @@
 .pr-compose-submit:active:not(:disabled){transform:scale(.99)}
 @media(max-width:480px){.pr-studio-overlay .pr-social-editor{border-radius:22px;padding:12px}.pr-studio-overlay .pr-social-format-banner{padding:14px;gap:10px}.pr-studio-overlay .pr-studio-header h2{font-size:19px;line-height:1.16}.pr-studio-overlay .pr-studio-grid{gap:8px}.pr-studio-overlay .pr-studio-tile:not(.pr-studio-wide){min-height:123px}.pr-studio-overlay .pr-studio-artwrap{width:56px;height:56px}}
 @media(prefers-reduced-motion:reduce){.pr-compose-submit:active{transform:none}}
+
+/* Small, reaction-specific particles around the tapped control. */
+.pr-social-burst{top:0;left:50%;width:0;height:0;animation:none;pointer-events:none;z-index:5}
+.pr-social-burst i{position:absolute;left:0;top:0;font-style:normal;font-size:15px;line-height:1;animation:prReactionParticle .88s cubic-bezier(.12,.65,.35,1) both}
+.pr-social-burst i:nth-child(1){--dx:-31px;--dy:-36px;--rot:-20deg}
+.pr-social-burst i:nth-child(2){--dx:-14px;--dy:-48px;--rot:20deg;animation-delay:.025s}
+.pr-social-burst i:nth-child(3){--dx:0px;--dy:-54px;--rot:10deg;font-size:19px}
+.pr-social-burst i:nth-child(4){--dx:20px;--dy:-43px;--rot:-15deg;animation-delay:.035s}
+.pr-social-burst i:nth-child(5){--dx:33px;--dy:-29px;--rot:22deg}
+@keyframes prReactionParticle{0%{opacity:0;transform:translate(-50%,0) scale(.35)}20%{opacity:1}50%{opacity:1;transform:translate(calc(-50% + var(--dx)*.7),calc(var(--dy)*.7)) scale(1.1)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),var(--dy)) rotate(var(--rot)) scale(.7)}}
+@media(prefers-reduced-motion:reduce){.pr-social-burst i{animation:none!important;display:none}}
