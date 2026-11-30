@@ -14,7 +14,7 @@ export default function ReferralCodeField({value,onChange,onValidated,compact=fa
    if(request!==revision.current)return
    const result=!error&&Array.isArray(data)?data[0]:null
    const row=result?.code==='PRAFILIADOS'&&!allowAffiliates?null:result
-   if(row){setStatus({ok:true,percent:Number(row.discount_percent)||10,affiliate:row.code==='PRAFILIADOS'});onValidated?.(row)}else{setStatus({ok:false});onValidated?.(null)}
+   if(row){setStatus({ok:true,percent:Number(row.discount_percent)||10,affiliate:row.code==='PRAFILIADOS',summer:row.code==='SUMMER2027'});onValidated?.(row)}else{setStatus({ok:false});onValidated?.(null)}
   }catch{if(request===revision.current)setStatus({ok:false})}
   finally{if(request===revision.current)setChecking(false)}
  }
@@ -26,6 +26,6 @@ export default function ReferralCodeField({value,onChange,onValidated,compact=fa
    <button type="button" onClick={validate} disabled={checking||!normalize(value)} style={{borderRadius:12,border:'1px solid #ff005566',background:'#ff005521',color:'#ffb1ca',padding:'0 14px',fontSize:13,fontWeight:800,opacity:(checking||!normalize(value))?0.5:1}}>{checking?(en?'Checking…':'Validando…'):(en?'Apply':'Aplicar')}</button>
   </div>
   <p style={{margin:'10px 0 0',fontSize:12,color:'#b5b5c0',lineHeight:1.45}}>{en?'Optional. If you do not have a code, continue normally.':'Si no tenés código, podés continuar normalmente.'}</p>
-  {status&&<p role="status" style={{margin:'10px 0 0',fontSize:13,fontWeight:750,lineHeight:1.5,color:status.ok?'#a7f0bc':'#ffaaaa'}}>{status.ok?(status.affiliate?(en?'✓ PR Afiliados: 15% off your initial payment.':'✓ PR Afiliados: 15% de descuento en tu primer pago.'):(en?'✓ Valid code. Your benefit will be reflected before payment.':'✓ Código válido. Verás tu beneficio antes de pagar.')):(en?'Code not valid or inactive. Check it or leave the field empty.':'Código inválido o inactivo. Revisalo o dejá el campo vacío.')}</p>}
+  {status&&<p role="status" style={{margin:'10px 0 0',fontSize:13,fontWeight:750,lineHeight:1.5,color:status.ok?'#a7f0bc':'#ffaaaa'}}>{status.ok?(status.summer?(en?'✓ SUMMER 2027: 10% off your initial payment.':'✓ SUMMER 2027: 10% de descuento en tu primer pago.'):status.affiliate?(en?'✓ PR Afiliados: 15% off your initial payment.':'✓ PR Afiliados: 15% de descuento en tu primer pago.'):(en?'✓ Valid code. Your benefit will be reflected before payment.':'✓ Código válido. Verás tu beneficio antes de pagar.')):(en?'Code not valid or inactive. Check it or leave the field empty.':'Código inválido o inactivo. Revisalo o dejá el campo vacío.')}</p>}
  </section>
 }
