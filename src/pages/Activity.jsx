@@ -10,7 +10,7 @@ import AppLayout, { OptionalExperienceBoundary } from '../layouts/AppLayout'
 import { useAuth } from '../lib/auth'
 import {useProfileVisualRefresh} from '../lib/profileAccessories'
 import { supabase } from '../lib/supabase'
-import ProfileAvatar from '../components/ProfileAvatar'
+import DutyProfileAvatar from '../components/ProfileAvatar'
 import RollerFeedComments from '../components/RollerFeedComments'
 import RollerFeedSeasonal from '../components/RollerFeedSeasonal'
 import RollerFeedCommunity, { ConversometroBanner } from '../components/RollerFeedCommunity'
@@ -1258,7 +1258,7 @@ export default function Activity() {
         {feedDecember&&<div className="rf-december-priority space-y-5">
           <OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>
           <RollerFeedCommunity onlyAnnouncement initialPosts={socialPosts}/>
-          <section className="rounded-2xl border border-lime-300/25 bg-gradient-to-r from-[#20301c] to-[#151b20] p-4"><div className="flex items-center gap-3"><span className="text-3xl" aria-hidden="true">🍔</span><div><p className="text-[9px] font-black uppercase tracking-widest text-lime-200">PR · DICIEMBRE AL AIRE LIBRE</p><h2 className="mt-1 text-base font-black text-white">¡Hamburguesada PR!</h2><p className="mt-1 text-xs leading-5 text-white/70">Un domingo de diciembre nos juntamos en un parque al aire libre para compartir hamburguesas, juegos y actividades. Anunciaremos el lugar, la fecha y el horario con anticipación.</p></div></div></section>
+          <section className="rf-season-motion rf-meetup rounded-2xl border border-lime-300/25 bg-gradient-to-r from-[#20301c] to-[#151b20] p-4"><div className="flex items-center gap-3"><span className="rf-meetup-icon text-3xl" aria-hidden="true">🍔</span><div><p className="text-[9px] font-black uppercase tracking-widest text-lime-200">PR · DICIEMBRE AL AIRE LIBRE</p><h2 className="mt-1 text-base font-black text-white">¡Hamburguesada PR!</h2><p className="mt-1 text-xs leading-5 text-white/70">Un domingo de diciembre nos juntamos en un parque al aire libre para compartir hamburguesas, juegos y actividades. Anunciaremos el lugar, la fecha y el horario con anticipación.</p></div></div></section>
           <ConversometroBanner />
         </div>}
 
@@ -1461,7 +1461,7 @@ function RecentApprovedDuties(){
  const [items,setItems]=useState([]),[failed,setFailed]=useState(false)
  useEffect(()=>{let alive=true;async function refresh(){try{const {data,error}=await supabase.rpc('pr_rollerfeed_recent_duties');if(alive){setFailed(Boolean(error));if(!error)setItems(Array.isArray(data)?data:[])}}catch{if(alive)setFailed(true)}}refresh();const timer=setInterval(()=>{if(document.visibilityState==='visible')refresh()},60000);window.addEventListener('focus',refresh);return()=>{alive=false;clearInterval(timer);window.removeEventListener('focus',refresh)}},[])
  if(!items.length&&!failed)return null
- return <section className="rounded-2xl border border-lime-300/20 bg-[#181e16] p-4"><p className="text-[10px] font-black tracking-widest text-lime-200">PR TAREAS · ACTIVIDAD RECIENTE</p><h2 className="mt-1 text-lg font-black">¡Deberes completados!</h2>{failed&&<p role="status" className="mt-2 text-xs text-white/50">No pudimos actualizar los deberes. Volvé a abrir RollerFeed.</p>}<div className="mt-3 space-y-2">{items.map(item=><div key={item.id} className="flex items-center gap-3 rounded-xl bg-black/20 p-3"><ProfileAvatar profile={{id:item.profile_id,nombre:item.name,foto:item.foto}} className="h-9 w-9 shrink-0" badge={false}/><div className="min-w-0 flex-1"><p className="text-xs font-black text-white">{item.name}</p><p className="mt-1 break-words text-xs text-white/70">Completó {item.title}</p><p className="mt-1 text-[10px] text-lime-200">{formatRelativeDate(item.completed_at)} · Aprobado</p></div><span className="text-lime-300" aria-label="Aprobado">✓</span></div>)}</div></section>
+ return <section className="rounded-2xl border border-lime-300/20 bg-[#181e16] p-4"><p className="text-[10px] font-black tracking-widest text-lime-200">PR TAREAS · ACTIVIDAD RECIENTE</p><h2 className="mt-1 text-lg font-black">¡Deberes completados!</h2>{failed&&<p role="status" className="mt-2 text-xs text-white/50">No pudimos actualizar los deberes. Volvé a abrir RollerFeed.</p>}<div className="mt-3 space-y-2">{items.map(item=><div key={item.id} className="flex items-center gap-3 rounded-xl bg-black/20 p-3"><DutyProfileAvatar profile={{id:item.profile_id,nombre:item.name,foto:item.foto}} className="h-9 w-9 shrink-0" badge={false}/><div className="min-w-0 flex-1"><p className="text-xs font-black text-white">{item.name}</p><p className="mt-1 break-words text-xs text-white/70">Completó {item.title}</p><p className="mt-1 text-[10px] text-lime-200">{formatRelativeDate(item.completed_at)} · Aprobado</p></div><span className="text-lime-300" aria-label="Aprobado">✓</span></div>)}</div></section>
 }
 function RollerFeedTopRanking({ profilesByAnyId, profileId }) {
   const [period,setPeriod]=useState('month')
@@ -1958,6 +1958,9 @@ function ReactionPanel({
   onOpenReactions,
   action = null,
 }) {
+  const [reactionBurst,setReactionBurst]=useState(null)
+  const reactionTimer=useRef(null)
+  useEffect(()=>()=>clearTimeout(reactionTimer.current),[])
   const myReaction = reactions.find(
     (reaction) =>
       String(reaction.profile_id) === String(currentProfileId)
@@ -2002,16 +2005,16 @@ function ReactionPanel({
                 key={option.key}
                 type="button"
                 disabled={Boolean(savingReactionKey)}
-                onClick={() => onReact(item, option.key)}
+                onClick={() => {if(!selected){setReactionBurst({key:option.key,nonce:Date.now()});clearTimeout(reactionTimer.current);reactionTimer.current=setTimeout(()=>setReactionBurst(null),850)}onReact(item,option.key)}}
                 aria-label={option.label}
                 title={option.label}
-                className={`min-w-[42px] rounded-full border px-2 py-1.5 text-[11px] font-bold transition active:scale-95 disabled:opacity-60 ${
+                className={`relative min-w-[42px] rounded-full border px-2 py-1.5 text-[11px] font-bold transition active:scale-95 disabled:opacity-60 ${
                   selected
                     ? 'border-orange-300/45 bg-orange-400/20 text-white'
                     : 'border-white/[0.08] bg-white/[0.035] text-white/58'
                 }`}
               >
-                {saving ? '…' : option.icon}{' '}
+                <span className={reactionBurst?.key===option.key?'pr-social-bounce inline-block':'inline-block'} key={reactionBurst?.key===option.key?reactionBurst.nonce:'still'}>{option.icon}</span>{reactionBurst?.key===option.key&&<span aria-hidden="true" className="rf-reaction-spark">✦ {option.icon} ✧</span>}{' '}
                 {counts[option.key] || ''}
               </button>
             )
