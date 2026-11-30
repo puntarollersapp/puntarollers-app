@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
 import PRGoLocationInput from './PRGoLocationInput'
+import PRGoAnnualCalendar from './PRGoAnnualCalendar'
 const THEMES={custom:'Personalizado',halloween:'Halloween',christmas:'Navidad',friendship:'Día del Amigo'}
 const SEASONS=[['01','SUMMER CONQUEST','Enero – marzo'],['02','RISE TOGETHER','Abril – junio'],['03','WINTER CHALLENGE','Julio – septiembre'],['04','THE FINAL BATTLE','Octubre – diciembre']]
 const local=v=>v?new Date(Date.parse(v)-3*3600000).toISOString().slice(0,16):''
@@ -37,13 +38,13 @@ function CampaignEditor({row,call,onSaved,onClose,errorText}){
  </form>{current&&<div className="prgcc-editor-block"><button onClick={loadHistory} disabled={busy}>Consultar historial</button>{history?.map(a=><article key={a.revision}><strong>Revisión {a.revision}</strong><small>{display(a.occurred_at)} · {a.actor_profile_id}</small></article>)}</div>}
  </section></div>
 }
-export default function PRGoCampaignPanel({call,errorText}){
+export default function PRGoCampaignPanel({call,errorText,items}){
  const [rows,setRows]=useState(null),[error,setError]=useState(''),[editor,setEditor]=useState(null),[showEditor,setShowEditor]=useState(false),[filter,setFilter]=useState('draft')
  const live=useRef(true)
  async function load(){setError('');try{const result=await call('/campaigns',{action:'list'});if(!Array.isArray(result))throw Error('Respuesta inválida');if(live.current)setRows(result)}catch(e){if(live.current)setError(errorText(e))}}
  useEffect(()=>{live.current=true;load();return()=>{live.current=false}},[])
  const active=(rows||[]).filter(r=>r.status==='draft'),total=kind=>active.filter(r=>r.kind===kind).reduce((a,r)=>a+r.budget_coins,0)
- return <><section className="prgcc-panel"><div className="prgcc-head"><div><p className="prgcc-kicker">TEMPORADA 2027</p><h3>Calendario de temporadas</h3><p>Calendario aprobado de referencia. No reinicia territorios, progreso, saldos ni historial.</p></div></div><div className="prgcc-season-grid">{SEASONS.map(([n,title,period])=><article key={n}><small>SEASON {n}</small><h3>{title}</h3><p>{period}</p></article>)}</div><p>Eventos temáticos: Halloween, Navidad y Día del Amigo (20 de julio). Las conquistas compartidas dependen de la integración del juego.</p></section>
+ return <><PRGoAnnualCalendar items={items} plans={active} onPlan={r=>{setEditor(r);setShowEditor(true)}}/><section className="prgcc-panel"><div className="prgcc-head"><div><p className="prgcc-kicker">TEMPORADA 2027</p><h3>Calendario de temporadas</h3><p>Calendario aprobado de referencia. No reinicia territorios, progreso, saldos ni historial.</p></div></div><div className="prgcc-season-grid">{SEASONS.map(([n,title,period])=><article key={n}><small>SEASON {n}</small><h3>{title}</h3><p>{period}</p></article>)}</div><p>Eventos temáticos: Halloween, Navidad y Día del Amigo (20 de julio). Las conquistas compartidas dependen de la integración del juego.</p></section>
  <section className="prgcc-panel"><div className="prgcc-head"><div><p className="prgcc-kicker">EVENTS / COIN HUNT</p><h3>Eventos y tesoros</h3><p>Prepará fechas, premios, presupuesto y lugares. Ningún plan se publica ni entrega recompensas todavía.</p></div><button className="prgcc-primary" disabled={rows===null} onClick={()=>{setEditor(null);setShowEditor(true)}}>+ Crear plan</button><button onClick={load}>Actualizar</button></div>
  {error&&<p className="prgcc-error">{error}</p>}<div className="prgcc-kpis">{[['Planes en borrador',rows?active.length:'—'],['Presupuesto eventos',rows?total('event'):'—'],['Presupuesto tesoros',rows?total('coin_hunt'):'—']].map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
  <div className="prgcc-filters"><select value={filter} onChange={e=>setFilter(e.target.value)}><option value="draft">Borradores</option><option value="archived">Archivados</option><option value="all">Todos</option></select></div>
