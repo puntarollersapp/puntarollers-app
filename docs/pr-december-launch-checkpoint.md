@@ -19,10 +19,18 @@ Apertura pública: 01/12/2026 00:00 UY (03:00 UTC). No adelantar.
 - Cuarto despliegue confirmado READY production: 1c630d7fe05b73c7aeeaceb38d2562d0b5ab6750, dpl_HrNhtJwGiwzHxSupFbSv87FvLYfM.
 - Quinta corrección pedida: botón compacto dentro de la cabecera, centrado entre descripción y estadísticas, paleta carbón/fucsia de RollerFeed; panel En línea restaurado a su diseño original debajo de cabecera. Se mantiene editor global único y controles de acceso. Commit: Integrate create action into RollerFeed hero.
 - Auditoría de notificaciones de solo lectura: RPC pr_rollerfeed_notifications y pr_rollerfeed_mark_read disponibles para authenticated y no anon; filtrado por destinatario, avisos generales y visibilidad; realtime community_notifications habilitado; trigger trg_new_post activo en community_posts, notificaciones oficiales con comprobación de duplicados; cron de comunicado activo y publicación aún inexistente. Código de campana, contador, lectura, refresh y destino de post inspeccionado. No se generaron avisos ficticios ni se alteró Supabase.
-- Pendiente: verificar quinto despliegue y comprobación visual autenticada; comprobar entrega real tras lanzamiento. Próximo bloque PR Tareas.
+- Quinto despliegue confirmado READY production: 0da7f0eee8a559e9794e4d2d00016aca03fd73ba, dpl_BhJpPzrcjWg7sGgAL5iDGdECgKF2. RollerFeed cerrado a pedido del propietario; comprobación efectiva de notificaciones tras apertura pendiente.
 
-## Próxima acción (solo después de aprobación del propietario)
-1. PR Tareas: volver a auditar padrón y elegibilidad; preparar seis deberes por alumno sin duplicar ni tocar noviembre, B1 individuales sin Strava, B3 adaptativos. Última auditoría informada: 41 B1, 39 B3, 0 planes diciembre; verificar cifras actuales. Ciclo privado y automatización de apertura pendientes de verificar/crear.
+## Bloque 2 — PR Tareas: planes de diciembre preparados
+- Fecha: 30/11/2026. Producción Supabase. Padrón real: 41 B1, 39 B3, 0 sin nivel. 80 planes guardados, 480 deberes (246 B1 y 234 B3). Catálogo, niveles y noviembre no modificados.
+- Selección B1 individual sin Strava; B3 mediante pr_duo_internal.december_plan, con 21 alumnos elegibles para B2-19, B3-33 y B3-36; 18 con alternativas individuales. 8 B3 sin Strava conectado igualmente cuentan con plan. 42 deberes dúo y 21 en trío (asignaciones individuales de desafíos, no grupos formados).
+- Operación transaccional e idempotente mediante conexión administrativa PostgreSQL auténtica del proyecto, sin suplantar auth.uid ni invocar RPC de escritura protegida. rules_snapshot registra origen batch_admin, assigned_via=supabase_management, database_role=postgres, assigned_by=null. Una primera ejecución falló por alias PL/pgSQL y fue revertida; se corrigió y ejecutó correctamente.
+- Auditoría posterior: cero planes incompletos, cero familias repetidas dentro del plan, cero repeticiones históricas/exclusiones detectadas, cero deberes de diciembre entregados. Noviembre conserva 78 planes/546 deberes, octubre 1/6. Ciclo diciembre is_visible=false y assignments_enabled=false.
+- Cron pr-tareas-december-2026-launch-once, jobid 24, activo, * * * * *, guardia fecha >= 01/12/2026 00:00 UY y < 01/01/2027. Comprueba 80 planes como mínimo y seis deberes por plan; habilita ambos indicadores del ciclo y se desprograma. Primera ejecución previa a la apertura succeeded, sin publicar. Pendiente comprobar ejecución efectiva a medianoche.
+- Frontend actual inspeccionado: aviso contextual de Strava, previsualización privada y protección de entregas en preview, extras noviembre pendientes; RPC estudiante devuelve video demostrativo solo con demo_ready. No se realizaron pruebas con sesiones autenticadas ni entregas ficticias.
+- Próximo bloque: Amigo Invisible. No modificar noviembre ni reejecutar asignación sin necesidad.
+
+## Próximas acciones
 2. Secret Santa adultos: apertura 01/12, sorteo 08/12, entrega 16/12 19:30; mínimo sugerido $500 UYU. Género, lugar, privacidad y asignación sin autoasignaciones pendientes.
 3. Wrapped: conservar estética, sin asistencias, cron pr-wrapped-2026-launch-once; verificar audio y experiencia móvil.
 4. Awards: fechas discrepantes; no modificar hasta autorización específica. Revisar empates, consentimiento, categorías y cron pr-awards-2026-transition.
