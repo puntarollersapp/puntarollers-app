@@ -1,6 +1,15 @@
 {
   "routes": [
     {
+      "src": "/admin/pr-go-control(?:/.*)?",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "Cache-Control": "private, no-store"
+      },
+      "continue": true
+    },
+    {
       "src": "/(pass/.*|admin/smart-pass)",
       "headers": {
         "X-Robots-Tag": "noindex, nofollow, noarchive",
