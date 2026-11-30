@@ -8,11 +8,13 @@ Apertura pública: 01/12/2026 00:00 UY (03:00 UTC). No adelantar.
 - Verificación SQL de solo lectura: cron pr-rollerfeed-december-results-2026 activo, ID b8ac2026-1201-4a11-9c01-5f6d073bd301 aún no publicado, apertura 03:00 UTC. No se modificó Supabase.
 - Commit de esta edición: "Redesign December results editorial and protect preview visibility" (consultar historial Git para SHA).
 - Editorial compartida entre vista previa y post real; tipografía Archivo Narrow existente, tres resultados, dorado/carbón, layout responsive. Conserva ID, controles sociales, animaciones y cron.
-- Vista anticipada exige admin y preview devueltos por pr_social_status(); reacciones de prueba permanecen locales. Acceso flotante del álbum se oculta mientras el comunicado esté a la vista y reaparece al salir de su área.
+- Vista anticipada exige admin y preview devueltos por pr_social_status(); reacciones de prueba permanecen locales. Acceso flotante del álbum fijo durante todo el scroll, incluido el comunicado; se retiró la excepción de visibilidad por intersección a pedido del propietario. Se conservan las excepciones preexistentes para edición, modales y rutas especiales.
 - Distribución existente de RollerFeed, clima, Hamburguesada, Conversómetro, PR Daily, contenido histórico y actividad automática: no alterados.
 - Primer rediseño confirmado READY production: b239829a4620e362f6bcb2a8e683781cf212036b, dpl_CmSd8qxYJadSs2eaZctddDnYE573. Cron activo y comunicado no publicado tras el despliegue.
 - Segunda corrección visual (30/11): nuevo botón global Publicar en PR, conserva editor y permisos; banner Hamburguesada PR centrado y animado, Parque Indígena confirmado por propietario, día y horario a confirmar. No cambia fecha de apertura ni lógica de publicación. Commit: Modernize PR composer launcher and summer meetup invitation.
-- Pendiente: verificar segundo despliegue, revisión visual autenticada del propietario y comprobación pública después de apertura. No declarar pruebas móviles ni notificaciones reales sin evidencia.
+- Segundo despliegue confirmado READY production: 4599fd7c56daf10a2ec3495e5882f8cdbfe967d2, dpl_934Jn4kcrFYNApq6FrqQdZKPfgmW. Propietario aprobó el rediseño y solicitó mantener Collectibles fijo durante el scroll.
+- Tercera corrección: se eliminó IntersectionObserver/MutationObserver del acceso flotante para restaurar la posición fija y animación original en RollerFeed. Commit: Keep Collectibles shortcut fixed throughout RollerFeed scrolling.
+- Pendiente: verificar tercer despliegue y confirmar visualmente el acceso fijo con el propietario; luego PR Tareas. No declarar pruebas móviles ni notificaciones reales sin evidencia.
 
 ## Próxima acción (solo después de aprobación del propietario)
 1. PR Tareas: volver a auditar padrón y elegibilidad; preparar seis deberes por alumno sin duplicar ni tocar noviembre, B1 individuales sin Strava, B3 adaptativos. Última auditoría informada: 41 B1, 39 B3, 0 planes diciembre; verificar cifras actuales. Ciclo privado y automatización de apertura pendientes de verificar/crear.
