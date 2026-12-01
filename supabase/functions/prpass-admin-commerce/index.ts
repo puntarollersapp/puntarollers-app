@@ -55,6 +55,15 @@ Deno.serve(async(req)=>{
    const safeLinks=await Promise.all((links.data||[]).map(async l=>{const {logo_path,...rest}=l;if(!logo_path)return {...rest,logo:null};const {data:signed}=await db.storage.from('prpass-commerce-logos').createSignedUrl(logo_path,120);return {...rest,logo:signed?.signedUrl??null}}))
    return json({config:config.data,merchants:merchants.data,links:safeLinks,catalog:catalog.data,logs:logs.data,lookups24h:counts.count,incidents24h:incidents.count})
   }
+  if(action==='disclosure'){
+   if(typeof body.document!=='string'||!(/^[0-9. -]{7,20}$/).test(body.document)||!['inspect','grant','revoke'].includes(body.operation))return json({error:'Invalid request'},400)
+   if(body.operation==='grant'&&(!['adult_self','verified_guardian'].includes(body.kind)||typeof body.evidence!=='string'||!(/^[A-Za-z0-9_-]{8,80}$/).test(body.evidence)||!date(body.expires)||!body.expires))return json({error:'Invalid request'},400)
+   const {data,error}=await db.rpc('prpass_admin_disclosure',{p_actor:identity.user.id,p_document:body.document,p_action:body.operation,p_kind:body.kind??null,p_evidence:body.evidence??null,p_expires:body.expires??null})
+   if(error)return json({error:'Unavailable'},503)
+   if(data?.status==='not_found')return json({status:'not_found'})
+   if(data?.status!=='ok')return json({error:'Invalid or unauthorized disclosure operation'},409)
+   return json(data)
+  }
   if(action==='create_benefit'){
    if(!uuid(body.id)||typeof body.title!=='string'||!body.title.trim()||body.title.length>200||typeof body.description!=='string'||body.description.length>2000||typeof body.category!=='string'||body.category.length>120)return json({error:'Invalid request'},400)
    const {data,error}=await db.rpc('prpass_admin_create_benefit',{p_actor:identity.user.id,p_commerce:body.id,p_title:body.title,p_description:body.description,p_category:body.category})
