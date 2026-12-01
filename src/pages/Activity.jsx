@@ -1,6 +1,7 @@
 import ProfileAccessory from '../components/ProfileAccessory'
 import {SocialDaily,SocialLaunchButton,useSocialStatus} from '../components/community/PRSocial2'
 import RollerFeedOnline from '../components/RollerFeedOnline'
+import SecretSantaNotice from '../components/SecretSantaNotice'
 import RollerFeedNotifications from '../components/RollerFeedNotifications'
 import PRWeather from '../components/PRWeather'
 import { DECEMBER_NAV_START } from '../lib/prDecemberNavigation'
@@ -1279,6 +1280,7 @@ export default function Activity() {
               <p className="rf-meetup-end">Más que patinar, compartir. 💚</p>
             </div>
           </section>
+          <OptionalExperienceBoundary><SecretSantaNotice showPopup={false}/></OptionalExperienceBoundary>
           <ConversometroBanner />
         </div>}
 

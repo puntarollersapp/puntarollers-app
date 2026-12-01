@@ -117,3 +117,6 @@ Cada bloque requiere verificación GitHub main, Vercel READY/production, datos y
 
 ### 01/12 · Banner PR Secret Santa
 - Se alinea al inset de pr-page y proporciones de Wrapped para todos los perfiles elegibles; arte festivo, CTA y estados dinámicos. El banner aprobado exacto se sirve desde public/pr-secret-santa-banner-2026.png al estar disponible; fallback vectorial y texto mientras el archivo no esté cargado, y para carta enviada o sorteo. No modifica cartas, pop-ups, fechas ni permisos. Pendiente carga del PNG original (el conector GitHub solo admite contenido textual o base64, no referencia directa al archivo de chat) y comprobación visual autenticada.
+
+### 01/12 · Ubicación del banner Secret Santa
+- Banner aprobado trasladado del layout global a RollerFeed, inmediatamente antes de ConversometroBanner en el bloque de diciembre. Sin márgenes internos duplicados. Se elimina del perfil y dashboard; se conserva el acceso navideño superior, Wrapped, coordinador de pop-ups y reglas existentes de audiencia y estado. No cambia el PNG ni la base de datos.
