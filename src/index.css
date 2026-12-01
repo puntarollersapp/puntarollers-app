@@ -1114,3 +1114,39 @@ h3 {
 @media(min-width:1100px) and (max-width:1250px){
  .pr-desktop-shell .pr-check-workspace{grid-template-columns:minmax(0,1fr)}
 }
+
+/* PR NEXT admin and collections: responsive working areas, no business-rule changes. */
+@media(min-width:1100px){
+ .pr-desktop-shell .pr-training-admin-workspace{max-width:1320px;padding:0 0 24px}
+ .pr-desktop-shell .pr-training-review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px;align-items:start}
+ .pr-desktop-shell .pr-training-review-grid>article{min-width:0;margin-top:0!important;overflow-wrap:anywhere}
+ .pr-desktop-shell .pr-training-review-grid textarea{min-height:90px;resize:vertical}
+ .pr-desktop-shell .pr-training-admin-workspace [role=tablist]>button{min-height:46px}
+ .pr-desktop-shell .pr-training-congrats-panel{max-height:calc(100dvh - 40px);overflow-y:auto}
+ .pr-desktop-shell .pr-control-agenda{grid-column:1/-1}
+ .pr-desktop-standalone .pr-calendar-week{min-width:0;grid-template-columns:repeat(7,minmax(0,1fr))}
+ .pr-desktop-standalone .pr-calendar-week>div{min-width:0;overflow-wrap:anywhere}
+ .pr-desktop-standalone .pr-calendar-scroll{overflow:visible}
+ .pr-desktop-standalone .sp-screen .sp-console,.pr-desktop-standalone .sp-screen .setup-wrap{max-width:1320px;width:100%;padding:24px 24px 48px}
+ .pr-desktop-standalone .sp-console .sp-menu{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+ .pr-desktop-standalone .sp-console .sp-menu-item{min-height:102px}
+ .pr-desktop-standalone .sp-console .sp-list-panel{padding:20px}
+ .pr-desktop-standalone .sp-console .sp-student-row{min-width:0}
+ .pr-desktop-standalone .sp-console .sp-student-detail .sp-actions{flex-wrap:wrap}
+ .pr-desktop-standalone .sp-console .sp-camera{max-height:480px;object-fit:contain}
+ .pr-desktop-standalone .setup-wrap{display:grid;grid-template-columns:minmax(280px,.85fr) minmax(0,1.4fr);align-items:start;gap:18px}
+ .pr-desktop-standalone .setup-wrap>*{min-width:0;grid-column:2;margin-top:0}
+ .pr-desktop-standalone .setup-wrap>:is(.sp-top,.sp-header,.setup-progress,.sp-footnote){grid-column:1/-1}
+ .pr-desktop-standalone .setup-wrap>.setup-select{grid-column:1;grid-row:4/span 5;position:sticky;top:18px}
+ .pr-desktop-standalone .setup-wrap>.setup-select .setup-roster{max-height:min(540px,60dvh)}
+ .pr-desktop-standalone .setup-wrap>.setup-verify{grid-column:2}
+ .pr-desktop-standalone .setup-wrap .setup-link-card,.pr-desktop-standalone .setup-wrap input{min-width:0;max-width:100%}
+ .pr-desktop-shell .pr-collectibles-dialog-panel{max-width:520px}
+ .pr-desktop-shell .pr-collectibles-dialog-panel .pr-holo--large{max-width:min(370px,calc((100dvh - 210px)*5/7));width:100%}
+ .pr-desktop-shell .pr-collectibles-dialog-panel .prc-modal-hint{max-width:440px}
+}
+@media(min-width:1100px) and (max-width:1300px){
+ .pr-desktop-standalone .pr-calendar-week{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .pr-desktop-standalone .setup-wrap{grid-template-columns:minmax(0,1fr)}
+ .pr-desktop-standalone .setup-wrap>*,.pr-desktop-standalone .setup-wrap>.setup-select,.pr-desktop-standalone .setup-wrap>.setup-verify{grid-column:1;grid-row:auto;position:static}
+}
