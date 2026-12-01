@@ -17,6 +17,7 @@ function CommerceEditor({item,links,catalog,busy,onAction}){
  const [benefit,setBenefit]=useState('')
  const [visible,setVisible]=useState(false)
  const [from,setFrom]=useState(''),[until,setUntil]=useState('')
+ const [title,setTitle]=useState(''),[description,setDescription]=useState(''),[category,setCategory]=useState('')
  const selected=links.find(x=>String(x.benefit_id)===benefit)
  function selectBenefit(value){setBenefit(value);const match=links.find(x=>String(x.benefit_id)===value);setVisible(match?.public_visible??false);setFrom(match?.valid_from??'');setUntil(match?.valid_until??'')}
  return <article className="space-y-4 rounded-2xl border border-white/15 bg-white/5 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="text-xl font-black">{item.name}</h3><p className="mt-1 break-all text-xs text-white/50">Código: {item.code}</p></div><span className="rounded-full border border-white/20 px-3 py-1 text-xs">{stateLabel[item.state]}</span></div>
@@ -29,6 +30,7 @@ function CommerceEditor({item,links,catalog,busy,onAction}){
  <div className="grid gap-2 sm:grid-cols-2"><label className="text-xs">Desde<input type="date" className={field} value={from} onChange={e=>setFrom(e.target.value)}/></label><label className="text-xs">Hasta<input type="date" className={field} value={until} onChange={e=>setUntil(e.target.value)}/></label></div>
  <label className="flex gap-2 text-sm"><input type="checkbox" checked={visible} onChange={e=>setVisible(e.target.checked)}/> Revisado y autorizado para el catálogo público</label>
  <button disabled={busy||!benefit} className={btn}>{selected?'Guardar condiciones de publicación':'Vincular beneficio'}</button></form></div>
+ {item.state!=='retired'&&<form className="grid gap-2 border-t border-white/10 pt-4" onSubmit={e=>{e.preventDefault();onAction({action:'create_benefit',id:item.id,title,description,category})}}><h4 className="font-bold">Crear beneficio nuevo</h4><label className="text-xs">Título<input className={field} value={title} onChange={e=>setTitle(e.target.value)} required maxLength={200}/></label><label className="text-xs">Descripción y condiciones<textarea className={field} rows={3} value={description} onChange={e=>setDescription(e.target.value)} maxLength={2000}/></label><label className="text-xs">Categoría<input className={field} value={category} onChange={e=>setCategory(e.target.value)} maxLength={120}/></label><button className={btn} disabled={busy||!title.trim()}>Crear beneficio inactivo</button><p className="text-xs text-white/60">Activá el beneficio desde el catálogo existente y revisá su contenido antes de autorizar su publicación.</p></form>}
  </article>
 }
 export default function PRPassCommerceAdmin({onCatalog}){
