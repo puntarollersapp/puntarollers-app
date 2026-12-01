@@ -15,9 +15,9 @@ Deno.serve(async(req)=>{
   const {data:identity,error:identityError}=await auth.auth.getUser(token)
   if(identityError||!identity.user)return json({error:'Unauthorized'},401)
   const db=createClient(url,secret,{auth:{persistSession:false,autoRefreshToken:false}})
-  const {data:profiles,error:profileError}=await db.from('profiles').select('role,acceso_habilitado').eq('auth_user_id',identity.user.id).limit(2)
-  if(profileError)return json({error:'Unavailable'},503)
-  if(profiles?.length!==1||profiles[0].role!=='admin'||profiles[0].acceso_habilitado===false)return json({error:'Forbidden'},403)
+  const {data:allowed,error:permissionError}=await db.rpc('prpass_is_admin',{p_actor:identity.user.id})
+  if(permissionError)return json({error:'Unavailable'},503)
+  if(allowed!==true)return json({error:'Forbidden'},403)
   if(req.headers.get('content-type')?.includes('multipart/form-data')){
    const declared=Number(req.headers.get('content-length')||0)
    if(declared>1100000)return json({error:'File too large'},413)
