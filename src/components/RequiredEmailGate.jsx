@@ -1,10 +1,10 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useAuth } from '../lib/auth'
-import { supabase } from '../lib/supabase'
+import { supabase, uploadPublicImage } from '../lib/supabase'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
-export default function RequiredEmailGate({ children }) {
+function LegacyRequiredEmailGate({ children }) {
   const { user, updateUser, refreshUser, logout } = useAuth()
   const [email, setEmail] = useState(user?.email || '')
   const [saving, setSaving] = useState(false)
@@ -100,4 +100,44 @@ export default function RequiredEmailGate({ children }) {
       </div>
     </>
   )
+}
+
+const requiredFields=[['nombre','Nombre','text','given-name'],['apellido','Apellido','text','family-name'],['email','Correo electrónico','email','email'],['telefono','Celular / teléfono','tel','tel'],['fecha_nacimiento','Fecha de nacimiento','date','bday']]
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Montevideo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())
+export default function RequiredEmailGate({children}){
+ const {user}=useAuth()
+ if(user?.role==='alumno')return <RequiredStudentProfile key={user.id}>{children}</RequiredStudentProfile>
+ return <LegacyRequiredEmailGate>{children}</LegacyRequiredEmailGate>
+}
+function RequiredStudentProfile({children}){
+ const {user,refreshUser,logout}=useAuth()
+ const [status,setStatus]=useState(null),[form,setForm]=useState({}),[file,setFile]=useState(null),[preview,setPreview]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[attempt,setAttempt]=useState(0)
+ useEffect(()=>{let alive=true;setError('');setStatus(null);supabase.rpc('pr_own_profile_completion').then(({data,error})=>{if(!alive)return;if(error||!data){setError('No pudimos verificar tu ficha. Reintentá.');return}setStatus(data);setForm({...data.profile,fecha_nacimiento:String(data.profile?.fecha_nacimiento||'').slice(0,10)})}).catch(()=>{if(alive)setError('No pudimos verificar tu ficha. Reintentá.')});return()=>{alive=false}},[user.id,attempt])
+ useEffect(()=>{if(!file){setPreview('');return}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url)},[file])
+ async function save(e){
+  e.preventDefault();if(busy||!status?.required)return;setError('')
+  const clean=Object.fromEntries(requiredFields.map(([k])=>[k,String(form[k]||'').trim()]))
+  clean.email=clean.email.toLowerCase()
+  if(!clean.nombre||!clean.apellido||!EMAIL_RE.test(clean.email)||clean.email.endsWith('@usuarios.puntarollers.app')||clean.email.length>254||!/^[0-9+().\s-]+$/.test(clean.telefono)||!/^\d{7,15}$/.test(clean.telefono.replace(/\D/g,''))||!/^\d{4}-\d{2}-\d{2}$/.test(clean.fecha_nacimiento)||clean.fecha_nacimiento>today()||(!form.foto&&!file)){setError('Completá todos los datos con información válida e incluí una foto.');return}
+  setBusy(true);try{
+   const {data:identity,error:authError}=await supabase.auth.getUser();if(authError||!identity.user||identity.user.id!==user.authUserId)throw Error('Tu sesión no está disponible. Volvé a ingresar.')
+   if(file){const upload=await uploadPublicImage('avatars',file,String(user.id));if(upload.error||!upload.url)throw Error(upload.error||'No pudimos subir la foto.');clean.foto=upload.url}
+   const {data:updated,error:writeError}=await supabase.from('profiles').update({...clean,updated_at:new Date().toISOString()}).eq('id',user.id).eq('auth_user_id',identity.user.id).select('id').maybeSingle()
+   if(writeError||!updated?.id)throw Error(writeError?.message||'No pudimos confirmar el guardado.')
+   const check=await supabase.rpc('pr_own_profile_completion');if(check.error||!check.data?.complete){setStatus(check.data||status);throw Error('La ficha todavía tiene datos pendientes. Revisalos.')}
+   const refreshed=await refreshUser?.();if(!refreshed?.success)throw Error('Datos guardados. Reintentá para actualizar tu sesión.')
+   setStatus(check.data);setFile(null)
+  }catch(e){setError(e.message||'No pudimos guardar tu ficha.')}finally{setBusy(false)}
+ }
+ if(status?.complete)return children
+ return <main className="min-h-screen bg-[#0c0c10] px-4 py-8 text-white"><div className="mx-auto max-w-lg rounded-[28px] border border-lime-300/25 bg-[#171b21] p-5 sm:p-7">
+ <p className="text-[10px] font-black tracking-[.2em] text-lime-300">PUNTA ROLLERS · MI PERFIL</p><h1 className="mt-3 text-3xl font-black">Completá tu ficha PR</h1><p className="mt-2 text-sm leading-6 text-white/65">Necesitamos tus datos actualizados para que puedas continuar. Los campos que ya completaste están precargados.</p>
+ {!status?<div className="mt-5 text-sm text-white/65">{error||'Comprobando tus datos…'}{error&&<button type="button" onClick={()=>setAttempt(n=>n+1)} className="mt-3 block rounded-xl bg-lime-300 px-4 py-2 font-bold text-black">Reintentar</button>}</div>:<form onSubmit={save} className="mt-5 space-y-4">
+ <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-black/20 p-3"><div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-full bg-lime-300/10 text-2xl text-lime-200">{preview||form.foto?<img src={preview||form.foto} alt="Foto de tu perfil" className="h-full w-full object-cover"/>:'PR'}</div><label className="min-w-0 flex-1 text-xs font-bold">Foto de perfil *<input type="file" accept="image/jpeg,image/png,image/webp" className="mt-2 block w-full text-xs" onChange={e=>{const f=e.target.files?.[0];if(!f)return;if(!['image/jpeg','image/png','image/webp'].includes(f.type)||f.size>10*1024*1024){setError('Elegí JPG, PNG o WEBP de hasta 10 MB.');e.target.value='';return}setError('');setFile(f)}}/><span className="mt-1 block font-normal text-white/55">JPG, PNG o WEBP · hasta 10 MB.</span></label></div>
+ {requiredFields.map(([k,label,type,autocomplete])=><label key={k} className="block text-xs font-bold text-white/85">{label} *<input required type={type} autoComplete={autocomplete} max={type==='date'?today():undefined} maxLength={type==='email'?254:undefined} value={form[k]||''} onChange={e=>setForm(v=>({...v,[k]:e.target.value}))} className="mt-2 w-full min-w-0 rounded-xl border border-white/15 bg-black/30 px-3 py-3 text-base text-white"/></label>)}
+ <p className="text-[11px] leading-5 text-white/60">Tu nombre y foto identifican tu perfil PR. El correo, el teléfono y la fecha de nacimiento se solicitan para la gestión de tu cuenta. Esta actualización no modifica tus preferencias de privacidad ni equivale a una autorización promocional.</p>
+ {error&&<p role="alert" className="text-xs font-bold text-rose-200">{error}</p>}
+ <button type="submit" disabled={busy} className="w-full rounded-xl bg-lime-300 py-4 text-sm font-black text-black disabled:opacity-60">{busy?'Guardando ficha…':'Guardar y continuar'}</button></form>}
+ <button type="button" disabled={busy} onClick={logout} className="mt-5 w-full text-center text-xs text-white/55 underline">Cerrar sesión</button>
+ </div></main>
 }
