@@ -41,17 +41,17 @@ const DECEMBER_RESULTS=[
 function ChristmasRSVP({preview=false}){
   const [data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[expanded,setExpanded]=useState(false)
   const generation=useRef(0),saving=useRef(false)
-  async function load(answer=null){
+  async function load(answer=null,showAvatar=null){
     if(preview||saving.current)return
     const current=++generation.current
-    if(answer!==null){saving.current=true;setBusy(true)}
+    if(answer!==null||showAvatar!==null){saving.current=true;setBusy(true)}
     setError('')
     try{
-      const result=await supabase.rpc('pr_christmas_2026_rsvp',{p_attending:answer})
+      const result=await supabase.rpc('pr_christmas_2026_rsvp_event',{p_attending:answer,p_show_avatar:showAvatar})
       if(result.error)throw result.error
       if(current===generation.current)setData(result.data)
     }catch{if(current===generation.current)setError('No pudimos actualizar las confirmaciones. Intentá nuevamente.')}
-    finally{if(answer!==null){saving.current=false;setBusy(false)}}
+    finally{if(answer!==null||showAvatar!==null){saving.current=false;setBusy(false)}}
   }
   useEffect(()=>{
     if(preview)return
@@ -67,11 +67,11 @@ function ChristmasRSVP({preview=false}){
     <p className="text-[10px] font-black uppercase tracking-[.16em] text-emerald-200">¿Te sumás?</p>
     {preview?<p className="mt-2 text-xs text-white/60">Las confirmaciones se habilitan el 1 de diciembre.</p>:<>
       {data&&<p aria-live="polite" className="mt-2 text-sm font-bold text-white">{count===0?'Sé el primero en sumarte':count+' '+(count===1?'persona confirmó':'personas confirmaron')+' que asistirán'}</p>}
-      {people.length>0&&<div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="Perfiles que confirmaron y permiten mostrar su foto">{(expanded?people:people.slice(0,8)).map(p=><Link key={p.id} to={'/app/comunidad/perfil/'+p.id} title={[p.nombre,p.apellido].filter(Boolean).join(' ')} aria-label={[p.nombre,p.apellido].filter(Boolean).join(' ')} className="rounded-full border-2 border-emerald-300/45"><ProfileAvatar profile={p} className="h-9 w-9" badge={false}/></Link>)}{people.length>8&&<button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)} className="rounded-full border border-emerald-200/30 px-2.5 py-2 text-[11px] font-bold text-emerald-200">{expanded?'Ver menos':'+'+(people.length-8)}</button>}</div>}
+      {people.length>0&&<div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="Participantes de la rolleada navideña">{(expanded?people:people.slice(0,8)).map(p=><span key={p.id} title={[p.nombre,p.apellido].filter(Boolean).join(' ')} aria-label={[p.nombre,p.apellido].filter(Boolean).join(' ')} className="rounded-full border-2 border-emerald-300/45"><ProfileAvatar profile={p} className="h-9 w-9" badge={false}/></span>)}{people.length>8&&<button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)} className="rounded-full border border-emerald-200/30 px-2.5 py-2 text-[11px] font-bold text-emerald-200">{expanded?'Ver menos':'+'+(people.length-8)}</button>}</div>}
       <button type="button" aria-pressed={Boolean(data?.attending)} disabled={!data?.open||busy||Boolean(error)} onClick={()=>load(!data.attending)} className={'mt-4 w-full rounded-xl border px-3 py-3 text-sm font-black transition active:scale-[.98] disabled:opacity-50 '+(data?.attending?'border-emerald-300/50 bg-emerald-300/10 text-emerald-200':'border-emerald-300 bg-emerald-300 text-[#08231d]')}>{busy?'Guardando…':data?.attending?'✓ Asistiré · Cancelar':data&&!data.open?'Confirmaciones cerradas':'Asistir'}</button>
       {!data&&!error&&<p role="status" className="mt-2 text-[11px] text-white/50">Cargando confirmaciones…</p>}
       {error&&<div role="alert" className="mt-2 text-xs text-amber-200">{error} <button type="button" onClick={()=>load()} className="font-bold underline">Reintentar</button></div>}
-      {data&&people.length<count&&<p className="mt-2 text-[10px] text-white/45">Las fotos se muestran según la privacidad de cada perfil.</p>}
+      {data?.attending&&data?.can_share_avatar&&data?.open&&<button type="button" disabled={busy} aria-pressed={Boolean(data.event_avatar_visible)} onClick={()=>load(null,!data.event_avatar_visible)} className="mt-3 w-full rounded-xl border border-emerald-200/25 bg-white/5 px-3 py-2 text-xs font-bold text-emerald-100">{data.event_avatar_visible?'✓ Mi foto aparece en este evento · Ocultar':'Mostrar mi foto en la rolleada navideña'}</button>}{data?.open&&data?.can_share_avatar&&!data.attending&&<p className="mt-2 text-xs text-white/55">Podés confirmar tu asistencia y elegir si querés mostrar tu foto en este evento.</p>}{data&&count>people.length&&<div className="mt-2 flex justify-center gap-2" aria-label="Otros asistentes confirmados"><span className="rounded-full bg-white/10 px-3 py-1 text-xs text-emerald-100">+{count-people.length} {count-people.length===1?'asistente':'asistentes'}</span></div>}
     </>}
   </div>
 }
