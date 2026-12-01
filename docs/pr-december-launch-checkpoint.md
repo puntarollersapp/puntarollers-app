@@ -96,3 +96,6 @@ Cada bloque requiere verificación GitHub main, Vercel READY/production, datos y
 
 ### Autorizaciones finales y cuenta regresiva PR Awards (30/11 23:49 UY)
 - Propietario autorizó expresamente publicación de nombres de Leonel Martinez (Revelación del Año, no confundir con Lionel Martinez Alis) y Joaquin PrKid (Patín de Oro). Registrados en candidatos existentes; no se añadió foto, no se modificaron otros candidatos ni reglas de menores. Autorización registrada como instrucción del propietario, no como documentación independiente. Cuenta regresiva dorada en portada de votaciones, cuatro columnas, actualiza cada segundo hasta 21/12 00 UY, resultados reservados hasta gala. Sin cambios en fechas ni apertura anticipada. Despliegue pendiente de comprobar.
+
+### Corrección urgente Leyenda del Asfalto (01/12)
+- Propietario confirma votación popular entre los cuatro ya clasificados por km. Backend categoría publicada no automática, cuatro IDs finalistas existentes preservados, tick no vuelve a convertirla en automática; finalizador anterior por km no aplica. Se oculta podio antiguo al votar y se presenta primera categoría con votos, placas y enlace compartible normales. Sin emitir votos de prueba ni modificar votos de otras ternas.
