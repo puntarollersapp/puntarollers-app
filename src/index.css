@@ -952,3 +952,37 @@ h3 {
 @media(min-width:1440px){
  .pr-awards-desktop .pr-awards-categories{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+
+/* PR NEXT desktop · actual activity grid, not a clipped phone carousel. */
+@media(min-width:1100px){
+ .pr-desktop-shell .pr-desktop-feed .rf-training-carousel-toolbar,
+ .pr-desktop-shell .pr-desktop-feed .rf-training-carousel-progress{display:none}
+ .pr-desktop-shell .pr-desktop-feed .rf-training-rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start;gap:16px;overflow:visible;scroll-snap-type:none;padding:0}
+ .pr-desktop-shell .pr-desktop-feed .rf-training-rail>div{min-width:0;max-width:100%;margin:0;scroll-snap-align:none}
+ .pr-desktop-shell .pr-desktop-feed .rf-training-rail>div:last-child{margin-right:0}
+ .pr-desktop-shell .pr-desktop-feed .rf-training-card{width:100%}
+ .pr-desktop-shell .pr-desktop-feed .rf-training-metric{padding:12px 4px}
+ .pr-desktop-shell .pr-desktop-feed #rollerfeed-actividades>div:first-child h2,
+ .pr-desktop-shell .pr-desktop-feed #rollerfeed-comunidad h2{font-size:34px}
+ /* The December feed has no persistent ranking rail. Use the full available
+    workspace for recent activity, publications and the remaining modules. */
+ .pr-desktop-shell .pr-desktop-feed.rf-december-layout>.pr-feed-desktop-main{display:flex;flex-direction:column;align-items:stretch;gap:28px}
+ .pr-desktop-shell .rf-december-layout>.pr-feed-desktop-main>*{width:100%;min-width:0}
+ .pr-desktop-shell .pr-desktop-feed [aria-label="Filtrar publicaciones"]{flex-wrap:wrap;overflow:visible;gap:8px;padding-bottom:4px}
+ .pr-desktop-shell .pr-desktop-feed [aria-label="Filtrar publicaciones"]>button{min-height:36px;font-size:12px}
+ .pr-desktop-shell .pr-desktop-feed #rollerfeed-comunidad{min-width:0}
+ .pr-desktop-shell .pr-desktop-feed #rollerfeed-comunidad>article{min-width:0}
+ .pr-desktop-shell .pr-desktop-feed #rollerfeed-comunidad>article p{overflow-wrap:anywhere}
+ .pr-desktop-shell .pr-desktop-feed :is(#rollerfeed-actividades,#rollerfeed-comunidad,#rollerfeed-votaciones,#rollerfeed-novedades){scroll-margin-top:112px}
+}
+@media(min-width:1100px){
+ .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+ .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad>*{margin-top:0!important;min-width:0;grid-column:1/-1}
+ .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad>article{grid-column:auto}
+ .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad>article:only-of-type{grid-column:1/-1}
+}
+@media(min-width:1100px) and (max-width:1279px){
+ .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad{display:block}
+ .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad>*+*{margin-top:12px!important}
+}
