@@ -12,7 +12,22 @@ async function request(body){
  if(error||data?.error)throw Error('No se pudo completar la operación. Verificá tu sesión y los datos.')
  return data
 }
-function CommerceEditor({item,links,catalog,busy,onAction}){
+async function prepareLogo(file){
+ if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>10000000)throw Error('Elegí una imagen PNG, JPG o WebP de hasta 10 MB.')
+ const bitmap=await createImageBitmap(file)
+ try{
+  const ratio=Math.min(1,512/Math.max(bitmap.width,bitmap.height))
+  const canvas=document.createElement('canvas')
+  canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio))
+  const context=canvas.getContext('2d')
+  if(!context)throw Error('No se pudo preparar la imagen.')
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height)
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'))
+  if(!blob||blob.size>1048576)throw Error('La imagen supera el tamaño permitido.')
+  return blob
+ }finally{bitmap.close()}
+}
+function CommerceEditor({item,links,catalog,busy,onAction,onLogo}){
  const [name,setName]=useState(item.name)
  const [benefit,setBenefit]=useState('')
  const [visible,setVisible]=useState(false)
@@ -31,6 +46,7 @@ function CommerceEditor({item,links,catalog,busy,onAction}){
  <label className="flex gap-2 text-sm"><input type="checkbox" checked={visible} onChange={e=>setVisible(e.target.checked)}/> Revisado y autorizado para el catálogo público</label>
  <button disabled={busy||!benefit} className={btn}>{selected?'Guardar condiciones de publicación':'Vincular beneficio'}</button></form></div>
  {item.state!=='retired'&&<form className="grid gap-2 border-t border-white/10 pt-4" onSubmit={e=>{e.preventDefault();onAction({action:'create_benefit',id:item.id,title,description,category})}}><h4 className="font-bold">Crear beneficio nuevo</h4><label className="text-xs">Título<input className={field} value={title} onChange={e=>setTitle(e.target.value)} required maxLength={200}/></label><label className="text-xs">Descripción y condiciones<textarea className={field} rows={3} value={description} onChange={e=>setDescription(e.target.value)} maxLength={2000}/></label><label className="text-xs">Categoría<input className={field} value={category} onChange={e=>setCategory(e.target.value)} maxLength={120}/></label><button className={btn} disabled={busy||!title.trim()}>Crear beneficio inactivo</button><p className="text-xs text-white/60">Activá el beneficio desde el catálogo existente y revisá su contenido antes de autorizar su publicación.</p></form>}
+ {selected&&item.state!=='retired'&&<div className="grid gap-2 border-t border-white/10 pt-4"><h4 className="font-bold">Logo del beneficio seleccionado</h4>{selected.logo&&<img className="h-20 w-20 rounded-xl bg-white object-contain" src={selected.logo} alt="Logo comercial" referrerPolicy="no-referrer"/>}<label className="text-xs">Cargar imagen del comercio<input className={field} type="file" accept="image/png,image/jpeg,image/webp" disabled={busy} onChange={async e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(file)await onLogo(item.id,Number(benefit),file)}}/></label><p className="text-xs text-white/60">Solo logos comerciales sin datos personales. Al cambiarlo, revisá y autorizá nuevamente la publicación.</p></div>}
  </article>
 }
 export default function PRPassCommerceAdmin({onCatalog}){
@@ -48,6 +64,19 @@ export default function PRPassCommerceAdmin({onCatalog}){
   try{const result=await request(body);if(result.pin)setCredential({pin:result.pin,code:result.code});setNotice('Operación guardada.');if(body.action==='create'){setName('');setBenefit('')}await refresh()}
   catch(e){setError(e.message)}finally{setBusy(false)}
  }
+ async function uploadLogo(merchant,benefit,file){
+  if(busy||credential)return
+  if(!window.confirm('¿Confirmás que esta imagen es un logo comercial autorizado y no contiene datos personales?'))return
+  setBusy(true);setError('');setNotice('')
+  try{
+   if(supabaseUrl.replace(/\/$/,'')!==STAGING)throw Error('Carga disponible únicamente en staging.')
+   const blob=await prepareLogo(file)
+   const body=new FormData();body.append('commerce',merchant);body.append('benefit',String(benefit));body.append('logo',blob,'logo.png')
+   const {data,error}=await supabase.functions.invoke('prpass-admin-commerce',{body})
+   if(error||data?.status!=='ok')throw Error('No se pudo guardar el logo.')
+   await refresh();setNotice('Logo guardado. Volvé a autorizar la publicación.')
+  }catch(e){setError(e.message||'No se pudo cargar la imagen.')}finally{setBusy(false)}
+ }
  async function copyPortal(){try{await navigator.clipboard.writeText(window.location.origin+'/pr-pass/comercios');setNotice('Enlace copiado.')}catch{setNotice('No se pudo copiar el enlace.')}}
  const merchants=data?.merchants||[],links=data?.links||[],catalog=data?.catalog||[]
  const logs=(data?.logs||[]).filter(x=>(!filterCommerce||x.commerce_id===filterCommerce)&&(!filterResult||x.outcome===filterResult)&&(!filterDate||new Intl.DateTimeFormat('en-CA',{timeZone:'America/Montevideo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(x.created_at))===filterDate))
@@ -60,7 +89,7 @@ export default function PRPassCommerceAdmin({onCatalog}){
  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">{[['Registrados',merchants.length],['Habilitados',merchants.filter(m=>m.state==='enabled').length],['Pausados',merchants.filter(m=>m.state==='paused').length],['Dados de baja',merchants.filter(m=>m.state==='retired').length],['Consultas / 24 h',data.lookups24h],['Incidencias / 24 h',data.incidents24h]].map(([label,value])=><div key={label} className="rounded-xl border border-white/10 p-3"><strong className="block text-2xl font-black text-lime-200">{value}</strong><small className="text-white/70">{label}</small></div>)}</div>
  <form className="space-y-3 rounded-2xl border border-white/15 p-4" onSubmit={e=>{e.preventDefault();action({action:'create',name,benefit:benefit?Number(benefit):null})}}><h3 className="text-lg font-black">Nuevo comercio</h3><label className="block text-xs">Nombre<input className={field} required maxLength={160} value={name} onChange={e=>setName(e.target.value)}/></label><label className="block text-xs">Beneficio existente (opcional)<select className={field} value={benefit} onChange={e=>setBenefit(e.target.value)}><option value="">Vincular más adelante</option>{catalog.filter(b=>!links.some(x=>x.benefit_id===b.id)).map(b=><option key={b.id} value={b.id}>{b.commerce} · {b.title}</option>)}</select></label><button disabled={busy||!!credential} className="w-full rounded-xl bg-lime-300 p-3 font-bold text-black disabled:opacity-50">Crear comercio pausado</button></form>
  {credential&&<div role="alert" className="space-y-2 rounded-xl border border-lime-300/40 p-4"><strong>Credenciales nuevas · se muestran una sola vez</strong><p className="break-all text-sm">Código: {credential.code}</p><p className="text-xl font-black tabular-nums">PIN: {credential.pin}</p><p className="text-xs text-white/70">Entregalas por un canal seguro. Se ocultarán automáticamente.</p><button className={btn} onClick={()=>setCredential(null)}>Ocultar credenciales</button></div>}
- <div className="space-y-3"><h3 className="text-lg font-black">Comercios registrados</h3>{!merchants.length&&<p className="text-sm text-white/60">No hay comercios registrados en este entorno.</p>}{merchants.map(m=><CommerceEditor key={m.id} item={m} links={links.filter(x=>x.commerce_id===m.id)} catalog={catalog} busy={busy||!!credential} onAction={action}/>)}</div>
+ <div className="space-y-3"><h3 className="text-lg font-black">Comercios registrados</h3>{!merchants.length&&<p className="text-sm text-white/60">No hay comercios registrados en este entorno.</p>}{merchants.map(m=><CommerceEditor key={m.id} item={m} links={links.filter(x=>x.commerce_id===m.id)} catalog={catalog} busy={busy||!!credential} onAction={action} onLogo={uploadLogo}/>)}</div>
  <div className="space-y-3"><h3 className="text-lg font-black">Auditoría de consultas</h3><p className="text-xs text-white/60">Hasta 200 eventos recientes; no equivalen a canjes.</p><div className="grid gap-2 sm:grid-cols-3"><select aria-label="Filtrar comercio" className={field} value={filterCommerce} onChange={e=>setFilterCommerce(e.target.value)}><option value="">Todos los comercios</option>{merchants.map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</select><select aria-label="Filtrar resultado" className={field} value={filterResult} onChange={e=>setFilterResult(e.target.value)}><option value="">Todos los resultados</option>{['ok','denied','unavailable','not_found','enabled','disabled','limited'].map(v=><option key={v} value={v}>{v}</option>)}</select><input aria-label="Filtrar fecha en Uruguay" type="date" className={field} value={filterDate} onChange={e=>setFilterDate(e.target.value)}/></div>
  {!logs.length?<p className="text-sm text-white/60">No hay eventos que coincidan.</p>:logs.map(l=><div key={l.id} className="rounded-xl border border-white/10 p-3 text-xs"><strong>{merchants.find(m=>m.id===l.commerce_id)?.name||'Comercio'}</strong><p>{dateLabel(l.created_at)} · {l.event} · {l.outcome}</p><p>{l.masked_document||'Sin documento'} · ID {l.id}</p></div>)}<button className={btn} disabled={busy} onClick={refresh}>Actualizar auditoría</button></div></>}
  </section>
