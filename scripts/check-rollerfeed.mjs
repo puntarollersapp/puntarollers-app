@@ -8,6 +8,8 @@ const legacyEvent = read('src/components/RollerweenAttendanceBanner.jsx')
 const rsvp = social.slice(social.indexOf('function ChristmasRSVP'),social.indexOf('function DecemberResultsEditorial'))
 assert.ok(rsvp.includes('pr_christmas_2026_rsvp_event'),'Christmas must use the attendance RPC')
 assert.ok(rsvp.includes('people.map') && rsvp.includes('anonymousCount'),'One avatar per confirmed attendance')
+assert.ok(rsvp.includes('data-rf-attendee-name') && rsvp.includes('p.nombre,p.apellido'),'Attendees must have visible names, not just avatar tooltips')
+assert.ok(rsvp.includes('/app/comunidad/perfil/'),'Attendee profiles must use the existing access-controlled profile route')
 assert.ok(!rsvp.includes('Opciones de asistencia') && !rsvp.includes('sin foto publicada'),'Keep the attendance card simple')
 assert.ok(social.includes('function RollerFeedParticipantAvatar') && social.includes(':initials'),'Photo fallback must remain available')
 for(const [name,source] of [['community feed',social],['comments',comments],['activity',activity],['legacy events',legacyEvent]]) {
