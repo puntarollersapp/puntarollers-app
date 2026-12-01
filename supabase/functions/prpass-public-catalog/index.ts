@@ -13,6 +13,11 @@ Deno.serve(async(req:Request)=>{
     if(config?.catalog_enabled!==true)return json({available:false,benefits:[]})
     const {data,error}=await db.rpc('prpass_catalog')
     if(error||!Array.isArray(data))return json({available:false,benefits:[]},503)
-    return json({available:true,benefits:data.map(b=>({id:b.id,commerce:b.commerce,title:b.title,description:b.description,category:b.category,logo:typeof b.logo==='string'&&b.logo.startsWith('https://')?b.logo:null,until:b.until}))})
+    const benefits=await Promise.all(data.map(async b=>{
+      let logo=typeof b.logo==='string'&&b.logo.startsWith('https://')?b.logo:null
+      if(b.logo_path){const {data:signed}=await db.storage.from('prpass-commerce-logos').createSignedUrl(b.logo_path,600);logo=signed?.signedUrl??null}
+      return {id:b.id,commerce:b.commerce,title:b.title,description:b.description,category:b.category,logo,until:b.until}
+    }))
+    return json({available:true,benefits})
   }catch{return json({available:false,benefits:[]},503)}
 })
