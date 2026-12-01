@@ -99,3 +99,6 @@ Cada bloque requiere verificación GitHub main, Vercel READY/production, datos y
 
 ### Corrección urgente Leyenda del Asfalto (01/12)
 - Propietario confirma votación popular entre los cuatro ya clasificados por km. Backend categoría publicada no automática, cuatro IDs finalistas existentes preservados, tick no vuelve a convertirla en automática; finalizador anterior por km no aplica. Se oculta podio antiguo al votar y se presenta primera categoría con votos, placas y enlace compartible normales. Sin emitir votos de prueba ni modificar votos de otras ternas.
+
+### Corrección Hall of Champions · 01/12 00:08 UY
+- Confirmado frontend anterior Leyenda del Asfalto duplicaba podio y votación; commit 1eee9869 ya READY en dominio, oculta podio durante votación. PR Unlock: Elizabeth ganó misión septiembre 25–octubre 31 con 167,3051 km; Alis Iguini lidera noviembre con 237,52 km antes de cierre oficial 00:10, no confundir como segunda ganadora de octubre. Hall of Champions muestra dos meses lado a lado, fotografías, ganadora del mes, km de misión, premio, felicitaciones y estado de verificación hasta existir resultado real. Se conserva automatización y no se escribe resultado prematuro ni se cambia historial.

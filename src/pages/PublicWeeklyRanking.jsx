@@ -156,24 +156,26 @@ function ProgressWheel({ pct, totalKm, maxTarget, targets = [] }) {
 
 function HallOfChampions({ octoberResult, novemberResult }) {
   const editions = [
-    { key: 'october', name: 'OCTUBRE 2026', result: octoberResult, end: '2026-10-31' },
-    { key: 'november', name: 'NOVIEMBRE 2026', result: novemberResult, end: '2026-11-30' },
-  ]
-  const today = montevideoToday().date
-  const champions = editions.filter(({result,end}) => today > end && result?.finalized_at && result?.winner_name)
-  if (!champions.length) return null
-  return <section aria-label="Hall of Champions de PR Unlock" className="relative overflow-hidden rounded-[32px] border border-[#c9fb60]/25 bg-[radial-gradient(ellipse_at_85%_0%,rgba(201,251,96,.13),transparent_45%),linear-gradient(145deg,#1b2322,#0d1216)] p-5 shadow-[0_25px_65px_rgba(0,0,0,.25)] sm:p-7">
-    <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full border border-[#c9fb60]/15" aria-hidden="true" />
-    <div className="relative"><p className="text-[10px] font-black uppercase tracking-[.25em] text-[#c9fb60]">PR UNLOCK · LEGADO</p>
+    { key: 'october', month: 'Octubre', result: octoberResult, end: '2026-10-31' },
+    { key: 'november', month: 'Noviembre', result: novemberResult, end: '2026-11-30' },
+  ].filter(e=>montevideoToday().date>e.end)
+  const champions=editions.filter(e=>e.result?.finalized_at&&e.result?.winner_name)
+  if(!editions.length)return null
+  const km=v=>Number(v||0).toLocaleString('es-UY',{minimumFractionDigits:2,maximumFractionDigits:2})
+  return <section aria-label="Hall of Champions de PR Unlock" className="relative overflow-hidden rounded-[32px] border border-[#c9fb60]/30 bg-[radial-gradient(ellipse_at_50%_0%,rgba(201,251,96,.15),transparent_55%),linear-gradient(145deg,#1b2322,#0d1216)] p-3 shadow-[0_25px_65px_rgba(0,0,0,.25)] sm:p-7">
+    <div className="relative text-center"><p className="text-[10px] font-black uppercase tracking-[.25em] text-[#c9fb60]">PR UNLOCK · LEGADO</p>
       <h2 className="mt-2 text-[clamp(27px,7vw,42px)] font-black uppercase italic leading-none text-[#f3f1e9]">HALL OF <span className="text-[#c9fb60]">CHAMPIONS.</span></h2>
-      <p className="mt-3 max-w-lg text-xs leading-5 text-white/50">Hay kilómetros que se recorren. Y nombres que quedan en la historia.</p>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2">{champions.map(({key,name,result})=><article key={key} className="relative overflow-hidden rounded-[26px] border border-[#c9fb60]/20 bg-black/25 p-5">
-        <div className="flex items-center justify-between gap-2"><span className="text-[9px] font-black uppercase tracking-[.17em] text-[#c9fb60]">{name}</span><span className="rounded-full border border-[#c9fb60]/25 bg-[#c9fb60]/10 px-2.5 py-1 text-[8px] font-black text-[#c9fb60]">CAMPEÓN OFICIAL</span></div>
-        <div className="mt-5 flex items-center gap-4"><div className="relative shrink-0">{result.winner_photo?<img src={result.winner_photo} alt={result.winner_name||'Campeón'} className="h-20 w-20 rounded-full border-[3px] border-[#c9fb60]/50 object-cover shadow-[0_0_28px_rgba(201,251,96,.15)]"/>:<div className="grid h-20 w-20 place-items-center rounded-full border-[3px] border-[#c9fb60]/50 bg-[#c9fb60]/10 text-xl font-black">{initials(result.winner_name)}</div>}<span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full bg-[#c9fb60] px-3 py-1 text-[9px] font-black text-[#121719]">#1</span></div>
-          <div className="min-w-0"><h3 className="truncate text-xl font-black text-[#f3f1e9]">{result.winner_name||'Campeón PR'}</h3><p className="mt-1 text-lg font-black text-[#c9fb60]">{Number(result.winner_km||0).toLocaleString('es-UY',{maximumFractionDigits:1})} <span className="text-xs">km</span></p><p className="mt-1 text-[10px] text-white/40">Nivel {result.unlocked_level||0} · {Number(result.group_km||0).toLocaleString('es-UY',{maximumFractionDigits:1})} km colectivos</p></div></div>
-        <div className="mt-5 flex items-center gap-3 rounded-[18px] border border-[#c9fb60]/15 bg-[#c9fb60]/[.055] p-3"><span className="text-xl" aria-hidden="true">🏆</span><div><p className="text-[8px] font-black uppercase tracking-[.14em] text-white/40">Premio conseguido</p><p className="mt-1 text-sm font-black text-[#f3f1e9]">{result.prize_title||'Misión completada'}</p></div></div>{result.unlocked_level>0&&<p className="mt-4 text-xs leading-5 text-white/80">¡Felicitaciones, {result.winner_name.split(' ')[0]}! Nos pondremos en contacto contigo para coordinar la entrega de tu premio.{key!=='october'&&<> La entrega se realizará dentro de los primeros 10 días hábiles del mes en curso.</>}</p>}
+      <p className="mx-auto mt-3 max-w-lg text-xs leading-5 text-white/60">Hay kilómetros que se recorren. Y nombres que quedan en la historia.</p>
+      <div className="mt-5 grid grid-cols-2 items-stretch gap-2 sm:gap-4">{editions.map(({key,month,result})=><article key={key} className="flex min-w-0 flex-col items-center rounded-[22px] border border-[#c9fb60]/20 bg-black/25 p-2.5 text-center sm:p-5">
+        <p className="text-[9px] font-black uppercase tracking-[.12em] text-[#c9fb60] sm:text-xs">{result?.finalized_at&&result?.winner_name?'Ganadora':'Cierre'} de {month}</p><p className="mt-1 text-[9px] font-bold text-white/45">2026</p>
+        {result?.finalized_at&&result?.winner_name?<><div className="relative mt-4">{result.winner_photo?<img src={result.winner_photo} alt="" className="h-20 w-20 rounded-full border-[3px] border-[#c9fb60]/55 object-cover shadow-[0_0_28px_rgba(201,251,96,.15)] sm:h-28 sm:w-28"/>:<div className="grid h-20 w-20 place-items-center rounded-full border-[3px] border-[#c9fb60]/50 bg-[#c9fb60]/10 text-xl font-black sm:h-28 sm:w-28">{initials(result.winner_name)}</div>}<span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-[#c9fb60]/40 bg-[#182016] px-2 py-1 text-[12px]" aria-hidden="true">🏆</span></div>
+        <h3 className="mt-5 min-h-[3em] w-full break-words text-sm font-black leading-tight text-[#f3f1e9] [overflow-wrap:anywhere] sm:text-lg">{result.winner_name}</h3><p className="mt-2 text-[clamp(18px,5vw,30px)] font-black leading-tight text-[#c9fb60]">{km(result.winner_km)} <span className="text-[10px]">km</span></p><p className="mt-1 text-[9px] leading-4 text-white/50">Kilómetros de la misión</p>
+        <div className="mt-4 w-full flex-1 rounded-xl border border-[#c9fb60]/15 bg-[#c9fb60]/[.055] p-2 sm:p-3"><p className="text-[8px] font-black uppercase tracking-[.12em] text-white/45">Premio conseguido</p><p className="mt-1 break-words text-[11px] font-black text-[#f3f1e9] sm:text-sm">{result.prize_title||'Misión completada'}</p><p className="mt-2 text-[9px] leading-4 text-white/50">{km(result.group_km)} km colectivos · Nivel {result.unlocked_level||0}</p></div>
+        <p className="mt-3 text-[11px] font-bold leading-4 text-[#c9fb60]">¡Felicitaciones, {result.winner_name.trim().split(/\s+/)[0]}!</p>
+        </>:<div className="flex flex-1 flex-col items-center justify-center py-8"><span className="text-3xl" aria-hidden="true">⌛</span><p className="mt-4 text-sm font-bold">Resultado en verificación</p><p className="mt-2 text-[10px] leading-4 text-white/55">Se mostrará al finalizar el cierre oficial.</p></div>}
       </article>)}</div>
-      <p className="mt-5 text-center text-[9px] font-bold uppercase tracking-[.18em] text-white/25">El esfuerzo se recuerda. El legado permanece.</p>
+      {champions.length>0&&<p className="mx-auto mt-4 max-w-lg text-xs leading-5 text-white/70">{champions.length>1?'¡Felicitaciones a nuestras campeonas!':'¡Felicitaciones a nuestra campeona!'} Gracias por sumar kilómetros y hacer crecer a toda la comunidad.</p>}
+      <p className="mt-4 text-[9px] font-bold uppercase tracking-[.18em] text-white/30">El esfuerzo se recuerda. El legado permanece.</p>
     </div>
   </section>
 }
