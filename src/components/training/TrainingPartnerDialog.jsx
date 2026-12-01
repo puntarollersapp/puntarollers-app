@@ -35,6 +35,7 @@ export default function TrainingPartnerDialog({title,subtitle,query,onQuery,onCl
  .pr-partner-avatar{width:44px;height:44px;flex:0 0 44px;border-radius:50%;position:relative;overflow:hidden;background:#ffffff15;display:grid;place-items:center;font-weight:900;}
  .pr-partner-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
  @keyframes prPartnerEnter{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+ @media(min-width:1100px) and (pointer:fine){.pr-partner-panel{max-width:620px}.pr-partner-list{padding:16px 22px}.pr-partner-header,.pr-partner-footer{padding:16px 22px}.pr-partner-row strong{font-size:15px}.pr-partner-row:focus-visible,.pr-partner-close:focus-visible{outline:2px solid #c4b5fd;outline-offset:-2px}}
  @media(prefers-reduced-motion:reduce){.pr-partner-panel{animation:none}.pr-partner-row{transition:none}}
  @media(max-height:380px){.pr-partner-header,.pr-partner-footer{padding:6px 12px}.pr-partner-header p{display:none}.pr-partner-panel{border-radius:12px}.pr-partner-shell{padding:4px}}
  `}</style>

@@ -1164,3 +1164,15 @@ dialog.pr-message-photo img{max-height:calc(100dvh - 100px)}
 @media(prefers-reduced-motion:reduce){
  dialog.pr-native-modal *,dialog.pr-native-modal *::before,dialog.pr-native-modal *::after{scroll-behavior:auto;transition-duration:0s;animation-duration:0s}
 }
+
+/* Desktop treasury filters and sheets: preserve all controls and payment actions. */
+@media(min-width:1100px){
+ .pr-desktop-standalone .pr-treasury-filter-strip{flex-wrap:wrap;overflow:visible;gap:8px}
+ .pr-desktop-standalone .pr-treasury-filter-strip button{min-height:40px}
+ .pr-desktop-standalone #tesoreria-alumnos{scroll-margin-top:96px}
+ .pr-desktop-standalone dialog.pr-treasury-dialog .pr-treasury-dialog-inner{max-width:720px}
+ .pr-desktop-standalone dialog.pr-treasury-dialog .pr-treasury-dialog-inner>div{padding:24px}
+ .pr-desktop-shell>header .pr-header-seasonal span{white-space:normal;text-wrap:balance}
+}
+dialog.pr-treasury-dialog{color:#fff}
+dialog.pr-treasury-dialog button:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
