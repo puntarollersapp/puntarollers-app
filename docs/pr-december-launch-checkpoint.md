@@ -114,3 +114,6 @@ Cada bloque requiere verificación GitHub main, Vercel READY/production, datos y
 
 ### 01/12 · tarjetas y vista docente de tareas compartidas
 - Seis placas verdes, con textos INDIVIDUAL/DÚO/EQUIPO; estado aprobado conserva verde agua. Al abrir Dúo o Equipo, panel operativo aparece dentro de la tarjeta, sin duplicar panel global activo. Vista docente consulta candidatos de diciembre realmente asignados; bloquea envíos y no registra prueba. Selector de archivo local y enlace revisión real. Repetición Santa específica del perfil alumno-48942597 en su navegador, una vez y solo si evento abierto y sin decisión; no modifica carta ni reinicia Wrapped. No se inició sesión en cuenta ajena ni se registraron entregas de prueba.
+
+### 01/12 · Banner PR Secret Santa
+- Se alinea al inset de pr-page y proporciones de Wrapped para todos los perfiles elegibles; arte festivo, CTA y estados dinámicos. El banner aprobado exacto se sirve desde public/pr-secret-santa-banner-2026.png al estar disponible; fallback vectorial y texto mientras el archivo no esté cargado, y para carta enviada o sorteo. No modifica cartas, pop-ups, fechas ni permisos. Pendiente carga del PNG original (el conector GitHub solo admite contenido textual o base64, no referencia directa al archivo de chat) y comprobación visual autenticada.
