@@ -44,7 +44,7 @@ export default function RollerFeedComments({ feedKey, currentProfileId, canModer
     setBusy(false)
   }
 
-  return <div className="mt-3 border-t border-white/[.06] pt-3">
+  return <div data-rf-comments-open={open?"true":"false"} className="mt-3 border-t border-white/[.06] pt-3">
     <button type="button" onClick={() => setOpen((value) => !value)} className="text-[10px] font-bold text-white/45">💬 {open ? 'Ocultar comentarios' : comments.length ? `${comments.length} comentarios` : 'Comentar'}</button>
     {open && <div className="mt-3 space-y-3">
       {error && <p role="alert" className="rounded-xl bg-amber-400/10 px-3 py-2 text-[10px] text-amber-100">{error}</p>}
