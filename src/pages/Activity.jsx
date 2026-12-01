@@ -805,6 +805,7 @@ export default function Activity() {
       eventsResponse,
       reactionsResponse,
       socialResponse,
+      albumResponse,
     ] = await Promise.all([
       supabase.from('profiles_feed').select('*').limit(500),
 
@@ -831,9 +832,8 @@ export default function Activity() {
         .order('created_at', { ascending: true })
         .limit(2000),
       supabase.rpc('community_social_feed'),
+      supabase.rpc('community_my_albums'),
     ])
-
-    const albumResponse = await supabase.rpc('community_my_albums')
     if (!albumResponse.error) setShifterAlbums(Array.isArray(albumResponse.data) ? albumResponse.data : [])
     if(socialResponse.error)setMessage('No pudimos cargar las publicaciones: '+socialResponse.error.message)
     else setSocialPosts(Array.isArray(socialResponse.data)?socialResponse.data:[])
@@ -1372,18 +1372,12 @@ export default function Activity() {
 
         </div>
         <div className="pr-feed-desktop-main">
-        <RollerFeedCommunity initialPosts={socialPosts} albums={shifterAlbums} cleanDecember={feedDecember} />
-        {feedDecember&&<details id="rollerfeed-novedades" className="scroll-mt-36 rounded-2xl border border-white/10 p-3"><summary className="cursor-pointer text-xs font-bold text-white/70">Novedades y comunicados anteriores</summary><div className="mt-3"><RollerFeedSeasonal section="news" /></div></details>}
-
-        {feedDecember&&<RecentApprovedDuties/>}
-        <section id="rollerfeed-actividades" className="scroll-mt-36">
+        <section id="rollerfeed-actividades" className="scroll-mt-36 min-w-0">
           <div className="flex items-end justify-between gap-4 mb-3">
             <div>
-              <p className="section-label">
-                Actividad reciente
-              </p>
+              <p className="section-label flex items-center gap-2"><span className="rf-training-signal" aria-hidden="true"/>Actividad reciente · En movimiento</p>
 
-              <h2 className="font-display text-[27px] text-white mt-1">
+              <h2 className="font-display text-[29px] text-white mt-1">
                 {filter === 'Todos'
                   ? 'Lo último sobre ruedas'
                   : filter === 'Cumpleaños'
@@ -1427,7 +1421,8 @@ export default function Activity() {
               <LoadingFeedCard />
             </div>
           ) : visibleItems.length > 0 ? (
-            <div className="space-y-4">
+            <div className="space-y-3 min-w-0">
+              <TrainingCarousel enabled={filter==='Todos'||filter==='Entrenamiento'} pausedExternally={Boolean(reactionModalItem)} resetKey={filter}>
               {visibleItems.slice(0,filter === 'Todos' && !expandedHome ? 6 : feedLimit).map((item) => (
                 <div key={item.id}>
                   <FeedCard
@@ -1438,11 +1433,12 @@ export default function Activity() {
                     savingReactionKey={savingReactionKey}
                     onReact={selectReaction}
                     onOpenReactions={() => setReactionModalItem(item)}
-                    commentSlot={item.type === 'Entrenamiento' ? <details className="mt-2 rounded-xl border border-white/[.07] bg-black/10 px-3 py-2"><summary className="cursor-pointer text-[11px] font-bold text-[#FF9ABA]">Comentarios · Ver conversación</summary><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin', 'profesor'].includes(user?.role)} /></details> : null}
+                    commentSlot={item.type === 'Entrenamiento' ? <RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin', 'profesor'].includes(user?.role)} /> : null}
                   />
                   {!['Moment','SocialPost','Entrenamiento'].includes(item.type) && <RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin', 'profesor'].includes(user?.role)} />}
                 </div>
               ))}
+              </TrainingCarousel>
               {visibleItems.length > (filter === 'Todos' && !expandedHome ? 6 : feedLimit) && <button type="button" onClick={() => {setExpandedHome(true);setFeedLimit(n => n + (filter === 'Entrenamiento' ? 10 : 6))}} className="w-full rounded-2xl border border-white/15 bg-white/[.04] px-4 py-3.5 text-xs font-bold text-white/75 transition hover:border-[#FF0055]/40">Ver {Math.min(filter === 'Entrenamiento' ? 10 : 6,visibleItems.length-(filter === 'Todos' && !expandedHome ? 6 : feedLimit))} más · {visibleItems.length-(filter === 'Todos' && !expandedHome ? 6 : feedLimit)} restantes ↓</button>}
             </div>
           ) : (
@@ -1461,6 +1457,11 @@ export default function Activity() {
             </div>
           )}
         </section>
+        <RollerFeedCommunity initialPosts={socialPosts} albums={shifterAlbums} cleanDecember={feedDecember} />
+        {feedDecember&&<details id="rollerfeed-novedades" className="scroll-mt-36 rounded-2xl border border-white/10 p-3"><summary className="cursor-pointer text-xs font-bold text-white/70">Novedades y comunicados anteriores</summary><div className="mt-3"><RollerFeedSeasonal section="news" /></div></details>}
+
+        {feedDecember&&<RecentApprovedDuties/>}
+
 
         
 
@@ -1717,37 +1718,51 @@ function ProfileAvatar({
   )
 }
 
+function TrainingCarousel({children,enabled,pausedExternally,resetKey}){
+  const rail=useRef(null),host=useRef(null),lastTouch=useRef(0)
+  const [paused,setPaused]=useState(false),[index,setIndex]=useState(0),[onScreen,setOnScreen]=useState(false),[reduce,setReduce]=useState(false)
+  const total=Array.isArray(children)?children.length:1
+  useEffect(()=>{const media=window.matchMedia('(prefers-reduced-motion: reduce)');const update=()=>setReduce(media.matches);update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update)},[])
+  useEffect(()=>{if(!enabled)return;const node=host.current;if(!node)return;if(typeof IntersectionObserver==='undefined'){setOnScreen(true);return}const observer=new IntersectionObserver(([entry])=>setOnScreen(entry.isIntersecting),{threshold:0.25});observer.observe(node);return()=>observer.disconnect()},[enabled])
+  useEffect(()=>{rail.current?.scrollTo({left:0,behavior:'auto'});setIndex(0)},[resetKey,enabled])
+  function current(){const node=rail.current;if(!node)return 0;const cards=Array.from(node.children);return cards.reduce((best,c,i)=>Math.abs(c.offsetLeft-node.offsetLeft-node.scrollLeft)<Math.abs((cards[best]?.offsetLeft||0)-node.offsetLeft-node.scrollLeft)?i:best,0)}
+  function go(direction){const node=rail.current;if(!node||total<2)return;const next=(current()+direction+total)%total;const target=node.children[next];if(target)node.scrollTo({left:target.offsetLeft-node.offsetLeft,behavior:reduce?'auto':'smooth'})}
+  useEffect(()=>{if(!enabled||paused||pausedExternally||reduce||!onScreen||total<2)return;const timer=window.setInterval(()=>{const node=rail.current;if(!node||document.visibilityState!=='visible'||Date.now()-lastTouch.current<9000||node.matches(':hover')&&window.matchMedia('(hover:hover)').matches||node.contains(document.activeElement)||node.querySelector('textarea:focus,details[open]'))return;go(1)},5500);return()=>window.clearInterval(timer)},[enabled,paused,pausedExternally,reduce,onScreen,total])
+  if(!enabled)return <div className="space-y-4">{children}</div>
+  return <div ref={host} className="rf-training-carousel"><div className="flex items-center justify-between gap-2 pb-2"><span className="text-[11px] text-white/55">Deslizá para ver más entrenamientos</span><div className="flex items-center gap-1">{total>1&&<><button type="button" className="rf-carousel-control" aria-label="Anterior" onClick={()=>{lastTouch.current=Date.now();go(-1)}}>‹</button><button type="button" className="rf-carousel-control" aria-label={paused?'Reanudar carrusel':'Pausar carrusel'} aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused?'▶':'Ⅱ'}</button><button type="button" className="rf-carousel-control" aria-label="Siguiente" onClick={()=>{lastTouch.current=Date.now();go(1)}}>›</button></>}</div></div><div ref={rail} className="rf-training-rail" onScroll={()=>setIndex(current())} onPointerDown={()=>{lastTouch.current=Date.now()}} onTouchStart={()=>{lastTouch.current=Date.now()}} onKeyDown={()=>{lastTouch.current=Date.now()}}>{children}</div>{total>1&&<div className="mt-2 flex items-center justify-center gap-2"><div className="h-1 w-20 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#FF3979] transition-all" style={{width:((index+1)/total*100)+'%'}}/></div><span className="text-[10px] tabular-nums text-white/55">{index+1} / {total}</span></div>}</div>
+}
+
 function TrainingCard({
   item, commentSlot, reactions, profilesByAnyId, currentProfileId,
   savingReactionKey, onReact, onOpenReactions,
 }) {
   return (
-    <article className="relative overflow-hidden rounded-2xl border border-[#FF0055]/20 bg-[#120e13] shadow-[0_6px_20px_rgba(0,0,0,.15)]">
-      <div className="h-[2px] bg-gradient-to-r from-[#FF0055] via-[#FF5285] to-transparent" />
-      <div className="px-3 py-3 sm:px-4">
+    <article className="rf-training-card">
+      <div className="rf-training-edge" aria-hidden="true"/>
+      <div className="relative px-4 py-4">
         <div className="flex min-w-0 items-center gap-2.5">
           <ProfileAvatar profileId={item.userId||item.alumno_id||item.profile_id} photo={item.userPhoto} name={item.userName} verified={item.verified} />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-[12px] font-extrabold text-white">{item.userName}</p>
-            <p className="mt-0.5 text-[10px] text-white/45">{formatRelativeDate(item.date)} · {item.source === 'strava' ? 'Strava' : 'Punta Rollers'}</p>
+            <p className="truncate text-[14px] font-extrabold text-white">{item.userName}</p>
+            <p className="mt-0.5 text-[11px] text-white/60">{formatRelativeDate(item.date)} · {item.source === 'strava' ? 'Strava' : 'Punta Rollers'}</p>
           </div>
           <span className="shrink-0 rounded-full border border-[#FF0055]/25 bg-[#FF0055]/10 px-2 py-1 text-[9px] font-black uppercase tracking-wide text-[#FF80A9]">🛼 Entreno</span>
         </div>
-        <h3 className="mt-2 truncate text-[13px] font-extrabold text-white" title={item.title}>{item.title}</h3>
-        <div className="mt-2 flex min-w-0 items-center gap-1.5 rounded-xl border border-white/[.07] bg-white/[.025] px-2 py-2">
-          <div className="min-w-0 flex-1 text-center">
-            <p className="text-[8px] font-bold uppercase tracking-wide text-white/40">Distancia</p>
-            <p className="mt-0.5 truncate text-[13px] font-black text-[#FF6B9B]">{formatDistance(item.distanceMeters)}</p>
+        <div className="mt-4 flex items-center justify-between gap-2"><h3 className="min-w-0 break-words text-sm font-extrabold text-white" title={item.title}>{item.title}</h3><svg aria-hidden="true" viewBox="0 0 150 22" className="h-5 w-20 shrink-0 opacity-90"><path className="rf-pulse" d="M1 11h40l7-5 8 12 8-17 9 20 8-10h68"/></svg></div>
+        <div className="rf-training-metrics mt-3 grid grid-cols-3 gap-1">
+          <div className="rf-training-metric">
+            <p className="text-[9px] font-bold uppercase tracking-wide text-white/55">Distancia</p>
+            <p className="mt-1 text-[19px] font-black tabular-nums leading-tight text-[#ff83ad]">{formatDistance(item.distanceMeters)}</p>
           </div>
-          <span className="h-6 w-px bg-white/10" />
-          <div className="min-w-0 flex-1 text-center">
-            <p className="text-[8px] font-bold uppercase tracking-wide text-white/40">Tiempo</p>
-            <p className="mt-0.5 truncate text-[12px] font-extrabold text-white">{formatDuration(item.durationSeconds)}</p>
+          
+          <div className="rf-training-metric">
+            <p className="text-[9px] font-bold uppercase tracking-wide text-white/55">Tiempo</p>
+            <p className="mt-1 text-[16px] font-extrabold tabular-nums leading-tight text-white">{formatDuration(item.durationSeconds)}</p>
           </div>
-          <span className="h-6 w-px bg-white/10" />
-          <div className="min-w-0 flex-1 text-center">
-            <p className="text-[8px] font-bold uppercase tracking-wide text-white/40">Velocidad</p>
-            <p className="mt-0.5 truncate text-[12px] font-extrabold text-white">{formatSpeed(item.averageSpeed)}</p>
+          
+          <div className="rf-training-metric">
+            <p className="text-[9px] font-bold uppercase tracking-wide text-white/55">Velocidad</p>
+            <p className="mt-1 text-[16px] font-extrabold tabular-nums leading-tight text-white">{formatSpeed(item.averageSpeed)}</p>
           </div>
         </div>
         <ReactionPanel
