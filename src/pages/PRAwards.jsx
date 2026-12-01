@@ -28,6 +28,20 @@ const awardIcons={'Medalla al Té de Manzanilla':'🍵','Medalla a Jesús':'✨'
 const miniAwards=[['Medalla al Té de Manzanilla','Medallas','No hace nada, pero cae bien.'],['Medalla a Jesús','Medallas','Si hace algo, es un milagro.'],['Medalla al Sensor de Movimiento','Medallas','Solo hace los ejercicios si alguien se le acerca.'],['Medalla al Sol de Invierno','Medallas','Entra tarde y se va temprano.'],['Medalla ChatGPT','Medallas','Lo sabe todo y, si no, se lo inventa.']]
 const sections=['Todas','Deportivo','Comunidad','Divertido','Medallas']
 const nowPhase=()=>{const t=Date.now();if(t<Date.parse('2026-12-01T00:00:00-03:00'))return 'nominate';if(t<Date.parse('2026-12-21T00:00:00-03:00'))return 'vote';return 'closed'}
+const VOTING_DEADLINE=Date.parse('2026-12-21T00:00:00-03:00')
+function AwardsCountdown(){
+ const [remaining,setRemaining]=useState(()=>Math.max(0,VOTING_DEADLINE-Date.now()))
+ useEffect(()=>{const update=()=>setRemaining(Math.max(0,VOTING_DEADLINE-Date.now()));update();const timer=setInterval(update,1000);window.addEventListener('focus',update);document.addEventListener('visibilitychange',update);return()=>{clearInterval(timer);window.removeEventListener('focus',update);document.removeEventListener('visibilitychange',update)}},[])
+ const seconds=Math.ceil(remaining/1000),parts=[[Math.floor(seconds/86400),'DÍAS'],[Math.floor(seconds/3600)%24,'HORAS'],[Math.floor(seconds/60)%60,'MINUTOS'],[seconds%60,'SEGUNDOS']]
+ return <section className="pr-awards-countdown mx-auto mt-7 max-w-xl rounded-3xl px-3 py-5 sm:px-6 sm:py-7" aria-label="Cuenta regresiva hasta el cierre de votaciones">
+ <p className="pr-awards-countdown-kicker text-[10px] font-black tracking-[.22em]">✦ &nbsp; PR AWARDS 2026 &nbsp; ✦</p>
+ <h2 className="pr-award-title mt-2 text-xl sm:text-3xl">{remaining>0?'La cuenta regresiva comenzó':'Votaciones finalizadas'}</h2>
+ {remaining>0&&<><p className="mt-2 text-xs text-[#d9c7a5]">Tiempo restante para elegir a los ganadores</p><div className="mt-5 grid grid-cols-4 gap-1.5 sm:gap-3" role="timer" aria-live="off" aria-label="Tiempo restante">{parts.map(([value,label])=><div key={label} className="pr-awards-countdown-cell min-w-0 rounded-xl py-3 sm:py-4"><span className="pr-awards-countdown-number block">{String(value).padStart(2,'0')}</span><span className="mt-2 block text-[8px] font-bold tracking-[.08em] text-[#c8ad7b] sm:text-[10px]">{label}</span></div>)}</div></>}
+ <p className="mt-4 text-[11px] font-bold text-[#e7c77e]">Cierre · 21 de diciembre a las 00:00 h (Uruguay)</p>
+ <p className="mt-2 text-[10px] leading-relaxed text-[#c9bba4]">Los resultados permanecen en secreto hasta la gala.</p>
+ </section>
+}
+
 export default function PRAwards(){
  const [filter,setFilter]=useState('Todas')
  const [expanded,setExpanded]=useState(-1)
@@ -85,6 +99,7 @@ export default function PRAwards(){
     <p className="mt-2 text-lg font-light tracking-[.45em] text-[#c6b08a]">2026</p>
     <p className="mx-auto mt-8 max-w-lg text-sm leading-7 text-[#d0c6b7]">{phase==='vote'?'¡Llegaron los finalistas! Elegí a quién querés que gane. Cada toque suma un voto y los resultados son secretos hasta la gala.':'Una temporada. Una comunidad. Sus protagonistas. Reconocemos a quienes hicieron de Punta Rollers algo más que una escuela de patinaje.'}</p>
     <div className="mx-auto mt-7 inline-flex items-center gap-2 rounded-full border border-[#d2b478]/30 bg-[#d2b478]/10 px-4 py-2 text-[11px] font-bold uppercase tracking-[.12em] text-[#ebc88a]">{phase==='nominate'?'Etapa de postulaciones':phase==='vote'?'Gran final · votaciones abiertas': 'Ganadores por anunciar'}</div>
+    {phase==='vote'&&<AwardsCountdown/>}
     {phase==='vote'&&<a href="#finalistas" className="mt-5 mx-auto block w-fit rounded-2xl bg-[#d5b371] px-6 py-3 text-sm font-black text-[#15110b]">Conocer finalistas y votar ↓</a>}
    </section>
    {directoryError&&<p role="status" className="mb-4 rounded-xl border border-[#bda478]/35 bg-[#2b2115] p-4 text-sm text-[#e4c58d]">El registro todavía no está disponible. Podés explorar las categorías, pero no se están aceptando postulaciones ni votos.</p>}
