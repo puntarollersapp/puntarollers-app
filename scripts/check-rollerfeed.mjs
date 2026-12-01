@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+const read = p => readFileSync(new URL('../'+p,import.meta.url),'utf8')
+const social = read('src/components/RollerFeedCommunity.jsx')
+const comments = read('src/components/RollerFeedComments.jsx')
+const activity = read('src/pages/Activity.jsx')
+const legacyEvent = read('src/components/RollerweenAttendanceBanner.jsx')
+const rsvp = social.slice(social.indexOf('function ChristmasRSVP'),social.indexOf('function DecemberResultsEditorial'))
+assert.ok(rsvp.includes('pr_christmas_2026_rsvp_event'),'Christmas must use the attendance RPC')
+assert.ok(rsvp.includes('people.map') && rsvp.includes('anonymousCount'),'One avatar per confirmed attendance')
+assert.ok(!rsvp.includes('Opciones de asistencia') && !rsvp.includes('sin foto publicada'),'Keep the attendance card simple')
+assert.ok(social.includes('function RollerFeedParticipantAvatar') && social.includes(':initials'),'Photo fallback must remain available')
+for(const [name,source] of [['community feed',social],['comments',comments],['activity',activity],['legacy events',legacyEvent]]) {
+  assert.ok(source.includes('profiles_feed'),name+' must use shared feed identities')
+}
+assert.ok(social.includes('interactionProfiles[c.profile_id]'),'Comments must resolve member identity')
+assert.ok(social.includes('Ver nombres de quienes reaccionaron'),'Reactions must offer a list of participants')
+console.log('RollerFeed identity wiring checks passed. Live permissions still require integration tests.')
