@@ -139,3 +139,20 @@
 .rf-meetup-end{margin:9px 0 0;color:#b7d2b6;font-size:11px;font-weight:600}
 @media(max-width:360px){.rf-meetup-content{padding-inline:11px}.rf-meetup-content h2{font-size:29px}.rf-meetup-tags span{padding-inline:6px;font-size:9px}}
 @media(prefers-reduced-motion:reduce){.rf-meetup-v2 .rf-meetup-spark,.rf-meetup-v2 .rf-meetup-icon{animation:none!important}}
+
+/* RollerFeed — recent activity is a first-class sports carousel. */
+.rf-training-carousel{min-width:0;max-width:100%}
+.rf-training-rail{position:relative;display:flex;align-items:flex-start;gap:12px;overflow-x:auto;overflow-y:hidden;max-width:100%;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;padding:3px 2px 12px;scrollbar-width:thin;scrollbar-color:#713049 transparent}
+.rf-training-rail>div{flex:0 0 min(88%,390px);min-width:0;scroll-snap-align:start;scroll-snap-stop:always}
+.rf-training-rail>div:last-child{margin-right:max(0px,calc(100% - min(88%,390px)))}
+.rf-carousel-control{display:grid;place-items:center;min-width:32px;height:32px;border:1px solid #ffffff22;border-radius:10px;background:#ffffff09;color:#ffacc9;font-size:17px;font-weight:800}
+.rf-carousel-control:focus-visible{outline:2px solid #ff91b4}
+.rf-training-card{position:relative;min-width:0;overflow:hidden;isolation:isolate;border:1px solid #ff39795c;border-radius:24px;background:radial-gradient(ellipse at 5% 0%,#ff00551c,transparent 65%),linear-gradient(150deg,#22121d,#111017 64%,#161019);box-shadow:0 8px 25px #0005,inset 0 1px 0 #ff7eaa18}
+.rf-training-edge{position:relative;height:3px;background:linear-gradient(90deg,#ff0055,#ff7cac,#ffffff20);overflow:hidden}
+.rf-training-edge::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent 25%,#ffdded 50%,transparent 75%);transform:translateX(-100%);animation:rfTrainingSweep 4.8s ease-in-out infinite}
+.rf-training-signal{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:#ff3979;box-shadow:0 0 10px #ff397980;animation:rf-heartbeat 2.3s ease-in-out infinite}
+.rf-training-metric{min-width:0;text-align:center;border:1px solid #ffffff12;border-radius:13px;padding:10px 3px;background:#ffffff06;overflow-wrap:anywhere}
+.rf-training-metric:first-child{border-color:#ff397938;background:#ff39790b}
+@keyframes rfTrainingSweep{0%,12%{transform:translateX(-100%)}65%,100%{transform:translateX(100%)}}
+@media(max-width:360px){.rf-training-rail>div{flex-basis:94%}.rf-training-rail>div:last-child{margin-right:6%}.rf-training-metric p:last-child{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.rf-training-edge::after,.rf-training-signal{animation:none!important}.rf-training-rail{scroll-behavior:auto}}
