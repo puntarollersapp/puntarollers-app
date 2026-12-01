@@ -803,7 +803,7 @@ h3 {
  .pr-desktop-shell .pr-feed-desktop-rail>*,.pr-desktop-shell .pr-feed-desktop-main>*{margin-top:0;min-width:0}
  .pr-desktop-shell .pr-desktop-feed .rf-hero{padding:30px 34px}
  .pr-desktop-shell .pr-desktop-feed nav[aria-label="Explorar RollerFeed"] button{min-height:44px;font-size:12px}
- .pr-desktop-shell .pr-desktop-profile-summary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start;align-content:start}
+ .pr-desktop-shell .pr-desktop-profile-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;align-content:start;container-type:inline-size}
  .pr-desktop-shell .pr-desktop-profile-summary>*{min-width:0;margin:0!important}
  .pr-desktop-shell .pr-desktop-profile-summary>div[aria-label="Estado de mensualidad sincronizado con tesorería"],.pr-desktop-shell .pr-desktop-profile-summary>.pr-desktop-profile-identity{grid-column:1/-1}
  .pr-desktop-shell .pr-desktop-profile-summary>.pr-desktop-profile-identity .pr-profile-hero{height:clamp(230px,23vw,320px)}
@@ -871,9 +871,7 @@ h3 {
  .pr-desktop-shell .rf-december-priority .pr-weather-tip{margin-inline:18px}
  .pr-desktop-shell .rf-december-layout>.pr-feed-desktop-rail{grid-column:1/-1;grid-row:auto}
  .pr-desktop-shell .rf-december-layout>.pr-feed-desktop-rail:empty{display:none}
- .pr-desktop-shell .rf-december-layout>.pr-feed-desktop-main{grid-column:1/-1;grid-row:auto;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start}
- .pr-desktop-shell .rf-december-layout #rollerfeed-actividades{grid-column:1;grid-row:1/span 3}
- .pr-desktop-shell .rf-december-layout>.pr-feed-desktop-main>:not(#rollerfeed-actividades){grid-column:2}
+ .pr-desktop-shell .rf-december-layout>.pr-feed-desktop-main{grid-column:1/-1;grid-row:auto;display:flex;flex-direction:column;align-items:stretch;gap:24px}
  .pr-desktop-shell .pr-desktop-profile-summary{gap:22px}
  .pr-desktop-shell .pr-desktop-profile-summary>.pr-desktop-profile-identity .pr-profile-hero{height:clamp(250px,22vw,340px)}
  /* The tools grid was previously nested inside half of the desktop page. */
@@ -898,7 +896,6 @@ h3 {
  .pr-desktop-shell .eco-module{padding:24px}
 }
 @media (min-width:1500px){
- .pr-desktop-shell .rf-december-layout>.pr-feed-desktop-main{grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:28px}
  .pr-desktop-shell .rf-december-layout>.rf-december-priority{gap:24px}
  .pr-desktop-shell .pr-desktop-mypr>section.grid{gap:22px}
 }
@@ -929,8 +926,6 @@ h3 {
  /* On a compact laptop, avoid squeezing complex feed cards into narrow columns. */
 }
 @media(min-width:1100px) and (max-width:1279px){
- .pr-desktop-shell .rf-december-layout>.pr-feed-desktop-main{grid-template-columns:minmax(0,1fr)}
- .pr-desktop-shell .rf-december-layout>.pr-feed-desktop-main>*{grid-column:1!important;grid-row:auto!important}
  .pr-desktop-shell .rf-december-layout>.rf-december-priority{grid-template-columns:repeat(2,minmax(0,1fr))}
  .pr-desktop-shell .prc-stats>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
@@ -958,7 +953,7 @@ h3 {
 @media(min-width:1100px){
  .pr-desktop-shell .pr-desktop-feed .rf-training-carousel-toolbar,
  .pr-desktop-shell .pr-desktop-feed .rf-training-carousel-progress{display:none}
- .pr-desktop-shell .pr-desktop-feed .rf-training-rail{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start;gap:16px;overflow:visible;scroll-snap-type:none;padding:0}
+ .pr-desktop-shell .pr-desktop-feed :is(.rf-training-rail,.rf-training-desktop-grid){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start;gap:18px;overflow:visible;scroll-snap-type:none;padding:0}
  .pr-desktop-shell .pr-desktop-feed .rf-training-rail>div{min-width:0;max-width:100%;margin:0;scroll-snap-align:none}
  .pr-desktop-shell .pr-desktop-feed .rf-training-rail>div:last-child{margin-right:0}
  .pr-desktop-shell .pr-desktop-feed .rf-training-card{width:100%}
@@ -967,7 +962,6 @@ h3 {
  .pr-desktop-shell .pr-desktop-feed #rollerfeed-comunidad h2{font-size:34px}
  /* The December feed has no persistent ranking rail. Use the full available
     workspace for recent activity, publications and the remaining modules. */
- .pr-desktop-shell .pr-desktop-feed.rf-december-layout>.pr-feed-desktop-main{display:flex;flex-direction:column;align-items:stretch;gap:28px}
  .pr-desktop-shell .rf-december-layout>.pr-feed-desktop-main>*{width:100%;min-width:0}
  .pr-desktop-shell .pr-desktop-feed [aria-label="Filtrar publicaciones"]{flex-wrap:wrap;overflow:visible;gap:8px;padding-bottom:4px}
  .pr-desktop-shell .pr-desktop-feed [aria-label="Filtrar publicaciones"]>button{min-height:36px;font-size:12px}
@@ -977,7 +971,7 @@ h3 {
  .pr-desktop-shell .pr-desktop-feed :is(#rollerfeed-actividades,#rollerfeed-comunidad,#rollerfeed-votaciones,#rollerfeed-novedades){scroll-margin-top:112px}
 }
 @media(min-width:1100px){
- .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+ .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start;container-type:inline-size}
  .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad>*{margin-top:0!important;min-width:0;grid-column:1/-1}
  .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad>article{grid-column:auto}
  .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad>article:only-of-type{grid-column:1/-1}
@@ -1019,4 +1013,36 @@ h3 {
 }
 @media(min-width:1100px) and (max-width:1279px){
  .pr-desktop-shell .pr-tareas-experience section[aria-label="Mis tareas"]>div[aria-live="polite"]{grid-template-columns:minmax(0,1fr)}
+}
+
+/* PR NEXT profile workspace: full-width editorial bands, independent compact tools.
+   Scope to active desktop shell; no changes to classic/mobile carousel. */
+@media(min-width:1100px){
+ .pr-desktop-shell .pr-desktop-profile-summary> :is(.prcard-showcase,[data-profile-section],a[href^="/uniformes"],[role="status"]){grid-column:1/-1}
+ .pr-desktop-shell .pr-desktop-profile-summary>.prcard-showcase{padding:24px}
+ .pr-desktop-shell .pr-desktop-profile-summary .prcard-showcase [aria-label="Deslizá para ver beneficios"]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:0;padding:0;overflow:visible;scroll-snap-type:none}
+ .pr-desktop-shell .pr-desktop-profile-summary .prcard-showcase [aria-label="Deslizá para ver beneficios"]>button{min-width:0;max-width:none;width:100%;height:100%;overflow-wrap:anywhere;transition:border-color .15s,background .15s}
+ .pr-desktop-shell .pr-desktop-profile-summary .prcard-showcase [aria-label="Deslizá para ver beneficios"]>button:hover{border-color:#e8c77a80;background:#e8c77a0d}
+ .pr-desktop-shell .pr-desktop-profile-summary .prcard-showcase [aria-label="Deslizá para ver beneficios"]>button p{display:block;overflow:visible;line-height:1.5;-webkit-line-clamp:unset}
+ .pr-desktop-shell .pr-desktop-profile-summary>[data-profile-section]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+ .pr-desktop-shell .pr-desktop-profile-summary>[data-profile-section]>*{min-width:0;margin-top:0!important}
+ .pr-desktop-shell .pr-desktop-profile-summary>[data-profile-section]>:first-child{grid-column:1/-1}
+ .pr-desktop-shell .pr-desktop-profile-summary>[data-profile-section="TU ACTIVIDAD"]>div.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pr-desktop-shell .pr-desktop-profile-summary>[data-profile-section="TU COMUNIDAD"]>[data-amigos-pr-host]{grid-column:1/-1}
+ .pr-desktop-shell .pr-desktop-profile-summary .pr-profile-reveal .pr-profile-badges{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,83px),1fr));overflow:visible;gap:12px}
+ .pr-desktop-shell .pr-desktop-profile-summary .pr-profile-badges>a{width:100%;min-width:0}
+ .pr-desktop-shell .pr-desktop-profile-summary [data-profile-section] :is(p,span)[class*="text-[8px]"],.pr-desktop-shell .pr-desktop-profile-summary [data-profile-section] :is(p,span,a)[class*="text-[9px]"]{font-size:11px;line-height:1.45}
+ .pr-desktop-shell .pr-desktop-profile-summary [data-profile-section] :is(p,span,a)[class*="text-[10px]"]{font-size:12px;line-height:1.5}
+ .pr-desktop-shell .pr-desktop-profile-summary [data-profile-section] h2{font-size:26px}
+ .pr-desktop-shell .pr-desktop-profile-summary [data-profile-section] a:focus-visible{outline:2px solid #ff78ac;outline-offset:3px}
+ .pr-desktop-shell .pr-desktop-feed nav[aria-label="Explorar RollerFeed"]>div{grid-template-columns:repeat(auto-fit,minmax(min(100%,110px),1fr))}
+ .pr-desktop-shell .pr-desktop-feed nav[aria-label="Explorar RollerFeed"] button{white-space:normal;overflow-wrap:anywhere}
+}
+@container(max-width:850px){
+ .pr-desktop-shell .pr-desktop-profile-summary>[data-profile-section]{grid-template-columns:minmax(0,1fr)}
+ .pr-desktop-shell .pr-desktop-profile-summary>[data-profile-section="TU COMUNIDAD"]>[data-amigos-pr-host]{grid-column:auto}
+}
+@container(min-width:1100px){
+ .pr-desktop-shell .pr-desktop-profile-summary>[data-profile-section="TU COMUNIDAD"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pr-desktop-shell .pr-desktop-profile-summary>[data-profile-section="TU COMUNIDAD"]>[data-amigos-pr-host]{grid-column:auto}
 }
