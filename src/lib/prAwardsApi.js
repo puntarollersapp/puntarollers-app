@@ -26,9 +26,9 @@ export async function submitAwardsSuggestion(title,description) {
  if(error) throw error
  return data
 }
-export async function castAwardsVote(finalistId) {
+export async function castAwardsVote(finalistId,identified=false) {
  const request=crypto.randomUUID()
- const send=()=>supabase.rpc('pr_awards_cast_vote_once',{p_finalist:finalistId,p_request:request})
+ const send=()=>supabase.rpc(identified?'pr_awards_vote_identified':'pr_awards_cast_vote_once',{p_finalist:finalistId,p_request:request})
  let {data,error}=await send()
  if(error&&/fetch|network|timeout/i.test(error.message||''))({data,error}=await send())
  if(error) throw error
