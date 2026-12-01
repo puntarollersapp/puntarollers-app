@@ -54,6 +54,16 @@ return reply({ok:true,approved,provider_verification:'pending'});
 }
 if(action==='consent'){const e=norm(b.email),r=ad.recipients.find(x=>x.email===e),evidence=String(b.evidence||'').trim();if(!r||r.review||r.unsubscribed||evidence.length<8||evidence.length>500||b.confirm!==true)return reply({error:'Confirmación de autorización requerida'},400);if(r.consented)return reply({ok:true});const {error}=await db.from('pr_marketing_permissions').insert({email:e,confirmed_by:user.id,evidence});if(error)throw error;return reply({ok:true});}
 if(!key)return reply({error:'Resend no configurado'},503);
+if(action==='delivery_status'){
+const {data:claims,error}=await db.from('pr_summer_mail_claims').select('recipient_email,resend_id').eq('campaign_id',C).eq('state','accepted').not('resend_id','is',null);if(error)throw error;
+const expected=new Map((claims||[]).map(c=>[c.resend_id,c.recipient_email])), statuses:Record<string,string>={};let after='';
+for(let i=0;i<20&&expected.size;i++){
+const res=await fetch('https://api.resend.com/emails?limit=100'+(after?'&after='+encodeURIComponent(after):''),{headers:{Authorization:'Bearer '+(Deno.env.get('RESEND_READ_API_KEY')||key)}});if(!res.ok)throw Error('Resend: no se pudo consultar la entrega (HTTP '+res.status+').');
+const x=await res.json(),list=x.data||[];for(const item of list){if(expected.has(item.id)){statuses[String(expected.get(item.id))]=String(item.last_event||item.status||'unknown');expected.delete(item.id);}}
+if(!x.has_more||!list.length)break;after=list.at(-1).id;
+}
+return reply({ok:true,statuses,unverified:expected.size,checked_at:new Date().toISOString()});
+}
 if(action==='preflight'){
 const readKey=Deno.env.get('RESEND_READ_API_KEY')||key;
 const provider=await providerCheck(readKey);
