@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
+import { DEMO_CODE, DEMO_PIN, DEMO_COMMERCE, DEMO_CASES, demoLogin, demoLookup } from './prpass-demo.mjs'
 import { supabaseAnonKey, supabaseUrl } from '../lib/supabase'
 import './PRPass2027.css'
 
@@ -101,23 +102,52 @@ const RESULT_COPY={
  unavailable:['!','SERVICIO NO DISPONIBLE','No pudimos completar la consulta. Intentá nuevamente.'],
  limited:['!','LÍMITE DE CONSULTAS','Por seguridad, aguardá antes de volver a consultar.']
 }
-function ValidationResult({result,onClear}) {
+function ValidationResult({result,onClear,demo=false}) {
  const [seconds,setSeconds]=useState(45)
  useEffect(()=>{const start=Date.now();const timer=setInterval(()=>{const left=Math.max(0,45-Math.floor((Date.now()-start)/1000));setSeconds(left);if(!left)onClear()},250);return()=>clearInterval(timer)},[result,onClear])
  const [symbol,title,subtitle]=RESULT_COPY[result.status]||RESULT_COPY.unavailable
- return <section className={'prp-result prp-result-'+result.status} role="status"><div className="prp-result-icon" aria-hidden="true">{symbol}</div><p className="prp-eyebrow">RESULTADO DE VALIDACIÓN</p><h2>{title}</h2>
- {result.status==='enabled'&&<><div className="prp-mini-id"><img src="/logo.png" alt=""/><div><small>PUNTA ROLLERS · PR PASS</small><strong>{result.name}</strong><span>CI {result.document}</span></div></div><p className="prp-eyebrow">{subtitle}</p>{(result.benefits||[]).map((b,i)=><article key={i} className="prp-offer"><strong>{b.title}</strong>{b.description&&<p>{b.description}</p>}{b.until&&<small>Vigencia: {b.until}</small>}</article>)}</>}
+ return <section className={'prp-result prp-result-'+result.status} role="status"><div className="prp-result-icon" aria-hidden="true">{symbol}</div><p className="prp-eyebrow">{demo?'SIMULACIÓN · NO VÁLIDO PARA CANJEAR':'RESULTADO DE VALIDACIÓN'}</p><h2>{title}</h2>
+ {result.status==='enabled'&&<><div className="prp-mini-id">{demo?<span className="prp-demo-avatar" aria-hidden="true">PR</span>:<img src="/logo.png" alt=""/>}<div><small>{demo?'IDENTIFICACIÓN FICTICIA':'PUNTA ROLLERS · PR PASS'}</small><strong>{result.name}</strong><span>CI {result.document}</span></div></div><p className="prp-eyebrow">{subtitle}</p>{(result.benefits||[]).map((b,i)=><article key={i} className="prp-offer"><strong>{b.title}</strong>{b.description&&<p>{b.description}</p>}{b.until&&<small>Vigencia: {b.until}</small>}</article>)}</>}
  {result.status!=='enabled'&&<p>{subtitle}</p>}
  <p className="prp-countdown">El resultado se ocultará en {seconds} s</p><button className="prp-primary" type="button" onClick={onClear}>Nueva consulta ↻</button>
  </section>
 }
+function DemoCommerce() {
+ const [code,setCode]=useState(''),[pin,setPin]=useState(''),[logged,setLogged]=useState(false)
+ const [document,setDocument]=useState(''),[result,setResult]=useState(null),[error,setError]=useState('')
+ const input=useRef(null)
+ const clear=useCallback(()=>{setResult(null);setDocument('');requestAnimationFrame(()=>input.current?.focus())},[])
+ useEffect(()=>{function hide(){if(window.document.visibilityState==='hidden'){setResult(null);setDocument('');setPin('')}}window.document.addEventListener('visibilitychange',hide);return()=>window.document.removeEventListener('visibilitychange',hide)},[])
+ function login(e){e.preventDefault();setError('');if(demoLogin(code,pin)){setLogged(true);setPin('')}else{setError('Usá únicamente las credenciales ficticias indicadas abajo.');setPin('')}}
+ function logout(){setLogged(false);setCode('');setPin('');setError('');clear()}
+ function lookup(e){e.preventDefault();setResult(demoLookup(document));setDocument('')}
+ return <main className="prp-shell prp-commerce-shell"><Brand commercial/><section className="prp-commerce-panel prp-demo-panel" aria-labelledby="prp-demo-title">
+ <div className="prp-demo-banner"><strong>ENTORNO DE PRUEBA</strong><span>Datos ficticios · Sin acceso a alumnos reales · Sin canjes</span></div>
+ <p className="prp-eyebrow">PR PASS · DEMOSTRACIÓN</p><h1 id="prp-demo-title">{logged?<>Validación de<br/><em>tarjeta.</em></>:<>Probá el<br/><em>portal comercial.</em></>}</h1>
+ {!logged?<><p>Simulá el ingreso de un negocio y comprobá cómo se validan las tarjetas.</p><form className="prp-form" onSubmit={login} autoComplete="off">
+ <label>Código del comercio<input value={code} onChange={e=>setCode(e.target.value)} autoCapitalize="none" spellCheck={false} maxLength={64} required/></label>
+ <label>PIN de prueba<input type="password" inputMode="numeric" value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,''))} maxLength={8} autoComplete="off" required/></label>
+ <button className="prp-primary" type="submit">Ingresar al comercio de prueba ↗</button></form>
+ <div className="prp-demo-fixtures"><strong>Credenciales ficticias</strong><div><span>Código</span><code>{DEMO_CODE}</code></div><div><span>PIN</span><code>{DEMO_PIN}</code></div><button type="button" className="prp-outline" onClick={()=>{setCode(DEMO_CODE);setPin(DEMO_PIN);setError('')}}>Completar credenciales de prueba</button></div>
+ {error&&<p className="prp-error" role="alert">{error}</p>}</>:<>
+ <div className="prp-session"><div><small>SESIÓN FICTICIA ACTIVA</small><strong>{DEMO_COMMERCE}</strong><span>Sin conexión a la base de datos</span></div><button className="prp-outline" type="button" onClick={logout}>Cerrar sesión de prueba</button></div>
+ <div className="prp-session-offer"><small>BENEFICIO FICTICIO</small><strong>15% de descuento · demostración</strong></div>
+ {result?<ValidationResult key={result.status} result={result} onClear={clear} demo/>:<><form className="prp-form" onSubmit={lookup} autoComplete="off"><label>Documento ficticio del titular<input ref={input} inputMode="numeric" value={document} onChange={e=>setDocument(e.target.value.replace(/[^0-9. -]/g,''))} maxLength={20} placeholder="00000000" required autoComplete="off"/></label><button type="submit" className="prp-primary">Validar tarjeta ✓</button></form>
+ <div className="prp-demo-fixtures"><strong>Documentos para probar</strong><p>Elegí un ejemplo y luego tocá Validar tarjeta. No ingreses documentos reales.</p><div className="prp-demo-buttons">{DEMO_CASES.map(item=><button type="button" key={item.document} onClick={()=>{setDocument(item.document);input.current?.focus()}}><span>{item.label}</span><code>{item.document}</code></button>)}</div></div></>}
+ </>}
+ <Link className="prp-outline prp-demo-exit" to="/pr-pass/comercios">Salir de la prueba · Portal real</Link>
+ </section></main>
+}
 export function PRPassCommerce2027() {
+ const {search}=useLocation()
+ return new URLSearchParams(search).get('demo')==='1'?<DemoCommerce/>:<LiveCommerce/>
+}
+function LiveCommerce() {
  const [availability,setAvailability]=useState('loading')
  const [validationEnabled,setValidationEnabled]=useState(false)
  const [session,setSession]=useState(null)
  const [code,setCode]=useState(''),[pin,setPin]=useState(''),[document,setDocument]=useState('')
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState(null)
- const [demo,setDemo]=useState(false)
  const tokenRef=useRef(null),inputRef=useRef(null),activeRequest=useRef(null),epoch=useRef(0)
  const clearResult=useCallback(()=>{setResult(null);setDocument('');requestAnimationFrame(()=>inputRef.current?.focus())},[])
  function resetSession(){epoch.current++;activeRequest.current?.abort();activeRequest.current=null;tokenRef.current=null;setSession(null);setPin('');setDocument('');setResult(null);setBusy(false)}
@@ -158,7 +188,6 @@ export function PRPassCommerce2027() {
   setResult(safe);setBusy(false)
  }
  async function logout(){const token=tokenRef.current;resetSession();if(token)await commercialRequest('logout',{},token)}
- const preview=import.meta.env.PROD&&window.location.hostname.endsWith('.vercel.app')
  return <main className="prp-shell prp-commerce-shell"><Brand commercial/><section className="prp-commerce-panel" aria-labelledby="prp-commerce-title">
  <p className="prp-eyebrow">PR PASS · COMERCIOS</p>
  <h1 id="prp-commerce-title">{session?<>Validación de<br/><em>tarjeta.</em></>:<>Portal de<br/><em>validación.</em></>}</h1>
@@ -169,6 +198,6 @@ export function PRPassCommerce2027() {
  {!validationEnabled?<div className="prp-unavailable" role="status"><span aria-hidden="true">✓</span><div><strong>Acceso comercial activo</strong><p>Ya podés consultar tus beneficios vinculados. La validación de titulares se habilitará cuando finalice la revisión de seguridad.</p></div></div>:result?<ValidationResult result={result} onClear={clearResult}/>:<form className="prp-form" onSubmit={lookup} autoComplete="off"><label>Documento del titular<input ref={inputRef} value={document} onChange={e=>setDocument(e.target.value.replace(/[^0-9. -]/g,''))} inputMode="numeric" maxLength={20} required placeholder="Sin puntos ni guiones" autoComplete="off"/></label><button className="prp-primary" disabled={busy} type="submit">{busy?'Validando…':'Validar tarjeta ✓'}</button></form>}
  </>}
  {error&&<p role="alert" className="prp-error">{error}</p>}
- {preview&&!session&&availability!=='ready'&&<div className="prp-demo"><button type="button" className="prp-outline" onClick={()=>{setDemo(!demo);setResult(null)}}>{demo?'Cerrar demostración':'Ver demostración visual'}</button>{demo&&<><p>Demostración aislada · datos ficticios · sin consultas al servidor</p><div className="prp-demo-buttons">{Object.keys(RESULT_COPY).filter(k=>k!=='limited').map(k=><button type="button" key={k} onClick={()=>setResult(k==='enabled'?{status:k,name:'Titular de ejemplo',document:'****00',benefits:[{title:'Beneficio de demostración',description:'Ejemplo visual, no válido para canjear.'}]}:{status:k})}>{RESULT_COPY[k][1]}</button>)}</div>{result&&<ValidationResult result={result} onClear={clearResult}/>}</>}</div>}
+ {!session&&<div className="prp-demo"><p>¿Querés probar cómo funciona la validación sin usar datos reales?</p><Link className="prp-outline prp-demo-exit" to="/pr-pass/comercios?demo=1">Probar modo demostración ↗</Link></div>}
  </section></main>
 }
