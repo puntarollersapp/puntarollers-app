@@ -156,3 +156,8 @@
 @keyframes rfTrainingSweep{0%,12%{transform:translateX(-100%)}65%,100%{transform:translateX(100%)}}
 @media(max-width:360px){.rf-training-rail>div{flex-basis:94%}.rf-training-rail>div:last-child{margin-right:6%}.rf-training-metric p:last-child{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.rf-training-edge::after,.rf-training-signal{animation:none!important}.rf-training-rail{scroll-behavior:auto}}
+
+/* Indeterminate progress: never imply a measured percentage for image downloads. */
+.rf-photo-loading-bar{animation:rfPhotoLoading 1.3s ease-in-out infinite}
+@keyframes rfPhotoLoading{0%{transform:translateX(-110%)}100%{transform:translateX(220%)}}
+@media(prefers-reduced-motion:reduce){.rf-photo-loading-bar{animation:none!important}}
