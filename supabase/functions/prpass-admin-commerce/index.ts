@@ -18,6 +18,22 @@ Deno.serve(async(req)=>{
   const {data:profiles,error:profileError}=await db.from('profiles').select('role,acceso_habilitado').eq('auth_user_id',identity.user.id).limit(2)
   if(profileError)return json({error:'Unavailable'},503)
   if(profiles?.length!==1||profiles[0].role!=='admin'||profiles[0].acceso_habilitado===false)return json({error:'Forbidden'},403)
+  if(req.headers.get('content-type')?.includes('multipart/form-data')){
+   const declared=Number(req.headers.get('content-length')||0)
+   if(declared>1100000)return json({error:'File too large'},413)
+   const form=await req.formData(),merchant=form.get('commerce'),benefit=Number(form.get('benefit')),file=form.get('logo')
+   if(!uuid(merchant)||!Number.isSafeInteger(benefit)||benefit<=0||!(file instanceof File)||file.type!=='image/png'||file.size<33||file.size>1048576)return json({error:'Invalid logo'},400)
+   const bytes=new Uint8Array(await file.arrayBuffer()),view=new DataView(bytes.buffer)
+   if(![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v)||String.fromCharCode(...bytes.slice(12,16))!=='IHDR'||view.getUint32(16)<1||view.getUint32(20)<1||view.getUint32(16)>1024||view.getUint32(20)>1024)return json({error:'Invalid PNG'},400)
+   const objectPath=merchant+'/'+crypto.randomUUID()+'.png'
+   const bucket=db.storage.from('prpass-commerce-logos')
+   const {error:uploadError}=await bucket.upload(objectPath,bytes,{contentType:'image/png',cacheControl:'0',upsert:false})
+   if(uploadError)return json({error:'Upload unavailable'},503)
+   const {data:changed,error:changeError}=await db.rpc('prpass_admin_logo',{p_actor:identity.user.id,p_commerce:merchant,p_benefit:benefit,p_path:objectPath})
+   if(changeError||changed?.status!=='ok'){await bucket.remove([objectPath]);return json({error:'Logo not saved'},409)}
+   if(changed.old_path&&changed.old_path!==objectPath)await bucket.remove([changed.old_path])
+   return json({status:'ok'})
+  }
   if(!req.headers.get('content-type')?.includes('application/json'))return json({error:'Invalid request'},415)
   const raw=await req.text()
   if(raw.length>4096)return json({error:'Invalid request'},413)
@@ -29,14 +45,15 @@ Deno.serve(async(req)=>{
    const [config,merchants,links,catalog,logs,counts,incidents]=await Promise.all([
     db.from('prpass_config').select('catalog_enabled,validation_enabled').eq('singleton',true).single(),
     db.from('prpass_commerce_access').select('id,code,name,state,locked_until,created_at').order('name').limit(500),
-    db.from('prpass_commerce_benefits').select('commerce_id,benefit_id,public_visible,valid_from,valid_until').limit(1000),
+    db.from('prpass_commerce_benefits').select('commerce_id,benefit_id,public_visible,valid_from,valid_until,logo_path').limit(1000),
     db.from('prcard_benefits').select('id,commerce,title,active').order('commerce').limit(1000),
     db.from('prpass_lookup_log').select('id,commerce_id,created_at,event,outcome,masked_document').order('created_at',{ascending:false}).limit(200),
     db.from('prpass_lookup_log').select('id',{head:true,count:'exact'}).eq('event','lookup').gte('created_at',new Date(Date.now()-86400000).toISOString()),
     db.from('prpass_lookup_log').select('id',{head:true,count:'exact'}).in('event',['login_locked','rate_limited']).gte('created_at',new Date(Date.now()-86400000).toISOString())
    ])
    if([config,merchants,links,catalog,logs,counts,incidents].some(x=>x.error))return json({error:'Unavailable'},503)
-   return json({config:config.data,merchants:merchants.data,links:links.data,catalog:catalog.data,logs:logs.data,lookups24h:counts.count,incidents24h:incidents.count})
+   const safeLinks=await Promise.all((links.data||[]).map(async l=>{const {logo_path,...rest}=l;if(!logo_path)return {...rest,logo:null};const {data:signed}=await db.storage.from('prpass-commerce-logos').createSignedUrl(logo_path,120);return {...rest,logo:signed?.signedUrl??null}}))
+   return json({config:config.data,merchants:merchants.data,links:safeLinks,catalog:catalog.data,logs:logs.data,lookups24h:counts.count,incidents24h:incidents.count})
   }
   if(action==='create_benefit'){
    if(!uuid(body.id)||typeof body.title!=='string'||!body.title.trim()||body.title.length>200||typeof body.description!=='string'||body.description.length>2000||typeof body.category!=='string'||body.category.length>120)return json({error:'Invalid request'},400)
