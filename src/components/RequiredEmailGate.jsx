@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { supabase, uploadPublicImage } from '../lib/supabase'
 
@@ -110,9 +111,9 @@ export default function RequiredEmailGate({children}){
  return <LegacyRequiredEmailGate>{children}</LegacyRequiredEmailGate>
 }
 function RequiredStudentProfile({children}){
- const {user,refreshUser,logout}=useAuth()
+ const {user,refreshUser,logout}=useAuth(),{pathname,search}=useLocation()
  const [status,setStatus]=useState(null),[form,setForm]=useState({}),[file,setFile]=useState(null),[preview,setPreview]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[attempt,setAttempt]=useState(0)
- useEffect(()=>{let alive=true;setError('');setStatus(null);supabase.rpc('pr_own_profile_completion').then(({data,error})=>{if(!alive)return;if(error||!data){setError('No pudimos verificar tu ficha. Reintentá.');return}setStatus(data);setForm({...data.profile,fecha_nacimiento:String(data.profile?.fecha_nacimiento||'').slice(0,10)})}).catch(()=>{if(alive)setError('No pudimos verificar tu ficha. Reintentá.')});return()=>{alive=false}},[user.id,attempt])
+ useEffect(()=>{let alive=true;setError('');setStatus(null);supabase.rpc('pr_own_profile_completion').then(({data,error})=>{if(!alive)return;if(error||!data){setError('No pudimos verificar tu ficha. Reintentá.');return}setStatus(data);setForm({...data.profile,fecha_nacimiento:String(data.profile?.fecha_nacimiento||'').slice(0,10)})}).catch(()=>{if(alive)setError('No pudimos verificar tu ficha. Reintentá.')});return()=>{alive=false}},[user.id,attempt,pathname,search])
  useEffect(()=>{if(!file){setPreview('');return}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url)},[file])
  async function save(e){
   e.preventDefault();if(busy||!status?.required)return;setError('')
