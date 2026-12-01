@@ -326,8 +326,10 @@ export default function MessagesPage() {
 
   if (active) {
     return <AppLayout title={modern?'PR Messenger':'PR Chat'} showBack>
-      <div className="pr-page pb-28 animate-page-enter">
-        <section className="sticky top-0 z-20 -mx-1 mb-4 border-b border-white/[0.06] bg-[#09090e]/90 px-1 pb-3 pt-1 backdrop-blur-xl">
+      <div className="pr-page pr-messenger-workspace pb-28 animate-page-enter">
+        <aside className="pr-messenger-desktop-inbox" aria-label="Conversaciones"><div className="pr-messenger-inbox-title"><p className="section-label">PR MESSENGER</p><h2 className="font-display text-2xl text-white">Conversaciones</h2><button type="button" onClick={exitChat} disabled={sending||uploading||recording} className="mt-2 rounded-xl border border-violet-300/30 px-3 py-2 text-xs text-violet-200">Ver bandeja y nuevo mensaje</button></div><div className="pr-messenger-inbox-list">{conversations.map(c=><button type="button" key={c.id} aria-current={c.id===active.id?'true':undefined} disabled={sending||uploading||recording} onClick={()=>{if(c.id===active.id)return;if(draft.trim()&&!window.confirm('¿Cambiar de chat sin enviar el borrador?'))return;openConversation(c)}} className="pr-messenger-inbox-row"><Avatar profile={c.other_profile} small/><span className="min-w-0 flex-1"><strong className="block truncate text-sm">{nameOf(c.other_profile)}</strong><small className="block truncate text-xs text-white/55">{c.last_message||'Conversación lista'}</small></span>{c.unread_count>0&&<span className="rounded-full bg-violet-500 px-2 py-1 text-xs font-bold">{c.unread_count}</span>}</button>)}</div></aside>
+        <div className="pr-messenger-thread">
+        <section className="pr-messenger-thread-head sticky top-0 z-20 -mx-1 mb-4 border-b border-white/[0.06] bg-[#09090e]/90 px-1 pb-3 pt-1 backdrop-blur-xl">
           <div className="flex items-center gap-3">
             <button type="button" onClick={exitChat} disabled={sending||uploading||recording} className="grid h-11 w-11 place-items-center rounded-[17px] border border-white/10 bg-white/[0.035] text-white/70">←</button>
             {modern?<button type="button" disabled={sending||uploading||recording} aria-label="Ver perfil de tu amigo" onClick={()=>navigate('/app/comunidad/perfil/'+encodeURIComponent(activeOther.id))}><Avatar profile={activeOther} small /></button>:<Avatar profile={activeOther} small />}
@@ -340,7 +342,7 @@ export default function MessagesPage() {
 
         {notice && <div className="mb-4 rounded-2xl border border-orange-300/15 bg-orange-400/[0.07] p-3 text-xs text-orange-100/80">{notice}</div>}
 
-        <div className="space-y-2.5">
+        <div className="pr-messenger-messages space-y-2.5">
           {chatLoading&&<p role="status" className="p-6 text-center text-xs text-violet-200/70">Abriendo conversación…</p>}{!chatLoading&&messages.length === 0 && <div className="py-14 text-center"><div className="text-4xl">👋</div><h2 className="mt-4 font-display text-2xl text-white">Empiecen a rodar la charla.</h2><p className="mx-auto mt-2 max-w-[270px] text-xs leading-relaxed text-white/32">Este espacio es privado entre ustedes. Mandá el primer mensaje.</p></div>}
           {messages.map((m,index) => <div key={m.id}>{modern&&(index===0||dateLabel(messages[index-1].created_at)!==dateLabel(m.created_at))&&<p className="my-4 text-center text-[10px] font-bold text-white/45">{dateLabel(m.created_at)}</p>}<div className={`flex ${m.is_mine ? 'justify-end' : 'justify-start'}`}>
             <div className={`max-w-[82%] rounded-[22px] px-4 py-3 ${m.is_mine ? (modern?'rounded-br-md bg-gradient-to-br from-[#7750c5] to-[#50309c] text-white':'rounded-br-md bg-gradient-to-br from-sky-300 to-cyan-300 text-[#071018]') : 'rounded-bl-md border border-white/[0.07] bg-white/[0.045] text-white'}`}>
@@ -381,12 +383,13 @@ export default function MessagesPage() {
             <button type="submit" disabled={!draft.trim() || sending || uploading || recording} aria-label="Enviar mensaje" className={"grid h-11 w-11 shrink-0 place-items-center rounded-[17px] font-black disabled:opacity-30 "+(modern?"bg-violet-500 text-white":"bg-gradient-to-br from-orange-400 to-amber-300 text-[#130b04]")}>➤</button>
           </div>
         </form>
+        </div>
       </div>
     </AppLayout>
   }
 
   return <AppLayout title={modern?"PR Messenger":"PR Chat"} showBack>
-    <div className="pr-page space-y-5 pb-12 animate-page-enter">
+    <div className="pr-page pr-messenger-inbox-page space-y-5 pb-12 animate-page-enter">
       {modern?<section className="rounded-[26px] border border-violet-300/20 bg-gradient-to-br from-[#241936] to-[#111019] p-4"><div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-black tracking-[.18em] text-violet-300">PUNTA ROLLERS / NETWORK</p><h1 className="mt-1 font-display text-3xl text-white">Messenger<span className="text-violet-400">.</span></h1><p className="mt-2 text-xs text-white/60">{unreadTotal>0?unreadTotal+" mensajes sin leer":"Conversaciones con tu círculo"}</p></div><button type="button" onClick={()=>setNewChat(v=>!v)} aria-expanded={newChat} className="shrink-0 rounded-2xl bg-violet-500 px-4 py-3 text-xs font-bold text-white">＋ Nuevo</button></div><label className="mt-4 flex items-center gap-2 rounded-xl border border-white/10 bg-black/25 px-3"><span aria-hidden="true">⌕</span><input aria-label="Buscar conversaciones y amigos" value={query} onChange={e=>setQuery(e.target.value)} placeholder="Buscar amigos o chats…" className="min-h-12 min-w-0 flex-1 bg-transparent text-sm text-white outline-none"/></label><div className="mt-3 flex gap-2">{[["all","Todos"],["unread","Sin leer"]].map(([key,label])=><button key={key} type="button" aria-pressed={filter===key} onClick={()=>setFilter(key)} className={"rounded-xl px-4 py-3 text-xs font-bold "+(filter===key?"bg-violet-500/30 text-violet-100":"bg-white/5 text-white/60")}>{label}{key==="unread"&&unreadTotal>0?" · "+unreadTotal:""}</button>)}</div></section>:<section className="relative overflow-hidden rounded-[34px] border border-violet-300/15 bg-gradient-to-br from-[#251934] via-[#11121a] to-[#08080d] p-5">
         <div className="absolute -right-16 -top-16 h-52 w-52 rounded-full bg-violet-400/10 blur-3xl" />
         <div className="relative"><p className="text-[9px] font-black uppercase tracking-[0.2em] text-violet-200/70">PR CHAT · SOLO AMIGOS</p><h1 className="mt-2 font-display text-[36px] leading-none text-white">Más cerca,<br/>también fuera de pista.</h1><p className="mt-3 max-w-[300px] text-sm leading-relaxed text-white/40">Conversaciones privadas entre miembros de tu comunidad Punta Rollers.</p></div>

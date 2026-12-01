@@ -916,12 +916,6 @@ h3 {
  .pr-desktop-shell>main>div:has(>section [aria-label="RUN KING, ranking de Punta Rollers"])>section:first-child{padding-block:30px}
  .pr-desktop-shell [aria-label="RUN KING, ranking de Punta Rollers"]{font-size:clamp(66px,7vw,112px)}
  .pr-desktop-shell [aria-label="Período del ranking"]{max-width:600px;margin-inline:auto}
- .pr-desktop-shell>main>div:has(>section [aria-label="RUN KING, ranking de Punta Rollers"])>.space-y-5{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:18px;align-items:start}
- .pr-desktop-shell>main>div:has(>section [aria-label="RUN KING, ranking de Punta Rollers"])>.space-y-5>*{margin-top:0!important;min-width:0;grid-column:2}
- .pr-desktop-shell>main>div:has(>section [aria-label="RUN KING, ranking de Punta Rollers"])>.space-y-5>section:has(>.divide-y){grid-column:1;grid-row:1/span 5}
- .pr-desktop-shell>main>div:has(>section [aria-label="RUN KING, ranking de Punta Rollers"])>.space-y-5>section:has(>.divide-y)>.divide-y>div{padding-block:14px}
- .pr-desktop-shell [data-pr-chat-composer="true"]{left:calc((100% + var(--pr-desk-sidebar))/2);bottom:0;max-width:min(960px,calc(100vw - var(--pr-desk-sidebar) - 48px));border-radius:22px 22px 0 0}
- .pr-desktop-shell .pr-page:has([data-pr-chat-composer="true"]){max-width:960px;padding-bottom:130px}
  .pr-desktop-shell>main>main>div.max-w-5xl{max-width:1320px}
  /* On a compact laptop, avoid squeezing complex feed cards into narrow columns. */
 }
@@ -1070,4 +1064,53 @@ h3 {
  .pr-desktop-sidebar .pr-desk-link{min-height:38px;padding-block:5px}
  .pr-desktop-sidebar .pr-desk-navigation>p{margin-top:10px}
  .pr-desktop-sidebar .pr-desk-footer{padding-top:7px}
+}
+
+/* PR NEXT workspace surfaces. Mobile DOM and feature authorization stay intact. */
+.pr-messenger-desktop-inbox{display:none}
+@media(min-width:1100px){
+ .pr-desktop-shell .pr-messenger-workspace{display:grid;grid-template-columns:minmax(240px,30%) minmax(0,1fr);gap:20px;align-items:start;min-height:calc(100dvh - 120px)}
+ .pr-desktop-shell .pr-messenger-desktop-inbox{display:flex;flex-direction:column;position:sticky;top:100px;max-height:calc(100dvh - 130px);min-height:0;border:1px solid #c4b5fd26;border-radius:22px;background:#171321}
+ .pr-messenger-inbox-title{padding:16px;border-bottom:1px solid #ffffff12}
+ .pr-messenger-inbox-list{overflow:auto;overscroll-behavior:contain;min-height:0;padding:8px}
+ .pr-messenger-inbox-row{display:flex;align-items:center;text-align:left;gap:10px;width:100%;min-width:0;padding:12px 9px;border-radius:12px;border:1px solid transparent;color:#fff}
+ .pr-messenger-inbox-row:hover,.pr-messenger-inbox-row[aria-current=true]{background:#7651cb28;border-color:#c4b5fd38}
+ .pr-messenger-inbox-row:focus-visible{outline:2px solid #c4b5fd;outline-offset:-2px}
+ .pr-desktop-shell .pr-messenger-thread{min-width:0;min-height:400px;border:1px solid #c4b5fd20;border-radius:22px;background:#101018;display:flex;flex-direction:column;position:sticky;top:100px;height:calc(100dvh - 130px)}
+ .pr-desktop-shell .pr-messenger-thread-head{position:relative;top:auto;margin:0;padding:14px;flex-shrink:0;border-radius:22px 22px 0 0}
+ .pr-desktop-shell .pr-messenger-messages{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px;overflow-wrap:anywhere}
+ .pr-desktop-shell .pr-messenger-messages [class*="max-w-[82%]"]{max-width:min(85%,640px)}
+ .pr-desktop-shell .pr-messenger-thread>[role=status],.pr-desktop-shell .pr-messenger-thread>.mb-4{margin:8px 12px}
+ .pr-desktop-shell .pr-messenger-thread [data-pr-chat-composer=true]{position:relative;left:auto;bottom:auto;transform:none;translate:none;max-width:none;width:100%;flex-shrink:0;border-radius:0 0 22px 22px}
+ .pr-desktop-shell .pr-messenger-inbox-page{max-width:1100px}
+ .pr-desktop-shell .pr-messenger-inbox-page section>div.flex.overflow-x-auto{flex-wrap:wrap}
+ .pr-desktop-shell .pr-network[data-network-view=inicio]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+ .pr-desktop-shell .pr-network[data-network-view=inicio]>*{grid-column:1/-1;min-width:0;margin-top:0!important}
+ .pr-desktop-shell .pr-network[data-network-view=inicio]>.pr-network-feature{grid-column:auto;min-height:100px}
+ .pr-desktop-shell .pr-network .pr-network-friends{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,76px),1fr));overflow:visible;gap:12px}
+ .pr-desktop-shell .pr-network .pr-network-people-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px}
+ .pr-desktop-shell .pr-network .pr-network-search input{min-height:52px}
+ .pr-desktop-shell .pr-network .pr-network-tabs button{white-space:normal}
+ .pr-desktop-shell .pr-eco-desktop,.pr-desktop-shell .pr-eco-detail{max-width:1320px;width:100%;padding-inline:0}
+ .pr-desktop-shell .pr-eco-module-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));align-items:stretch;gap:20px}
+ .pr-desktop-shell .pr-eco-module-grid .eco-module{min-width:0}
+ .pr-desktop-shell .pr-eco-module-grid .eco-module p[class*="min-h-"]{min-height:0;flex:1;margin-bottom:18px}
+ .pr-desktop-shell .pr-ranking-workspace{max-width:1320px;padding:24px 0 48px}
+ .pr-desktop-shell .pr-ranking-results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+ .pr-desktop-shell .pr-ranking-results>*{min-width:0;margin-top:0!important}
+ .pr-desktop-shell .pr-ranking-results>section:has(>.divide-y){grid-column:1/-1}
+ .pr-desktop-shell .pr-ranking-results>section:has(>.divide-y)>.divide-y>div{padding-block:14px}
+ .pr-desktop-shell .pr-ranking-results>section:has(>.divide-y)>.divide-y p{font-size:13px}
+ .pr-desktop-shell .pr-check-workspace{max-width:1320px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+ .pr-desktop-shell .pr-check-workspace>*{min-width:0;margin-top:0!important}
+ .pr-desktop-shell .pr-check-workspace>#credenciales{grid-column:1/-1}
+ .pr-desktop-shell .pr-check-scanner video{max-height:360px;aspect-ratio:4/3;object-fit:contain}
+ .pr-desktop-shell .pr-check-workspace select{min-width:0;max-width:100%}
+ .pr-desktop-shell .pr-check-workspace .flex:has(>select){flex-wrap:wrap}
+}
+@media(min-width:1100px) and (max-height:650px){
+ .pr-desktop-shell .pr-messenger-thread,.pr-desktop-shell .pr-messenger-desktop-inbox{position:relative;top:auto}
+}
+@media(min-width:1100px) and (max-width:1250px){
+ .pr-desktop-shell .pr-check-workspace{grid-template-columns:minmax(0,1fr)}
 }
