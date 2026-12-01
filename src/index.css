@@ -1150,3 +1150,17 @@ h3 {
  .pr-desktop-standalone .setup-wrap{grid-template-columns:minmax(0,1fr)}
  .pr-desktop-standalone .setup-wrap>*,.pr-desktop-standalone .setup-wrap>.setup-select,.pr-desktop-standalone .setup-wrap>.setup-verify{grid-column:1;grid-row:auto;position:static}
 }
+
+/* Native modal top layer — scoped to migrated dialogs, including short mobile screens. */
+dialog.pr-native-modal{position:fixed;inset:0;margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;border:0;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;color:inherit}
+dialog.pr-native-modal:not([open]){display:none}
+dialog.pr-native-modal::backdrop{background:#09090e}
+dialog.pr-native-modal>div{min-width:0}
+dialog.pr-native-modal .pr-training-congrats-panel,dialog.pr-message-options>div{max-height:calc(100dvh - 40px);overflow-y:auto;overscroll-behavior:contain}
+dialog.pr-message-photo img{max-height:calc(100dvh - 100px)}
+@media(min-width:1100px){
+ dialog.pr-message-options{align-items:center}
+}
+@media(prefers-reduced-motion:reduce){
+ dialog.pr-native-modal *,dialog.pr-native-modal *::before,dialog.pr-native-modal *::after{scroll-behavior:auto;transition-duration:0s;animation-duration:0s}
+}

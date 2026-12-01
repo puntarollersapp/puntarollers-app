@@ -1,3 +1,4 @@
+import PRModal from '../components/PRModal'
 import { CollectiblesHero } from '../components/PRCollectiblesVisual'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, Navigate } from 'react-router-dom'
@@ -87,11 +88,7 @@ export default function Cartas() {
   function closeCard() { setOpen(null); setMsg(''); requestAnimationFrame(() => openerRef.current?.focus?.()) }
   useEffect(() => {
     if (!current) return undefined
-    const k = e => { if (e.key === 'Escape') { setOpen(null); requestAnimationFrame(() => openerRef.current?.focus?.()) } }
-    document.addEventListener('keydown', k)
-    const prev = document.body.style.overflow; document.body.style.overflow = 'hidden'
     closeRef.current?.focus()
-    return () => { document.removeEventListener('keydown', k); document.body.style.overflow = prev }
   }, [current?.id])
   async function save() {
     if (busy || !current || current.locked) return
@@ -145,7 +142,7 @@ export default function Cartas() {
         {next&&!state.loading&&<section className="rounded-3xl border border-emerald-300/20 bg-[#19251f] p-4"><p className="text-[10px] font-black tracking-widest text-emerald-300">ESTÁS MUY CERCA</p><h2 className="mt-2 text-xl font-black text-white">{next.title}</h2><p className="mt-1 text-xs text-white/60">Próxima carta · progreso registrado</p><div className="mt-3 h-2 rounded-full bg-white/10"><div className="h-full rounded-full bg-emerald-300" style={{width:next.progress*100+'%'}}/></div><div className="mt-2 flex justify-between text-xs text-white/70"><span>{Number(next.progressValue.toFixed(1)).toLocaleString('es-UY')} / {next.progressTarget}</span><span>{Math.round(next.progress*100)}%</span></div><p className="mt-2 text-[10px] text-white/45">El progreso se sincroniza con tus registros verificados al abrir el álbum.</p></section>}
       </div>
       {current && (
-        <div className="pr-collectibles-dialog fixed inset-0 z-[160] flex flex-col items-center overflow-y-auto bg-black/85 px-4 py-6 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={current.title} onClick={closeCard}>
+        <PRModal className="pr-collectibles-dialog flex flex-col items-center overflow-y-auto bg-black/85 px-4 py-6 backdrop-blur-sm" label={current.title} onDismiss={closeCard} closeOnBackdrop>
           <div className="pr-collectibles-dialog-panel my-auto flex w-full max-w-sm flex-col items-center gap-5" onClick={e => e.stopPropagation()}>
             <HoloCard size="large" rarity={current.rarity} title={current.title} subtitle={current.subtitle} art={current.art} frontArt={current.frontArt} backArt={current.backArt} upcoming={current.upcoming} emoji={current.emoji}
               number={current.number} total={current.total} locked={viewLocked(current)} sensor={sensor} flipped={flipped}
@@ -161,7 +158,7 @@ export default function Cartas() {
             </div>
             <button ref={closeRef} type="button" onClick={closeCard} className="min-h-[44px] px-6 text-xs font-bold text-white/70">Cerrar</button>
           </div>
-        </div>
+        </PRModal>
       )}
     </AppLayout>
   )
