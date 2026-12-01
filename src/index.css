@@ -902,3 +902,53 @@ h3 {
  .pr-desktop-shell .rf-december-layout>.rf-december-priority{gap:24px}
  .pr-desktop-shell .pr-desktop-mypr>section.grid{gap:22px}
 }
+
+
+/* PR NEXT desktop · second pass. All member overrides require the desktop shell. */
+@media(min-width:1100px){
+ .pr-desktop-shell .pr-page:has(>.prc-stats)>.prc-hero{min-height:300px;padding:36px 42px}
+ .pr-desktop-shell .prc-hero-copy{width:65%}
+ .pr-desktop-shell .prc-hero-description{max-width:40ch;font-size:15px;line-height:1.6}
+ .pr-desktop-shell .prc-stats{padding:24px}
+ .pr-desktop-shell .prc-stats>.grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+ .pr-desktop-shell .prc-filters{gap:10px}
+ .pr-desktop-shell .prc-filters>button{min-height:42px;padding-inline:18px;font-size:12px}
+ .pr-desktop-shell .pr-page:has(>.prc-stats)>.grid.grid-cols-2{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 18px}
+ .pr-desktop-shell .pr-page:has(>.prc-stats) .prc-open-card,.pr-desktop-shell .pr-page:has(>.prc-stats) .prc-slot-details{min-height:36px}
+ .pr-desktop-shell>main>div:has(>section [aria-label="RUN KING, ranking de Punta Rollers"]){max-width:1320px;padding:24px 0 48px}
+ .pr-desktop-shell>main>div:has(>section [aria-label="RUN KING, ranking de Punta Rollers"])>section:first-child{padding-block:30px}
+ .pr-desktop-shell [aria-label="RUN KING, ranking de Punta Rollers"]{font-size:clamp(66px,7vw,112px)}
+ .pr-desktop-shell [aria-label="Período del ranking"]{max-width:600px;margin-inline:auto}
+ .pr-desktop-shell>main>div:has(>section [aria-label="RUN KING, ranking de Punta Rollers"])>.space-y-5{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,1fr);gap:18px;align-items:start}
+ .pr-desktop-shell>main>div:has(>section [aria-label="RUN KING, ranking de Punta Rollers"])>.space-y-5>*{margin-top:0!important;min-width:0;grid-column:2}
+ .pr-desktop-shell>main>div:has(>section [aria-label="RUN KING, ranking de Punta Rollers"])>.space-y-5>section:has(>.divide-y){grid-column:1;grid-row:1/span 5}
+ .pr-desktop-shell>main>div:has(>section [aria-label="RUN KING, ranking de Punta Rollers"])>.space-y-5>section:has(>.divide-y)>.divide-y>div{padding-block:14px}
+ .pr-desktop-shell [data-pr-chat-composer="true"]{left:calc((100% + var(--pr-desk-sidebar))/2);bottom:0;max-width:min(960px,calc(100vw - var(--pr-desk-sidebar) - 48px));border-radius:22px 22px 0 0}
+ .pr-desktop-shell .pr-page:has([data-pr-chat-composer="true"]){max-width:960px;padding-bottom:130px}
+ .pr-desktop-shell>main>main>div.max-w-5xl{max-width:1320px}
+ /* On a compact laptop, avoid squeezing complex feed cards into narrow columns. */
+}
+@media(min-width:1100px) and (max-width:1279px){
+ .pr-desktop-shell .rf-december-layout>.pr-feed-desktop-main{grid-template-columns:minmax(0,1fr)}
+ .pr-desktop-shell .rf-december-layout>.pr-feed-desktop-main>*{grid-column:1!important;grid-row:auto!important}
+ .pr-desktop-shell .rf-december-layout>.rf-december-priority{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pr-desktop-shell .prc-stats>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1440px){
+ .pr-desktop-shell .pr-page:has(>.prc-stats)>.grid.grid-cols-2{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(min-width:1680px){
+ .pr-desktop-shell .pr-page:has(>.prc-stats)>.grid.grid-cols-2{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+/* PR Awards is a standalone public route, so scope it separately. */
+@media(min-width:1100px){
+ .pr-awards-desktop>div{max-width:1400px}
+ .pr-awards-desktop .pr-awards-stage{max-width:500px;height:350px}
+ .pr-awards-desktop .pr-awards-trophy{width:300px;height:300px}
+ .pr-awards-desktop .pr-awards-categories{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+ .pr-awards-desktop #finalistas>div.space-y-6{display:grid;gap:20px;align-items:start}
+ .pr-awards-desktop #finalistas>div.space-y-6>article{margin-top:0!important}
+}
+@media(min-width:1440px){
+ .pr-awards-desktop .pr-awards-categories{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
