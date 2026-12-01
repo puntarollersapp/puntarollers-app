@@ -38,6 +38,12 @@ Deno.serve(async(req)=>{
    if([config,merchants,links,catalog,logs,counts,incidents].some(x=>x.error))return json({error:'Unavailable'},503)
    return json({config:config.data,merchants:merchants.data,links:links.data,catalog:catalog.data,logs:logs.data,lookups24h:counts.count,incidents24h:incidents.count})
   }
+  if(action==='create_benefit'){
+   if(!uuid(body.id)||typeof body.title!=='string'||!body.title.trim()||body.title.length>200||typeof body.description!=='string'||body.description.length>2000||typeof body.category!=='string'||body.category.length>120)return json({error:'Invalid request'},400)
+   const {data,error}=await db.rpc('prpass_admin_create_benefit',{p_actor:identity.user.id,p_commerce:body.id,p_title:body.title,p_description:body.description,p_category:body.category})
+   if(error)return json({error:'Unavailable'},503)
+   return data?.status==='ok'?json(data):json({error:'Invalid operation'},409)
+  }
   if(!['create','rename','state','rotate','revoke','unlock','benefit'].includes(action))return json({error:'Invalid request'},400)
   if(action!=='create'&&!uuid(body.id))return json({error:'Invalid request'},400)
   if(['create','rename'].includes(action)&&(typeof body.name!=='string'||!body.name.trim()||body.name.length>160))return json({error:'Invalid request'},400)
