@@ -54,6 +54,11 @@ return reply({ok:true,approved,provider_verification:'pending'});
 }
 if(action==='consent'){const e=norm(b.email),r=ad.recipients.find(x=>x.email===e),evidence=String(b.evidence||'').trim();if(!r||r.review||r.unsubscribed||evidence.length<8||evidence.length>500||b.confirm!==true)return reply({error:'Confirmación de autorización requerida'},400);if(r.consented)return reply({ok:true});const {error}=await db.from('pr_marketing_permissions').insert({email:e,confirmed_by:user.id,evidence});if(error)throw error;return reply({ok:true});}
 if(!key)return reply({error:'Resend no configurado'},503);
+if(action==='preflight'){
+const readKey=Deno.env.get('RESEND_READ_API_KEY')||key;
+const provider=await providerCheck(readKey);
+return reply({ok:true,provider_blocked:ad.recipients.filter(r=>provider.blocked.has(r.email)).length,provider_used_today:provider.used,capacity:Math.max(0,Math.min(MAX,50-ad.used_today,50-provider.used)),dedicated_read_key:Boolean(Deno.env.get('RESEND_READ_API_KEY'))});
+}
 if(action==='test'){if(b.confirm!==true||!valid(norm(actor.email)))return reply({error:'Confirmá la prueba al correo del propietario'},400);const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({from:FROM,to:[norm(actor.email)],subject:SUBJECT,html:emailHtml(actor.nombre,'',true)})});if(!response.ok)return reply({error:'Resend rechazó la prueba',status:response.status},502);return reply({ok:true});}
 if(action!=='send')return reply({error:'Acción inválida'},400);
 const requested=Array.isArray(b.recipients)?[...new Set(b.recipients.map(norm))]:[],selected=ad.recipients.filter(r=>requested.includes(r.email)&&eligible(r));if(!selected.length||selected.length!==requested.length||selected.length>MAX||b.confirmation!=='ENVIAR '+selected.length)return reply({error:'Selección desactualizada o supera 25; actualizá y revisá'},409);
