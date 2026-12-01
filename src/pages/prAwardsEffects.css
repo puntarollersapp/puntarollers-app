@@ -89,3 +89,5 @@
 @keyframes pr-awards-intro-line{to{width:160px}}
 @keyframes pr-awards-intro-out{0%,78%{opacity:1}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.pr-awards-intro,.pr-awards-intro-aura,.pr-awards-intro-content,.pr-awards-intro-trophy,.pr-awards-intro-rule{animation:none}.pr-awards-intro-rule{width:160px}}
+
+.pr-award-title{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:-.035em;text-wrap:balance;text-shadow:0 2px 18px rgba(213,179,113,.16)}
