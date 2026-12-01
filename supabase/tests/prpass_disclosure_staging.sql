@@ -1,0 +1,40 @@
+-- Staging only. All fixtures are synthetic, uncommitted, and rolled back.
+begin;
+do $test$
+declare u uuid:=gen_random_uuid(); cid uuid; bid bigint; tok text; r jsonb; pin text; pid text:='qa-prpass-fixture'; dupe text:='qa-prpass-duplicate';
+begin
+ if (select catalog_enabled or validation_enabled from public.prpass_config where singleton) or exists(select 1 from public.prpass_commerce_access) or exists(select 1 from public.profiles where regexp_replace(documento,'[. -]','','g') in ('00000000','00000001')) then raise exception 'Unsafe staging fixtures'; end if;
+ insert into auth.users(id,email,aud,role) values(u,'prpass-qa-fixture@example.invalid','authenticated','authenticated');
+ insert into public.profiles(id,auth_user_id,nombre,apellido,documento,fecha_nacimiento,prcard_activa,role) values(pid,u,'QA','Ficticio','00000000','1990-01-01',true,'alumno');
+ insert into public.prcard_membership_links(profile_id,legacy_member_id,review_status,card_status,expires_date,verified_at) values(pid,'qa-prpass-fixture','verified','active',current_date+2,now());
+ pin:=lpad((floor(random()*1000000000000))::bigint::text,12,'0');
+ insert into public.prpass_commerce_access(code,name,state,pin_hash) values('qa-validation-merchant','QA validation merchant','enabled',extensions.crypt(pin,extensions.gen_salt('bf',10))) returning id into cid;
+ insert into public.prcard_benefits(commerce,title,active) values('QA validation merchant','QA offer',true) returning id into bid;
+ insert into public.prpass_commerce_benefits(benefit_id,commerce_id) values(bid,cid);
+ update public.prpass_config set validation_enabled=true where singleton;
+ r:=public.prpass_login_limited('qa-validation-merchant',pin); if r->>'status' is distinct from 'ok' then raise exception 'Login failed'; end if; tok:=r->>'token';
+ if public.prpass_validate(tok,'00000001') is distinct from '{"status":"not_found"}'::jsonb then raise exception 'Missing document disclosed'; end if;
+ if public.prpass_validate(tok,'00000000') is distinct from '{"status":"not_found"}'::jsonb then raise exception 'Unconsented profile disclosed'; end if;
+ insert into public.prpass_disclosure_permissions(profile_id,consent_scope,grant_kind,verified_at,verified_by,evidence_ref,expires_at) values(pid,'commercial_card_validation','adult_self',now(),'qa-admin','qa-evidence-only',now()+interval '1 day');
+ r:=public.prpass_validate(tok,'0.000.000-0');
+ if r->>'status' is distinct from 'enabled' or r->>'name' is distinct from 'QA Ficticio' or r->>'document' is distinct from '****00' or r ? 'profile_id' or r ? 'foto' then raise exception 'Authorized response mismatch'; end if;
+ update public.profiles set prcard_activa=false where id=pid;
+ r:=public.prpass_validate(tok,'00000000'); if r->>'status' is distinct from 'disabled' or r ? 'name' or r ? 'benefits' then raise exception 'Disabled response mismatch'; end if;
+ update public.profiles set prcard_activa=true where id=pid;
+ update public.prcard_membership_links set expires_date=current_date-1 where profile_id=pid;
+ if public.prpass_validate(tok,'00000000')->>'status' is distinct from 'disabled' then raise exception 'Expired membership accepted'; end if;
+ update public.prcard_membership_links set expires_date=current_date+1 where profile_id=pid;
+ update public.prpass_disclosure_permissions set revoked_at=now() where profile_id=pid;
+ if public.prpass_validate(tok,'00000000') is distinct from '{"status":"not_found"}'::jsonb then raise exception 'Revoked consent disclosed'; end if;
+ update public.prpass_disclosure_permissions set revoked_at=null where profile_id=pid;
+ update public.profiles set fecha_nacimiento='2020-01-01' where id=pid;
+ if public.prpass_validate(tok,'00000000') is distinct from '{"status":"not_found"}'::jsonb then raise exception 'Minor without guardian disclosed'; end if;
+ update public.prpass_disclosure_permissions set grant_kind='verified_guardian' where profile_id=pid;
+ if public.prpass_validate(tok,'00000000')->>'status' is distinct from 'enabled' then raise exception 'Verified guardian fixture failed'; end if;
+ insert into public.profiles(id,nombre,documento) values(dupe,'QA duplicate','00000000');
+ if public.prpass_validate(tok,'00000000') is distinct from '{"status":"not_found"}'::jsonb then raise exception 'Duplicate document disclosed'; end if;
+ if exists(select 1 from public.prpass_lookup_log where commerce_id=cid and masked_document is not null and masked_document<>'****00' and masked_document<>'****01') then raise exception 'Unexpected audit content'; end if;
+end;
+$test$;
+rollback;
+select 'PRPASS_DISCLOSURE_TESTS_OK' as result;
