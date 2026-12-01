@@ -42,15 +42,16 @@ export default function SeasonCampaignNotice(){
      if(!error&&data&&(data.feedback_pending||data.nomination_open))next={kind:'november',...data}
     }else{
      const key='pr-december-notice-v2:'+uid+':',last=get(key+'last')
-     if(now-last<gap)return
+     const replay=uid==='alumno-48942597'&&!get(key+'invite-replay-20261201')
+     if(!replay&&now-last<gap)return
      if(isSantaAudience(user)){
       const{data,error}=await supabase.rpc('pr_santa_state')
       if(error&&error.code!=='42501')return
       if(data?.event?.visible&&data.event.status==='drawn'&&data.mine?.participating===true&&!data.mine.revealed&&!get(key+'reveal'))next={kind:'reveal'}
-      else if(data?.event?.visible&&data.event.status==='open'&&data.mine?.participating==null&&!get(key+'invite'))next={kind:'invite'}
+      else if(data?.event?.visible&&data.event.status==='open'&&data.mine?.participating==null&&(replay||!get(key+'invite')))next={kind:'invite'}
      }
-     if(!next&&wrapped?.open&&!get(key+'wrapped'))next={kind:'wrapped'}
-     if(next){if(!live||campaignSeason()!==season||get(key+next.kind)||Date.now()-get(key+'last')<gap||document.querySelector('[role="dialog"][aria-modal="true"]'))return;put(key+'last',Date.now());put(key+next.kind,Date.now())}
+     if(!next&&wrapped?.open&&!get(key+'wrapped')&&now-last>=gap)next={kind:'wrapped'}
+     if(next){const forced=replay&&next.kind==='invite';if(!live||campaignSeason()!==season||(!forced&&(get(key+next.kind)||Date.now()-get(key+'last')<gap))||document.querySelector('[role="dialog"][aria-modal="true"]'))return;if(forced)put(key+'invite-replay-20261201',Date.now());put(key+'last',Date.now());put(key+next.kind,Date.now())}
     }
     if(next&&live&&campaignSeason()===season&&!document.querySelector('[role="dialog"][aria-modal="true"]')){if(season==='november')visited.add(uid+':'+season);setNotice({...next,uid,season})}
    }catch{/* Retry on a later visible check. */}finally{running=false}
