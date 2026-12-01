@@ -7,7 +7,7 @@ import PRWeather from '../components/PRWeather'
 import { DECEMBER_NAV_START } from '../lib/prDecemberNavigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import AppLayout, { OptionalExperienceBoundary } from '../layouts/AppLayout'
+import AppLayout, { OptionalExperienceBoundary, useDesktopEdition } from '../layouts/AppLayout'
 import { useAuth } from '../lib/auth'
 import {useProfileVisualRefresh} from '../lib/profileAccessories'
 import { supabase } from '../lib/supabase'
@@ -1718,7 +1718,13 @@ function ProfileAvatar({
   )
 }
 
-function TrainingCarousel({children,enabled,pausedExternally,resetKey}){
+function TrainingCarousel(props){
+  const {desktop}=useDesktopEdition()
+  if(desktop&&props.enabled)return <div className="rf-training-desktop-grid">{props.children}</div>
+  return <MobileTrainingCarousel {...props}/>
+}
+
+function MobileTrainingCarousel({children,enabled,pausedExternally,resetKey}){
   const rail=useRef(null),host=useRef(null),lastTouch=useRef(0)
   const [paused,setPaused]=useState(false),[index,setIndex]=useState(0),[onScreen,setOnScreen]=useState(false),[reduce,setReduce]=useState(false)
   const total=Array.isArray(children)?children.length:1
