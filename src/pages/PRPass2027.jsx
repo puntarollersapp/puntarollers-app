@@ -4,6 +4,8 @@ import { supabaseAnonKey, supabaseUrl } from '../lib/supabase'
 import './PRPass2027.css'
 
 const STAGING = 'https://nvrapvbbenyojkjgxfkj.supabase.co'
+const PRODUCTION = 'https://ycgxnzeaihuwlwfwalom.supabase.co'
+function backend(){const url=supabaseUrl.replace(/\/$/,'');if(url===STAGING)return STAGING;if(url===PRODUCTION&&['www.puntarollers.com','puntarollers.com'].includes(window.location.hostname))return PRODUCTION;return null}
 // Original public 2027 front visually checked; deployed Git blob: 2af23984e7639fc0a01ac36359ca2ba814f1cdfc.
 const ART_VERIFIED = true
 const FRONT = '/premios/pr-smart-pass-2027-front.png'
@@ -44,10 +46,10 @@ function useCatalog() {
   const [catalog,setCatalog] = useState({status:'loading',benefits:[]})
   useEffect(()=>{
     // Preview must never accidentally call production. Production is deliberately not enabled in this draft.
-    if(supabaseUrl.replace(/\/$/,'')!==STAGING){setCatalog({status:'unavailable',benefits:[]});return}
+    const target=backend();if(!target){setCatalog({status:'unavailable',benefits:[]});return}
     const controller = new AbortController()
     let active=true
-    fetch(STAGING+'/functions/v1/prpass-public-catalog',{headers:{apikey:supabaseAnonKey},cache:'no-store',signal:controller.signal})
+    fetch(target+'/functions/v1/prpass-public-catalog',{headers:{apikey:supabaseAnonKey},cache:'no-store',signal:controller.signal})
       .then(async r=>{if(!r.ok)throw Error('catalog');return r.json()})
       .then(data=>{if(active)setCatalog({status:data.available===true?'ready':'unavailable',benefits:data.available===true&&Array.isArray(data.benefits)?data.benefits:[]})})
       .catch(()=>{if(active)setCatalog({status:'unavailable',benefits:[]})})
@@ -76,7 +78,7 @@ export default function PRPass2027() {
   </div>{selected&&<BenefitDialog item={selected} onClose={()=>setSelected(null)}/>}</main>
 }
 async function commercialRequest(action,body={},token=null,signal) {
-  if(supabaseUrl.replace(/\/$/,'')!==STAGING)return {status:'unavailable'}
+  const target=backend();if(!target)return {status:'unavailable'}
   const controller=new AbortController()
   const abort=()=>controller.abort()
   if(signal?.aborted)return {status:'unavailable'}
@@ -85,7 +87,7 @@ async function commercialRequest(action,body={},token=null,signal) {
   try {
     const headers={apikey:supabaseAnonKey,'Content-Type':'application/json'}
     if(token)headers['x-prpass-session']=token
-    const r=await fetch(STAGING+'/functions/v1/prpass-commerce',{method:'POST',headers,body:JSON.stringify({action,...body}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})
+    const r=await fetch(target+'/functions/v1/prpass-commerce',{method:'POST',headers,body:JSON.stringify({action,...body}),cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:controller.signal})
     if(!r.ok)return {status:'unavailable'}
     const data=await r.json()
     return data&&typeof data.status==='string'?data:{status:'unavailable'}
@@ -111,6 +113,7 @@ function ValidationResult({result,onClear}) {
 }
 export function PRPassCommerce2027() {
  const [availability,setAvailability]=useState('loading')
+ const [validationEnabled,setValidationEnabled]=useState(false)
  const [session,setSession]=useState(null)
  const [code,setCode]=useState(''),[pin,setPin]=useState(''),[document,setDocument]=useState('')
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[result,setResult]=useState(null)
@@ -119,7 +122,7 @@ export function PRPassCommerce2027() {
  const clearResult=useCallback(()=>{setResult(null);setDocument('');requestAnimationFrame(()=>inputRef.current?.focus())},[])
  function resetSession(){epoch.current++;activeRequest.current?.abort();activeRequest.current=null;tokenRef.current=null;setSession(null);setPin('');setDocument('');setResult(null);setBusy(false)}
  async function loadAvailability(){
-  setAvailability('loading');const data=await commercialRequest('status');setAvailability(data.status==='ready'?'ready':'unavailable')
+  setAvailability('loading');const data=await commercialRequest('status');setValidationEnabled(data.validation_enabled===true);setAvailability(data.status==='ready'?'ready':'unavailable')
  }
  useEffect(()=>{loadAvailability();return()=>{epoch.current++;activeRequest.current?.abort();const token=tokenRef.current;tokenRef.current=null;if(token)void commercialRequest('logout',{},token)}},[])
  useEffect(()=>{
@@ -145,7 +148,7 @@ export function PRPassCommerce2027() {
   setBusy(false)
  }
  async function lookup(e){
-  e.preventDefault();if(busy||!tokenRef.current)return;setBusy(true);setResult(null);setError('')
+  e.preventDefault();if(busy||!tokenRef.current||!validationEnabled)return;setBusy(true);setResult(null);setError('')
   const id=++epoch.current,controller=new AbortController();activeRequest.current=controller
   const raw=document;setDocument('')
   const data=await commercialRequest('validate',{document:raw},tokenRef.current,controller.signal)
@@ -160,10 +163,10 @@ export function PRPassCommerce2027() {
  <p className="prp-eyebrow">PR PASS · COMERCIOS</p>
  <h1 id="prp-commerce-title">{session?<>Validación de<br/><em>tarjeta.</em></>:<>Portal de<br/><em>validación.</em></>}</h1>
  <p>Portal de validación de beneficios.</p>
- {availability==='loading'?<p role="status">Comprobando disponibilidad…</p>:availability!=='ready'?<><div className="prp-unavailable" role="status"><span aria-hidden="true">!</span><div><strong>Servicio no disponible</strong><p>El acceso comercial todavía no está habilitado. No ingreses documentos ni credenciales.</p></div></div><button className="prp-outline" type="button" onClick={loadAvailability}>Reintentar</button></>:!session?<form className="prp-form" onSubmit={login} autoComplete="off"><label>Código del comercio<input value={code} onChange={e=>setCode(e.target.value)} maxLength={64} required autoCapitalize="none" spellCheck={false}/></label><label>PIN comercial<input value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,''))} type="password" inputMode="numeric" minLength={8} maxLength={12} required autoComplete="off"/></label><button className="prp-primary" disabled={busy} type="submit">{busy?'Verificando…':'Ingresar al portal ↗'}</button></form>:<>
+ {availability==='loading'?<p role="status">Comprobando disponibilidad…</p>:availability!=='ready'?<><div className="prp-unavailable" role="status"><span aria-hidden="true">!</span><div><strong>Servicio no disponible</strong><p>No se pudo conectar con el portal comercial. Volvé a intentarlo.</p></div></div><button className="prp-outline" type="button" onClick={loadAvailability}>Reintentar</button></>:!session?<form className="prp-form" onSubmit={login} autoComplete="off"><label>Código del comercio<input value={code} onChange={e=>setCode(e.target.value)} maxLength={64} required autoCapitalize="none" spellCheck={false}/></label><label>PIN comercial<input value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,''))} type="password" inputMode="numeric" minLength={8} maxLength={12} required autoComplete="off"/></label><button className="prp-primary" disabled={busy} type="submit">{busy?'Verificando…':'Ingresar al portal ↗'}</button></form>:<>
  <div className="prp-session"><div><small>SESIÓN COMERCIAL</small><strong>{session.commerce}</strong><span>Vence {new Intl.DateTimeFormat('es-UY',{timeZone:'America/Montevideo',hour:'2-digit',minute:'2-digit'}).format(new Date(session.expires_at))}</span></div><button className="prp-outline" type="button" onClick={logout}>Cerrar sesión</button></div>
  {session.benefits?.length>0&&<div className="prp-session-offer"><small>BENEFICIO VIGENTE</small>{session.benefits.map((b,i)=><strong key={i}>{b.title}</strong>)}</div>}
- {result?<ValidationResult result={result} onClear={clearResult}/>:<form className="prp-form" onSubmit={lookup} autoComplete="off"><label>Documento del titular<input ref={inputRef} value={document} onChange={e=>setDocument(e.target.value.replace(/[^0-9. -]/g,''))} inputMode="numeric" maxLength={20} required placeholder="Sin puntos ni guiones" autoComplete="off"/></label><button className="prp-primary" disabled={busy} type="submit">{busy?'Validando…':'Validar tarjeta ✓'}</button></form>}
+ {!validationEnabled?<div className="prp-unavailable" role="status"><span aria-hidden="true">✓</span><div><strong>Acceso comercial activo</strong><p>Ya podés consultar tus beneficios vinculados. La validación de titulares se habilitará cuando finalice la revisión de seguridad.</p></div></div>:result?<ValidationResult result={result} onClear={clearResult}/>:<form className="prp-form" onSubmit={lookup} autoComplete="off"><label>Documento del titular<input ref={inputRef} value={document} onChange={e=>setDocument(e.target.value.replace(/[^0-9. -]/g,''))} inputMode="numeric" maxLength={20} required placeholder="Sin puntos ni guiones" autoComplete="off"/></label><button className="prp-primary" disabled={busy} type="submit">{busy?'Validando…':'Validar tarjeta ✓'}</button></form>}
  </>}
  {error&&<p role="alert" className="prp-error">{error}</p>}
  {preview&&!session&&availability!=='ready'&&<div className="prp-demo"><button type="button" className="prp-outline" onClick={()=>{setDemo(!demo);setResult(null)}}>{demo?'Cerrar demostración':'Ver demostración visual'}</button>{demo&&<><p>Demostración aislada · datos ficticios · sin consultas al servidor</p><div className="prp-demo-buttons">{Object.keys(RESULT_COPY).filter(k=>k!=='limited').map(k=><button type="button" key={k} onClick={()=>setResult(k==='enabled'?{status:k,name:'Titular de ejemplo',document:'****00',benefits:[{title:'Beneficio de demostración',description:'Ejemplo visual, no válido para canjear.'}]}:{status:k})}>{RESULT_COPY[k][1]}</button>)}</div>{result&&<ValidationResult result={result} onClear={clearResult}/>}</>}</div>}
