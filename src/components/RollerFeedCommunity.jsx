@@ -38,8 +38,16 @@ const DECEMBER_RESULTS=[
   {icon:'✨',title:'Rolleada de Año Nuevo',place:'A confirmar',description:'Próximamente anunciaremos fecha, horario y lugar.'},
   {icon:'🥂',title:'Fiesta de fin de año',place:'Enero 2027',detail:'En salón · Sin vestimenta de gala',description:'Tal como eligió la mayoría.'},
 ]
+function ChristmasAttendeeAvatar({person}) {
+  const name=[person.nombre,person.apellido].filter(Boolean).join(' ').trim()||'Asistente PR'
+  const photo=typeof person.foto==='string'?person.foto:''
+  const [failed,setFailed]=useState(false)
+  useEffect(()=>setFailed(false),[photo])
+  const initials=name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()
+  return <span role="img" aria-label={name} title={name} className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-emerald-300/45 bg-[#23483f] text-xs font-black text-emerald-100">{photo&&!failed?<img src={photo} alt="" loading="lazy" onError={()=>setFailed(true)} className="h-full w-full object-cover"/>:initials}</span>
+}
 function ChristmasRSVP({preview=false}){
-  const [data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false),[expanded,setExpanded]=useState(false)
+  const [data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false)
   const generation=useRef(0),saving=useRef(false)
   async function load(answer=null,showAvatar=null){
     if(preview||saving.current)return
@@ -62,18 +70,17 @@ function ChristmasRSVP({preview=false}){
     document.addEventListener('visibilitychange',refresh)
     return()=>{generation.current++;window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
   },[preview])
-  const people=data?.people||[],count=data?.count
+  const people=data?.people||[],count=data?.count,anonymousCount=Math.max(0,Number(count||0)-people.length)
   return <div className="mt-4 w-full rounded-2xl border border-emerald-300/20 bg-[#08231d]/80 p-3 text-center sm:p-4">
     <p className="text-[10px] font-black uppercase tracking-[.16em] text-emerald-200">¿Te sumás?</p>
     {preview?<p className="mt-2 text-xs text-white/60">Las confirmaciones se habilitan el 1 de diciembre.</p>:<>
       {data&&<p aria-live="polite" className="mt-2 text-sm font-bold text-white">{count===0?'Sé el primero en sumarte':count+' '+(count===1?'persona confirmó':'personas confirmaron')+' que asistirán'}</p>}
-      {people.length>0&&<div className="mt-3 flex flex-wrap items-center justify-center gap-1.5" aria-label="Participantes de la rolleada navideña">{(expanded?people:people.slice(0,8)).map(p=><span key={p.id} title={[p.nombre,p.apellido].filter(Boolean).join(' ')} aria-label={[p.nombre,p.apellido].filter(Boolean).join(' ')} className="rounded-full border-2 border-emerald-300/45"><ProfileAvatar profile={p} className="h-9 w-9" badge={false}/></span>)}{people.length>8&&<button type="button" aria-expanded={expanded} onClick={()=>setExpanded(v=>!v)} className="rounded-full border border-emerald-200/30 px-2.5 py-2 text-[11px] font-bold text-emerald-200">{expanded?'Ver menos':'+'+(people.length-8)}</button>}</div>}
-      {data?.open&&data?.can_share_avatar&&!data.attending&&<p className="mt-3 text-xs leading-5 text-white/65">Al confirmar, tu foto aparecerá entre los asistentes de esta rolleada, únicamente en RollerFeed.</p>}
+      {Number(count)>0&&<div className="mt-3 flex flex-wrap items-center justify-center gap-2" aria-label="Asistentes confirmados">{people.map(p=><ChristmasAttendeeAvatar key={p.id} person={p}/>)}{Array.from({length:anonymousCount},(_,i)=><span key={'guest-'+i} role="img" aria-label="Asistente confirmado" className="grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-emerald-300/35 bg-[#23483f] text-emerald-100/80"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg></span>)}</div>}
+      {data?.open&&data?.can_share_avatar&&!data.attending&&<p className="mt-2 text-[11px] leading-4 text-white/60">Al confirmar, tu foto se suma a los asistentes en RollerFeed.</p>}
       <button type="button" aria-pressed={Boolean(data?.attending)} disabled={!data?.open||busy||Boolean(error)} onClick={()=>data.attending?load(false):load(true,data.can_share_avatar?true:null)} className={'mt-4 w-full rounded-xl border px-3 py-3 text-sm font-black transition active:scale-[.98] disabled:opacity-50 '+(data?.attending?'border-emerald-300/50 bg-emerald-300/10 text-emerald-200':'border-emerald-300 bg-emerald-300 text-[#08231d]')}>{busy?'Guardando…':data?.attending?'✓ Asistiré · Cancelar':data&&!data.open?'Confirmaciones cerradas':'Asistir'}</button>
       {!data&&!error&&<p role="status" className="mt-2 text-[11px] text-white/50">Cargando confirmaciones…</p>}
       {error&&<div role="alert" className="mt-2 text-xs text-amber-200">{error} <button type="button" onClick={()=>load()} className="font-bold underline">Reintentar</button></div>}
-      {data?.open&&data?.can_share_avatar&&<details className="mt-2 text-[11px] text-white/55"><summary className="cursor-pointer">Opciones de asistencia</summary>{data.attending?<button type="button" disabled={busy} onClick={()=>load(null,!data.event_avatar_visible)} className="mt-2 underline">{data.event_avatar_visible?'No mostrar mi foto en este evento':'Mostrar mi foto en este evento'}</button>:<button type="button" disabled={busy} onClick={()=>load(true,false)} className="mt-2 underline">Confirmar sin mostrar mi foto</button>}</details>}{data?.attending&&data?.can_share_avatar&&data?.open&&!data.event_avatar_visible&&<button type="button" disabled={busy} onClick={()=>load(null,true)} className="mt-2 text-xs font-bold text-emerald-200 underline">Sumá tu foto a la lista de asistentes</button>}
-      {data&&count>people.length&&<p className="mt-2 text-[11px] text-white/55">También hay {count-people.length} {count-people.length===1?'asistente':'asistentes'} sin foto publicada.</p>}
+
     </>}
   </div>
 }
