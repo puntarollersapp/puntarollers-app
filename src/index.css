@@ -1052,3 +1052,22 @@ h3 {
 @media(min-width:1500px){
  .pr-desktop-shell .pr-desktop-profile-summary>[data-profile-section="TU COMUNIDAD"]>[data-amigos-pr-host]{grid-column:auto}
 }
+
+/* Desktop chrome: keep navigation independently scrollable on short windows. */
+@media(min-width:1100px){
+ .pr-desktop-shell,.pr-desktop-standalone{--pr-desk-sidebar:clamp(212px,17.5vw,264px)}
+ .pr-desktop-sidebar{width:clamp(212px,17.5vw,264px);padding:16px 12px 12px}
+ .pr-desktop-sidebar .pr-desk-link>span:nth-child(2){min-width:0;overflow-wrap:anywhere}
+ .pr-desktop-sidebar .pr-desk-footer{flex-shrink:0}
+ .pr-desktop-shell>header>div[class*="max-w-[520px]"]{max-width:1440px;padding-inline:18px;gap:12px}
+ .pr-desktop-shell>header .pr-header-seasonal{min-height:44px;height:auto;padding:8px 12px}
+ .pr-desktop-shell>header .pr-header-seasonal span{font-size:12px;line-height:1.15}
+ .pr-desktop-shell>header .pr-header-seasonal span br{display:none}
+}
+@media(min-width:1100px) and (max-height:760px){
+ .pr-desktop-sidebar{padding-block:10px}
+ .pr-desktop-sidebar .pr-desk-brand{padding-bottom:8px}
+ .pr-desktop-sidebar .pr-desk-link{min-height:38px;padding-block:5px}
+ .pr-desktop-sidebar .pr-desk-navigation>p{margin-top:10px}
+ .pr-desktop-sidebar .pr-desk-footer{padding-top:7px}
+}
