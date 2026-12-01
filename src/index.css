@@ -986,3 +986,37 @@ h3 {
  .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad{display:block}
  .pr-desktop-shell .rf-december-layout #rollerfeed-comunidad>*+*{margin-top:12px!important}
 }
+
+
+/* PR NEXT · operations workspace and student tasks. */
+@media(min-width:1100px){
+ .pr-desktop-shell .pr-desktop-control{width:100%;max-width:1440px;gap:18px}
+ .pr-desktop-shell .pr-desktop-control>section:has(>div>h2),.pr-desktop-shell .pr-desktop-control>section:has(>div>div>h2){grid-column:1/-1}
+ .pr-desktop-shell .pr-desktop-control>section[aria-label="Accesos rápidos"]{padding:20px}
+ .pr-desktop-shell .pr-desktop-control>section[aria-label="Accesos rápidos"] button{min-height:88px}
+ .pr-desktop-shell .pr-desktop-students>section:first-child{padding:26px}
+ .pr-desktop-shell .pr-desktop-students>section:first-child h1{font-size:42px}
+ .pr-desktop-shell .pr-student-directory{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+ .pr-desktop-shell .pr-student-directory>*{min-width:0;margin-top:0!important}
+ .pr-desktop-shell .pr-student-directory>p{grid-column:1/-1}
+ .pr-desktop-shell .pr-student-directory>article{padding:16px}
+ .pr-desktop-shell .pr-tareas-experience{max-width:1320px;padding:24px 0 48px}
+ .pr-desktop-shell .pr-tareas-experience .pr-tareas-hero{padding:36px 30px}
+ .pr-desktop-shell .pr-tareas-experience .pr-tareas-title{font-size:clamp(72px,7vw,110px)}
+ .pr-desktop-shell .pr-tareas-experience section[aria-label="Mis tareas"]>div[aria-live="polite"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+ .pr-desktop-shell .pr-tareas-experience section[aria-label="Mis tareas"]>div[aria-live="polite"]>article{min-width:0;margin-top:0!important}
+ .pr-desktop-shell .pr-tareas-experience section[aria-label="Mis tareas"]>div[aria-live="polite"]>article:has(>button[aria-expanded="true"]){grid-column:1/-1}
+ .pr-desktop-standalone .pr-desktop-standalone-content>main>.max-w-6xl,.pr-desktop-standalone .pr-desktop-standalone-content>main>header>.max-w-6xl{max-width:1450px}
+ .pr-desktop-standalone #tesoreria-alumnos>.overflow-x-auto{flex-wrap:wrap;overflow:visible}
+ .pr-desktop-standalone [aria-label="Listado de alumnos y mensualidades"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ /* Keep the feed usable if a different seasonal configuration has an empty rail. */
+ .pr-desktop-shell .pr-desktop-feed:not(.rf-december-layout):has(>.pr-feed-desktop-rail:empty){grid-template-columns:minmax(0,1fr)}
+ .pr-desktop-shell .pr-desktop-feed:not(.rf-december-layout)>.pr-feed-desktop-rail:empty{display:none}
+ .pr-desktop-shell .pr-desktop-feed:not(.rf-december-layout):has(>.pr-feed-desktop-rail:empty)>.pr-feed-desktop-main{grid-column:1/-1;grid-row:auto}
+}
+@media(min-width:1440px){
+ .pr-desktop-shell .pr-student-directory{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1100px) and (max-width:1279px){
+ .pr-desktop-shell .pr-tareas-experience section[aria-label="Mis tareas"]>div[aria-live="polite"]{grid-template-columns:minmax(0,1fr)}
+}
