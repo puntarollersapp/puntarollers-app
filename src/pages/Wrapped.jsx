@@ -30,12 +30,12 @@ function directorSlides(d,seed){
   {id:'director-professor',theme:'dark',kicker:'CAPÍTULO 02 · PROFESOR',big:'NO TODO SE MIDE EN KILÓMETROS',small:'También se mide en los alumnos que se animan, aprenden y vuelven a intentarlo.'},
   {id:'director-community',theme:'fucsia',kicker:'EL IMPACTO DE UNA COMUNIDAD',value:v.km,decimals:1,unit:'kilómetros en Strava · PR',small:v.rollers+' rollers con actividades sincronizadas en 2026. Cada kilómetro fue parte de nuestra historia.'},
   {id:'director-month',theme:'dark',kicker:'EL MES MÁS FUERTE DE PUNTA ROLLERS',value:1240.3,decimals:1,unit:'kilómetros en octubre',small:'Septiembre: 975,8 km · Noviembre: 1.034,5 km. ¡Qué manera de rodar!'},
-  {id:'director-students',theme:'ivory',kicker:'NO SOLO ENSEÑASTE A PATINAR',value:v.timedStudents,unit:'alumnos con tomas de tiempo',small:'Acompañaste junto al equipo PR su evolución sobre ruedas.'},
-  {id:'director-timed',theme:'dark',kicker:'EL CRONÓMETRO NO DESCANSÓ',value:v.timed,unit:'tomas de tiempo en PR',small:'Toma 1: 33 · Toma 2: 24 · Toma 3: 15 · Toma 4: 4.'},
-  {id:'director-four-rounds',theme:'ivory',kicker:'DE LA PRIMERA A LA CUARTA',value:4,unit:'etapas de tomas de tiempo en PR',small:'Cuatro etapas con registros: 33, 24, 15 y 4 tomas respectivamente.'},
-  {id:'director-own-timed',theme:'fucsia',kicker:'TU HUELLA COMO PROFESOR',value:v.ownTimed,unit:'tomas de tiempo registradas por vos',small:'Detrás de cada marca hay una persona que se animó a superarse.'},
+  {id:'director-students',theme:'ivory',kicker:'NO SOLO ENSEÑASTE A PATINAR',value:v.timedStudents,unit:'alumnos evaluados',small:'Entre junio y octubre de 2026 acompañaste su evolución en las tomas de tiempo.'},
+  {id:'director-timed',theme:'dark',kicker:'EL CRONÓMETRO NO DESCANSÓ',value:v.timed,unit:'tomas de tiempo supervisadas por vos',small:'¡En solo cuatro meses! Del 17 de junio al 14 de octubre de 2026, incluyendo registros de Strava.'},
+  {id:'director-four-rounds',theme:'ivory',kicker:'DE LA PRIMERA A LA CUARTA',value:4,unit:'etapas de evaluación supervisadas',small:'Junio a octubre de 2026 · Toma 1: 33 · Toma 2: 24 · Toma 3: 15 · Toma 4: 4.'},
+  {id:'director-own-timed',theme:'fucsia',kicker:'TU HUELLA COMO PROFESOR',big:'CADA MARCA, UN NUEVO DESAFÍO',small:'Supervisaste las 76 tomas, tanto las que registraste personalmente como las sincronizadas. Todo en el período junio–octubre de 2026.'},
   {id:'director-duties',theme:'ivory',kicker:'EL ENTRENAMIENTO DIO SUS FRUTOS',value:v.duties,unit:'deberes aprobados en PR',small:v.ownDuties+' de ellos aprobados por vos. El progreso no es casualidad.'},
-  {id:'director-own-students',theme:'dark',kicker:'TU IMPACTO EN LOS ALUMNOS',value:32,unit:'alumnos con marcas registradas por vos',small:'Más que números: historias de personas que se animaron a desafiar sus propios límites.'},
+  {id:'director-own-students',theme:'dark',kicker:'TU IMPACTO EN LOS ALUMNOS',value:32,unit:'alumnos con marcas supervisadas por vos',small:'Junio a octubre de 2026. Más que números: historias de personas que se animaron a desafiar sus propios límites.'},
   {id:'director-own-review',theme:'fucsia',kicker:'EL PROFESOR TAMBIÉN HACE LOS DEBERES',value:v.ownDuties,unit:'deberes de alumnos aprobados por vos',small:'Revisar, corregir y acompañar también forma parte del entrenamiento.'},
   {id:'director-shifter',theme:'dark',kicker:'SHIFTER · EL DESAFÍO FUE COLECTIVO',value:v.shifter,unit:'desafíos completados en PR',small:v.shifterStudents+' participantes con desafíos completados. No representa resultados oficiales de carrera.'}
  ];
@@ -64,7 +64,7 @@ async function renderPlaque(data,includePhoto,isDemo,isDirector=false){
  fit(isDirector?"PR WRAPPED · DIRECTOR'S EDITION":'PR WRAPPED 2026',72,355,42,930)
  fit('TU AÑO',72,470,126,936);fit('SOBRE RUEDAS',72,570,106,936)
  fit((data.name||'ROLLER')+(data.lastInitial?' '+data.lastInitial+'.':''),72,680,78,930,'#FF91B5')
- const stats=isDirector?[{value:fmt(directorSnapshot.km,1),label:'KM EN STRAVA · PR'},{value:'76',label:'TOMAS DE TIEMPO PR'},{value:'55',label:'TOMAS REGISTRADAS POR VOS'},{value:fmt(directorEstimate.totalKm),label:'KM PERSONALES ESTIMADOS'}]:plaqueStats(data);stats.forEach((s,i)=>{const x=72+(i%2)*480,y=850+Math.floor(i/2)*220;fit(s.value,x,y,112,440);fit(s.label,x,y+55,33,440,'#F3F1EC',700)})
+ const stats=isDirector?[{value:fmt(directorSnapshot.km,1),label:'KM EN STRAVA · PR'},{value:'76',label:'TOMAS SUPERVISADAS · JUN–OCT'},{value:'32',label:'ALUMNOS EVALUADOS · JUN–OCT'},{value:fmt(directorEstimate.totalKm),label:'KM PERSONALES ESTIMADOS'}]:plaqueStats(data);stats.forEach((s,i)=>{const x=72+(i%2)*480,y=850+Math.floor(i/2)*220;fit(s.value,x,y,112,440);fit(s.label,x,y+55,33,440,'#F3F1EC',700)})
  if(!stats.length)fit('Mi historia recién arranca',72,900,66,936)
  fit(isDirector?'DIRECTOR · PROFESOR · ROLLER':personality(data).toUpperCase(),72,1380,58,936)
  fit(isDemo?'DEMO · DATOS FICTICIOS':isDirector?'DATOS PR AL 02/12/2026':'2027: LA HISTORIA CONTINÚA',72,1745,41,936)
