@@ -14,18 +14,32 @@ const demo={year:2026,name:'Sofi',lastInitial:'R',activity:{km:186.4,hours:17.5,
 // Director's Edition: anonymized, read-only snapshot verified on 2026-12-02.
 // Never modifies personal activity, training, performance or student Wrapped data.
 const directorSnapshot=Object.freeze({km:4928.5,rollers:35,timed:76,ownTimed:55,timedStudents:32,duties:60,ownDuties:25,shifter:89,shifterStudents:19});
+// Orientative estimate including untracked classes and practice, not a Strava record.
+const directorEstimate=Object.freeze({weeklyKm:25,weeks:48,totalKm:1200,monthlyKm:109});
 function directorSlides(d,seed){
  const all=buildSlides(d,seed),v=directorSnapshot;
+ const personal=[
+  {id:'director-profile',theme:'ivory',kicker:'EL ROLLER DETRÁS DE PUNTA ROLLERS',big:'CLAUDINIO',small:'Fundador · Director · Profesor · Patinador. Desde 2016, una vida sobre ruedas.'},
+  {id:'director-decade',theme:'dark',kicker:'ESTO EMPEZÓ EN 2016',value:10,unit:'años de Punta Rollers',small:'Una década construyendo una comunidad, una clase y una rodada a la vez.'},
+  {id:'director-estimated-km',theme:'fucsia',kicker:'NO TODO QUEDÓ EN STRAVA',value:directorEstimate.totalKm,unit:'kilómetros personales estimados',small:'Estimación orientativa: 25 km semanales durante 48 semanas, incluyendo clases y práctica no registrada.'},
+  {id:'director-estimated-month',theme:'dark',kicker:'MES A MES, SOBRE RUEDAS',value:directorEstimate.monthlyKm,unit:'km por mes · estimación',small:'Promedio orientativo de los 11 meses transcurridos. Entre enseñar, demostrar técnicas y salir a rodar.'},
+  {id:'director-roller-mindset',theme:'dark',kicker:'TU PERFIL ROLLER',big:'EL QUE NUNCA DEJA DE RODAR',small:'Porque enseñar también es entrenar. Y siempre queda una técnica más por perfeccionar.'},
+  {id:'director-personal-shifter',theme:'fucsia',kicker:'VOS TAMBIÉN TE DESAFIASTE',big:fmt(Number(d.shifter?.completed)||0)+' / 12',small:'Desafíos Shifter personales registrados frente al catálogo de 12 desafíos activos al 2 de diciembre.'}
+ ];
  const extra=[
+  {id:'director-professor',theme:'dark',kicker:'CAPÍTULO 02 · PROFESOR',big:'NO TODO SE MIDE EN KILÓMETROS',small:'También se mide en los alumnos que se animan, aprenden y vuelven a intentarlo.'},
   {id:'director-community',theme:'fucsia',kicker:'EL IMPACTO DE UNA COMUNIDAD',value:v.km,decimals:1,unit:'kilómetros en Strava · PR',small:v.rollers+' rollers con actividades sincronizadas en 2026. Cada kilómetro fue parte de nuestra historia.'},
   {id:'director-month',theme:'dark',kicker:'EL MES MÁS FUERTE DE PUNTA ROLLERS',value:1240.3,decimals:1,unit:'kilómetros en octubre',small:'Septiembre: 975,8 km · Noviembre: 1.034,5 km. ¡Qué manera de rodar!'},
   {id:'director-students',theme:'ivory',kicker:'NO SOLO ENSEÑASTE A PATINAR',value:v.timedStudents,unit:'alumnos con tomas de tiempo',small:'Acompañaste junto al equipo PR su evolución sobre ruedas.'},
   {id:'director-timed',theme:'dark',kicker:'EL CRONÓMETRO NO DESCANSÓ',value:v.timed,unit:'tomas de tiempo en PR',small:'Toma 1: 33 · Toma 2: 24 · Toma 3: 15 · Toma 4: 4.'},
+  {id:'director-four-rounds',theme:'ivory',kicker:'DE LA PRIMERA A LA CUARTA',value:4,unit:'etapas de tomas de tiempo en PR',small:'Cuatro etapas con registros: 33, 24, 15 y 4 tomas respectivamente.'},
   {id:'director-own-timed',theme:'fucsia',kicker:'TU HUELLA COMO PROFESOR',value:v.ownTimed,unit:'tomas de tiempo registradas por vos',small:'Detrás de cada marca hay una persona que se animó a superarse.'},
   {id:'director-duties',theme:'ivory',kicker:'EL ENTRENAMIENTO DIO SUS FRUTOS',value:v.duties,unit:'deberes aprobados en PR',small:v.ownDuties+' de ellos aprobados por vos. El progreso no es casualidad.'},
+  {id:'director-own-students',theme:'dark',kicker:'TU IMPACTO EN LOS ALUMNOS',value:32,unit:'alumnos con marcas registradas por vos',small:'Más que números: historias de personas que se animaron a desafiar sus propios límites.'},
+  {id:'director-own-review',theme:'fucsia',kicker:'EL PROFESOR TAMBIÉN HACE LOS DEBERES',value:v.ownDuties,unit:'deberes de alumnos aprobados por vos',small:'Revisar, corregir y acompañar también forma parte del entrenamiento.'},
   {id:'director-shifter',theme:'dark',kicker:'SHIFTER · EL DESAFÍO FUE COLECTIVO',value:v.shifter,unit:'desafíos completados en PR',small:v.shifterStudents+' participantes con desafíos completados. No representa resultados oficiales de carrera.'}
  ];
- return [{...all[0],kicker:"PR WRAPPED 2026 · DIRECTOR'S EDITION",big:'TU AÑO LIDERANDO SOBRE RUEDAS',small:'Claudinio, esta es tu historia como profesor, director y roller.'},...extra,...all.slice(1).map(x=>x.id==='outro'?{...x,kicker:'10 años de Punta Rollers',small:'Gracias por ser parte de esta historia. Compartí tu edición de director en Instagram.'}:x)];
+ return [{...all[0],kicker:"PR WRAPPED 2026 · DIRECTOR'S EDITION",big:'TU AÑO LIDERANDO SOBRE RUEDAS',small:'Claudinio, esta es tu historia como profesor, director y roller.'},...personal,...all.slice(1).filter(x=>['km','time','manual','duties','level','shifter','timed'].includes(x.id)||x.id.startsWith('mark-')),...extra,...all.slice(1).filter(x=>!['km','time','manual','duties','level','shifter','timed'].includes(x.id)&&!x.id.startsWith('mark-')).map(x=>x.id==='outro'?{...x,kicker:'10 años de Punta Rollers',small:'Gracias por ser parte de esta historia. Compartí tu edición de director en Instagram.'}:x)];
 }
 const localDate=v=>new Intl.DateTimeFormat('es-UY',{timeZone:'America/Montevideo',day:'numeric',month:'long',year:'numeric'}).format(new Date(v))
 function Count({value,decimals=0,motion}) {
@@ -50,7 +64,7 @@ async function renderPlaque(data,includePhoto,isDemo,isDirector=false){
  fit(isDirector?"PR WRAPPED · DIRECTOR'S EDITION":'PR WRAPPED 2026',72,355,42,930)
  fit('TU AÑO',72,470,126,936);fit('SOBRE RUEDAS',72,570,106,936)
  fit((data.name||'ROLLER')+(data.lastInitial?' '+data.lastInitial+'.':''),72,680,78,930,'#FF91B5')
- const stats=isDirector?[{value:fmt(directorSnapshot.km,1),label:'KM EN STRAVA · PR'},{value:'76',label:'TOMAS DE TIEMPO PR'},{value:'55',label:'TOMAS REGISTRADAS POR VOS'},{value:'89',label:'DESAFÍOS SHIFTER PR'}]:plaqueStats(data);stats.forEach((s,i)=>{const x=72+(i%2)*480,y=850+Math.floor(i/2)*220;fit(s.value,x,y,112,440);fit(s.label,x,y+55,33,440,'#F3F1EC',700)})
+ const stats=isDirector?[{value:fmt(directorSnapshot.km,1),label:'KM EN STRAVA · PR'},{value:'76',label:'TOMAS DE TIEMPO PR'},{value:'55',label:'TOMAS REGISTRADAS POR VOS'},{value:fmt(directorEstimate.totalKm),label:'KM PERSONALES ESTIMADOS'}]:plaqueStats(data);stats.forEach((s,i)=>{const x=72+(i%2)*480,y=850+Math.floor(i/2)*220;fit(s.value,x,y,112,440);fit(s.label,x,y+55,33,440,'#F3F1EC',700)})
  if(!stats.length)fit('Mi historia recién arranca',72,900,66,936)
  fit(isDirector?'DIRECTOR · PROFESOR · ROLLER':personality(data).toUpperCase(),72,1380,58,936)
  fit(isDemo?'DEMO · DATOS FICTICIOS':isDirector?'DATOS PR AL 02/12/2026':'2027: LA HISTORIA CONTINÚA',72,1745,41,936)
@@ -110,7 +124,7 @@ export default function Wrapped(){
   {data.admin&&<details className="prw-admin-panel"><summary>Administración</summary><div className="prw-admin">{canDirector&&<button onClick={()=>{setDirectorEnabled(x=>!x);setDemo(false);setIndex(0);setBlob(null);setPhoto(false);generation.current++}}>{isDirector?'Ver mi Wrapped personal':"Director's Edition"}</button>}<button onClick={()=>{setDemo(x=>!x);setIndex(0);setBlob(null);setPhoto(false);generation.current++}}>{isDemo?'Ver mi resumen':'Demo ficticia'}</button><button disabled={busy} onClick={publish}>{data.published?'Pausar lanzamiento':'Programar lanzamiento'}</button></div></details>}
   {isDemo&&<p className="prw-demo">VISTA PREVIA · DATOS FICTICIOS</p>}
   <div className={["prw-content",slide.humor?"prw-editorial":"",slide.oracleNumber?`prw-oracle prw-oracle-${slide.oracleNumber}`:"",slide.id==="flexion"?"prw-flexion":"",slide.song?"prw-music-content":""].filter(Boolean).join(" ")} key={slide.id}>
-   {slide.id==='intro'&&current.photo&&!isDemo&&<img className="prw-avatar" src={current.photo} alt="Tu foto de perfil" referrerPolicy="no-referrer" onError={e=>e.currentTarget.hidden=true}/>}
+   {(slide.id==='intro'||slide.id==='director-profile')&&current.photo&&!isDemo&&<img className="prw-avatar" src={current.photo} alt="Tu foto de perfil" referrerPolicy="no-referrer" onError={e=>e.currentTarget.hidden=true}/>}
    {slide.oracleNumber?<div className="prw-oracle-heading"><span className="prw-oracle-eyebrow">LO QUE TUS PATINES DIRÍAN DE VOS · {slide.oracleNumber}/3</span><p className="prw-oracle-title">{slide.kicker}</p></div>:<p className="prw-kicker">{slide.kicker}</p>}
    {slide.song&&<MusicStory song={slide.song}/>}
    {slide.value!=null&&<div className="prw-number"><Count value={Number(slide.value)} decimals={slide.decimals} motion={motion}/><span>{slide.unit}</span></div>}
