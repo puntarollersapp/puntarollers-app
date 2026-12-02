@@ -10,21 +10,22 @@ export function classifyPresence({desktop=false,mobileHint,platform='',userAgent
  return null
 }
 export function visiblePresenceMode(person){
- return person?.is_online===true&&modes.has(person.connection_mode)?person.connection_mode:null
+ const mode=person?.is_online===true?person.connection_mode:person?.is_online===false?person.last_connection_mode:null
+ return modes.has(mode)?mode:null
 }
-export function presenceNoticeKey(uid){return 'pr-next-presence-notice:'+String(uid||'')}
-export function noticeAcknowledged(uid,storage){
- try{return Boolean(uid)&&(storage??globalThis.sessionStorage)?.getItem(presenceNoticeKey(uid))==='yes'}catch{return false}
+export const PRESENCE_REFRESH='pr-next-presence-updated'
+function deviceSignals(nav){return {mobileHint:nav.userAgentData?.mobile,platform:nav.userAgentData?.platform||nav.platform,userAgent:nav.userAgent,touchPoints:nav.maxTouchPoints}}
+export function canSendPresence({visibilityState,focused,device}){
+ return visibilityState==='visible'&&(device==='mobile'||focused===true)
 }
-export function acknowledgePresence(uid){
- try{if(!uid)return false;sessionStorage.setItem(presenceNoticeKey(uid),'yes');window.dispatchEvent(new Event(PRESENCE_CHANGE));return true}catch{return false}
+export function isPresenceForeground(){
+ if(typeof document==='undefined'||typeof window==='undefined')return false
+ return canSendPresence({visibilityState:document.visibilityState,focused:document.hasFocus(),device:classifyPresence(deviceSignals(window.navigator))})
 }
-export function readCurrentPresence(uid){
- if(!LIVE_PRESENCE_ENABLED||typeof document==='undefined'||!document.hasFocus()||!noticeAcknowledged(uid))return null
- const nav=window.navigator
+export function readCurrentPresence(){
+ if(!LIVE_PRESENCE_ENABLED||!isPresenceForeground())return null
  const layout=document.querySelector('[data-pr-presence-ready="true"]')
  if(!layout)return null
- const desktop=layout.matches('.pr-desktop-shell,.pr-desktop-standalone')
- return classifyPresence({desktop,mobileHint:nav.userAgentData?.mobile,platform:nav.userAgentData?.platform||nav.platform,userAgent:nav.userAgent,touchPoints:nav.maxTouchPoints})
+ return classifyPresence({...deviceSignals(window.navigator),desktop:layout.matches('.pr-desktop-shell,.pr-desktop-standalone')})
 }
 export function isMissingPresenceRPC(error){return ['PGRST202','42883'].includes(error?.code)}

@@ -3,7 +3,7 @@ import {useEffect,useRef,useState} from 'react'
 import {useNavigate} from 'react-router-dom'
 import {supabase} from '../lib/supabase'
 import {useDesktopEdition} from '../layouts/AppLayout'
-import {LIVE_PRESENCE_ENABLED,visiblePresenceMode,isMissingPresenceRPC} from '../lib/prLivePresence'
+import {LIVE_PRESENCE_ENABLED,PRESENCE_REFRESH,visiblePresenceMode,isMissingPresenceRPC} from '../lib/prLivePresence'
 
 function DeviceIcon({mobile=false}){
  return <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{mobile?<><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></>:<><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M12 16v5m-4 0h8"/></>}</svg>
@@ -26,24 +26,25 @@ function NextIntro({onClose}){
 export default function RollerFeedOnline(){
  const {desktop}=useDesktopEdition()
  const [people,setPeople]=useState([]),[failed,setFailed]=useState(false),[loading,setLoading]=useState(true),[canScroll,setCanScroll]=useState(false),[intro,setIntro]=useState(false),navigate=useNavigate(),rail=useRef(null)
- useEffect(()=>{let active=true,inFlight=false,useV2=LIVE_PRESENCE_ENABLED
+ useEffect(()=>{let active=true,inFlight=false,pending=false,useV2=LIVE_PRESENCE_ENABLED
  async function load(){
-  if(document.visibilityState==='hidden'||inFlight)return
+  if(document.visibilityState==='hidden')return
+  if(inFlight){pending=true;return}
   inFlight=true
   try{
    const rows=[]
    for(let start=0;;start+=200){
-    let {data,error}=await supabase.rpc(useV2?'pr_feed_daily_users_v2':'pr_feed_daily_users').range(start,start+199)
+    let {data,error}=await supabase.rpc(useV2?'pr_feed_daily_users_v3':'pr_feed_daily_users').range(start,start+199)
     if(error&&useV2&&start===0&&isMissingPresenceRPC(error)){useV2=false;({data,error}=await supabase.rpc('pr_feed_daily_users').range(start,start+199))}
     if(error)throw error
     rows.push(...(data||[]))
     if(!data||data.length<200)break
    }
    if(active){setPeople([...new Map(rows.map(p=>[p.profile_id,p])).values()].sort((a,b)=>Number(b.is_online)-Number(a.is_online)));setFailed(false)}
-  }catch{if(active)setFailed(true)}finally{inFlight=false;if(active)setLoading(false)}
+  }catch{if(active)setFailed(true)}finally{inFlight=false;if(active){setLoading(false);if(pending){pending=false;void load()}}}
  }
- load();const timer=setInterval(load,30000);document.addEventListener('visibilitychange',load);window.addEventListener('focus',load)
- return()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',load);window.removeEventListener('focus',load)}
+ load();const timer=setInterval(load,30000);document.addEventListener('visibilitychange',load);window.addEventListener('focus',load);window.addEventListener(PRESENCE_REFRESH,load)
+ return()=>{active=false;clearInterval(timer);document.removeEventListener('visibilitychange',load);window.removeEventListener('focus',load);window.removeEventListener(PRESENCE_REFRESH,load)}
  },[])
  useEffect(()=>{const el=rail.current;if(!el){setCanScroll(false);return}const update=()=>setCanScroll(el.scrollWidth>el.clientWidth+2);update();const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(update):null;observer?.observe(el);window.addEventListener('resize',update);return()=>{observer?.disconnect();window.removeEventListener('resize',update)}},[people.length,desktop])
  const online=people.filter(p=>p.is_online).length
@@ -62,14 +63,14 @@ export default function RollerFeedOnline(){
  <span style={{borderColor:color}} className={'relative grid place-items-center rounded-full border-2 bg-[#242b32] p-[2px] transition group-hover:scale-105 '+(desktop?'h-[52px] w-[52px]':'h-[45px] w-[45px]')}><span className="relative grid h-full w-full place-items-center overflow-hidden rounded-full bg-[#343b45] text-xs font-black text-white">{initials}{p.foto&&<img src={p.foto} alt="" loading="lazy" className="absolute inset-0 h-full w-full rounded-full object-cover" onError={e=>{e.currentTarget.style.display='none'}}/>}</span><span style={{backgroundColor:color}} className="absolute bottom-0 left-0 h-3 w-3 rounded-full border-2 border-[#14191e]"/><ProfileAccessory profileId={p.profile_id}/></span>
  <span className={'w-full truncate font-semibold text-white/85 '+(desktop?'text-xs':'text-[10px]')}>{p.nombre||name}</span>
  </button>
- {mode==='pr_next'?<button type="button" onClick={()=>setIntro(true)} aria-label={'Descubrir PR NEXT Desktop Edition · '+name} className="flex w-full min-w-0 flex-col items-center rounded-lg border border-amber-300/45 bg-gradient-to-br from-amber-300/15 to-black/20 px-1 py-1.5 text-amber-200 shadow-[0_0_12px_#e7be4920] transition hover:border-amber-200 focus-visible:outline focus-visible:outline-2"><DeviceIcon/><span className="text-[10px] font-black tracking-wide">PR NEXT</span><span className="text-[9px] leading-tight">Desktop Edition</span></button>:mode?<span className="flex flex-col items-center gap-0.5 text-[10px] leading-tight text-white/65"><DeviceIcon mobile={mode==='mobile'}/>{mode==='mobile'?'Desde móvil':'Desde computadora'}</span>:null}
+ {mode==='pr_next'?<button type="button" onClick={()=>setIntro(true)} aria-label={'Descubrir PR NEXT Desktop Edition · '+name} className="flex w-full min-w-0 flex-col items-center rounded-lg border border-amber-300/45 bg-gradient-to-br from-amber-300/15 to-black/20 px-1 py-1.5 text-amber-200 shadow-[0_0_12px_#e7be4920] transition hover:border-amber-200 focus-visible:outline focus-visible:outline-2"><DeviceIcon/>{!p.is_online&&<span className="text-[9px] leading-tight text-white/65">Última de hoy</span>}<span className="text-[10px] font-black tracking-wide">PR NEXT</span><span className="text-[9px] leading-tight">Desktop Edition</span></button>:mode?<span className="flex flex-col items-center gap-0.5 text-[10px] leading-tight text-white/65"><DeviceIcon mobile={mode==='mobile'}/>{!p.is_online&&<span className="text-[9px]">Última de hoy</span>}{mode==='mobile'?'Celular':'Computadora'}</span>:null}
  </div>
  })}
  </div>
  {canScroll&&<button type="button" aria-label="Ver más perfiles" onClick={()=>{const el=rail.current;if(!el)return;el.scrollTo({left:el.scrollLeft+el.clientWidth>=el.scrollWidth-4?0:el.scrollLeft+el.clientWidth*.8,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}} className="absolute right-0 top-2 grid h-7 w-7 place-items-center rounded-full border border-white/20 bg-[#242b32]/95 text-sm font-bold text-white shadow-lg">›</button>}
  </div>:<p className="mt-2 text-[11px] text-white/50">{loading?'Cargando perfiles…':failed?'No se pudo actualizar la actividad.':'Todavía no hay perfiles activos hoy.'}</p>}
  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-white/55"><span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#bbff1f]"/>{failed||loading?'—':online} en línea ahora</span><span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#55d5ff]"/>Activos hoy</span>{failed&&people.length>0&&<span>No se pudo actualizar</span>}</div>
- {LIVE_PRESENCE_ENABLED&&<p className="mt-2 text-[10px] text-white/50">La modalidad general de conexión puede mostrarse a integrantes adultos habilitados.</p>}
+ {LIVE_PRESENCE_ENABLED&&<p className="mt-2 text-[10px] text-white/50">Modalidad actual o última de hoy, visible entre adultos habilitados. No incluye ubicación.</p>}
  {intro&&<NextIntro onClose={()=>setIntro(false)}/>}
  </section>
 }

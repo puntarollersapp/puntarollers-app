@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {classifyPresence,visiblePresenceMode,noticeAcknowledged,presenceNoticeKey,isMissingPresenceRPC,LIVE_PRESENCE_ENABLED} from '../src/lib/prLivePresence.js'
+import {classifyPresence,visiblePresenceMode,canSendPresence,isMissingPresenceRPC,LIVE_PRESENCE_ENABLED} from '../src/lib/prLivePresence.js'
 
 test('PR NEXT is based on the active interface rather than device or viewport',()=>{
  assert.equal(classifyPresence({desktop:true,platform:'MacIntel'}),'pr_next')
@@ -15,20 +15,21 @@ test('mobile, tablet and unknown platforms do not become desktop premium',()=>{
  assert.equal(classifyPresence({platform:'iPhone'}),'mobile')
  assert.equal(classifyPresence({}),null)
 })
-test('only online profiles with recognized categories display a device badge',()=>{
+test('current and latest same-day categories remain distinct',()=>{
  for(const mode of ['mobile','desktop_classic','pr_next']){
   assert.equal(visiblePresenceMode({is_online:true,connection_mode:mode}),mode)
   assert.equal(visiblePresenceMode({is_online:false,connection_mode:mode}),null)
+  assert.equal(visiblePresenceMode({is_online:false,last_connection_mode:mode}),mode)
+  assert.equal(visiblePresenceMode({is_online:true,last_connection_mode:mode}),null)
  }
  assert.equal(visiblePresenceMode({is_online:true,connection_mode:'unknown'}),null)
- assert.equal(visiblePresenceMode({is_online:true}),null)
+ assert.equal(visiblePresenceMode({is_online:false,last_connection_mode:'unknown'}),null)
 })
-test('disclosure state is scoped to the current profile and fails closed',()=>{
- const storage={getItem:key=>key===presenceNoticeKey('fixture-a')?'yes':null}
- assert.equal(noticeAcknowledged('fixture-a',storage),true)
- assert.equal(noticeAcknowledged('fixture-b',storage),false)
- assert.equal(noticeAcknowledged('',storage),false)
- assert.equal(noticeAcknowledged('fixture-a',{getItem(){throw new Error('denied')}}),false)
+test('visible mobile browsers do not need focus or acknowledgement; hidden tabs never send',()=>{
+ assert.equal(canSendPresence({visibilityState:'visible',device:'mobile',focused:false}),true)
+ assert.equal(canSendPresence({visibilityState:'visible',device:'desktop_classic',focused:false}),false)
+ assert.equal(canSendPresence({visibilityState:'visible',device:'desktop_classic',focused:true}),true)
+ assert.equal(canSendPresence({visibilityState:'hidden',device:'mobile',focused:true}),false)
 })
 test('legacy fallback is limited to unavailable RPCs; feature is off by default',()=>{
  assert.equal(isMissingPresenceRPC({code:'PGRST202'}),true)
