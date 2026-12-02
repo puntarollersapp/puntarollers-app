@@ -1,0 +1,3 @@
+PR NEXT Live Presence — automatic current and latest same-day device category
+
+Owner states that members were informed in person and consented to the feature; no acknowledgement banner is required. Only the coarse latest category is stored, not a device history or location. Existing adult eligibility rules apply to both subject and viewer. The additional day marker expires at Montevideo midnight and is invalidated on superseding unclassified heartbeats. The old v2 client retains its five-minute expiry. Tested helper with six synthetic cases in Beta; anonymous calls rejected. Real authenticated browser validation remains outstanding.
