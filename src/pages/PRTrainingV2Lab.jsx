@@ -2,7 +2,7 @@ import PRModal from '../components/PRModal'
 import TrainingTeam, { TrainingRing, TrainingMonthComparison } from '../components/training/TrainingTeam'
 import TareasDuo from '../components/training/TareasDuo'
 import { useEffect, useRef, useState } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import AppLayout from '../layouts/AppLayout'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
@@ -554,7 +554,9 @@ export default function PRTrainingV2Lab(){
  const {user,loading}=useAuth()
  const [section,setSection]=useState('spin')
  const [visualLab,setVisualLab]=useState(true)
- const adminView=useLocation().pathname==='/admin/tareas'
+ const location=useLocation()
+ const adminView=location.pathname==='/admin/tareas'
+ const directTeacherReview=adminView&&user?.id==='profe-david'&&new URLSearchParams(location.search).get('seccion')==='corregir'
  const [selected,setSelected]=useState(null)
  const [spinCompleted,setSpinCompleted]=useState(false)
  const [spinCount,setSpinCount]=useState(0)
@@ -576,7 +578,7 @@ export default function PRTrainingV2Lab(){
  return <AppLayout>
  <main className="min-h-screen w-full min-w-0 max-w-full overflow-x-hidden bg-[#14141B] text-[#EFF8FF]">
  <div className={"mx-auto w-full min-w-0 max-w-5xl"+(adminView?" pr-training-admin-workspace":"")}>
-  {adminView?<><TrainingDailyControl/><div className="px-4 pb-12"><TrainingTeam staff/></div></>:<><PRTareasHome user={user} coneBanner={<ConeLoanRequest/>}/></>}
+  {adminView?directTeacherReview?<div className="px-3 pb-12"><Link to="/admin" className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-white/20 px-4 text-sm font-bold">← Volver a mis herramientas</Link><header className="mt-3 rounded-[24px] border border-lime-300/25 bg-[#253021] p-4"><p className="text-xs font-black text-lime-300">PR TAREAS</p><h1 className="mt-1 text-2xl font-black">Corregir las tareas</h1><p className="mt-2 text-sm leading-6 text-white/75">Elegí una entrega pendiente, abrí la foto o el video y aprobá el ejercicio o indicá qué debe mejorar el alumno.</p></header><TrainingReviewQueue/><Link to="/admin/tareas" className="mt-4 inline-flex min-h-11 items-center rounded-xl border border-white/20 px-4 text-sm font-bold">Ver avance de los alumnos</Link></div>:<><TrainingDailyControl/><div className="px-4 pb-12"><TrainingTeam staff/></div></>:<><PRTareasHome user={user} coneBanner={<ConeLoanRequest/>}/></>}
 
 
   {adminView&&<footer className="mt-5 px-2 text-center text-[10px] leading-5 text-white/35">PR TAREAS · Administración</footer>}
