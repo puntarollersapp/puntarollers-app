@@ -1260,7 +1260,7 @@ export default function Activity() {
         {feedDecember&&<div className="rf-december-priority space-y-5">
           <OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>
           <RollerFeedCommunity onlyAnnouncement initialPosts={socialPosts}/>
-          <section className="rf-season-motion rf-meetup rf-meetup-v2" aria-label="Hamburguesada PR en Parque Indígena">
+          <div className="rf-december-events"><section className="rf-season-motion rf-meetup rf-meetup-v2" aria-label="Hamburguesada PR en Parque Indígena">
             <div className="rf-meetup-sun" aria-hidden="true"/>
             <div className="rf-meetup-spark rf-meetup-spark-one" aria-hidden="true">✦</div>
             <div className="rf-meetup-spark rf-meetup-spark-two" aria-hidden="true">✧</div>
@@ -1280,8 +1280,8 @@ export default function Activity() {
               <p className="rf-meetup-end">Más que patinar, compartir. 💚</p>
             </div>
           </section>
-          <OptionalExperienceBoundary><SecretSantaNotice showPopup={false}/></OptionalExperienceBoundary>
-          <ConversometroBanner />
+          <div className="rf-december-side"><OptionalExperienceBoundary><SecretSantaNotice showPopup={false}/></OptionalExperienceBoundary>
+          <ConversometroBanner /></div></div>
         </div>}
 
         {!socialVisualStatus?.enabled&&<button type="button" onClick={()=>socialVisualStatus?.enabled?window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind:'choose'}})):window.dispatchEvent(new Event('pr-social-open-composer'))} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-[#FF0055]/35 bg-[#FF0055]/[.09] px-4 py-3 text-left text-white"><span className="text-sm font-bold">¿Qué querés compartir hoy?</span><span className="shrink-0 rounded-xl bg-[#FF0055] px-3 py-2 text-xs font-black">＋ Publicar</span></button>}

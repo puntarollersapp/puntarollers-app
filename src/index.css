@@ -1176,3 +1176,37 @@ dialog.pr-message-photo img{max-height:calc(100dvh - 100px)}
 }
 dialog.pr-treasury-dialog{color:#fff}
 dialog.pr-treasury-dialog button:focus-visible{outline:2px solid #c4b5fd;outline-offset:2px}
+
+/* Mac production feedback — one horizontal presence rail, coherent editorial rows. */
+.pr-presence-rail{scrollbar-width:none;flex-wrap:nowrap;align-items:flex-start}
+.pr-presence-rail::-webkit-scrollbar{display:none}
+.rf-december-events,.rf-december-side{display:flex;flex-direction:column;gap:1.25rem;min-width:0}
+.pr-profile-connections{display:flex;flex-direction:column;gap:12px;min-width:0}
+.pr-profile-connections>section{margin:0}
+@media(min-width:1100px){
+ .pr-desktop-shell .pr-desktop-feed.rf-december-layout{max-width:1100px;margin-inline:auto;gap:18px}
+ .pr-desktop-shell .rf-december-layout>.rf-december-priority{display:flex;flex-direction:column;align-items:stretch;gap:18px}
+ .pr-desktop-shell .rf-december-priority>.pr-weather-editorial{width:100%;max-width:none}
+ .pr-desktop-shell .rf-december-events{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:stretch}
+ .pr-desktop-shell .rf-december-side{gap:14px;justify-content:center;min-width:0}
+ .pr-desktop-shell .rf-december-side>*{width:100%;min-width:0;margin:0}
+ .pr-desktop-shell .rf-december-events .rf-meetup-content{padding:20px 16px}
+ .pr-desktop-shell .rf-december-events .rf-meetup-content h2{font-size:clamp(24px,2.5vw,34px);line-height:1.04;overflow-wrap:anywhere}
+ .pr-desktop-shell .rf-december-events .rf-meetup-art{height:62px}
+ .pr-desktop-shell .rf-december-events .rf-meetup-icon{height:62px;width:62px;font-size:42px}
+ .pr-desktop-shell .rf-results-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .pr-desktop-shell .rf-results-editorial{max-width:980px;margin-inline:auto;padding-inline:22px}
+ .pr-desktop-shell .rf-results-heading h2{font-size:clamp(32px,3.2vw,44px)}
+ .pr-desktop-shell .pr-presence-panel{padding:14px 18px}
+ .pr-desktop-shell .pr-presence-rail{gap:14px;padding:8px 30px 8px 0}
+ .pr-desktop-shell .pr-desktop-profile-summary{max-width:1100px;margin-inline:auto;grid-template-columns:minmax(0,1fr)}
+ .pr-desktop-shell .pr-desktop-profile-summary>*{grid-column:1/-1;min-width:0}
+ .pr-desktop-shell .pr-desktop-profile-identity>div:nth-child(2){max-width:780px;margin-inline:auto}
+ .pr-desktop-shell .pr-profile-circle{max-width:680px;margin-inline:auto}
+ .pr-desktop-shell .pr-profile-connections{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:stretch}
+ .pr-desktop-shell .pr-profile-connections>*{width:100%;height:100%;margin:0;min-width:0}
+}
+@media(min-width:1100px) and (max-width:1279px){
+ .pr-desktop-shell .rf-december-events{grid-template-columns:minmax(0,1fr)}
+ .pr-desktop-shell .rf-december-side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center}
+}
