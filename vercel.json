@@ -1,6 +1,15 @@
 {
   "routes": [
     {
+      "src": "/pr-pass(?:/.*)?",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+        "Referrer-Policy": "no-referrer",
+        "Cache-Control": "private, no-store"
+      },
+      "continue": true
+    },
+    {
       "src": "/admin/pr-go-control(?:/.*)?",
       "headers": {
         "X-Robots-Tag": "noindex, nofollow, noarchive",
