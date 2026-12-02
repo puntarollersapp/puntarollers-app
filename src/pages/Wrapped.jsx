@@ -11,6 +11,22 @@ import './wrapped.css'
 
 const themes={dark:['#191A20','#F3F1EC','#FF0055'],fucsia:['#FF0055','#F3F1EC','#191A20'],ivory:['#F3F1EC','#191A20','#FF0055']}
 const demo={year:2026,name:'Sofi',lastInitial:'R',activity:{km:186.4,hours:17.5,bestMonth:11},duties:{approved:11},shifter:{category:'6K',completed:7},performance:{count:2,distances:[{km:3,count:2,firstSeconds:780,lastSeconds:690,bestSeconds:690,bestPace:230,bestSpeed:15.65,timeReductionPct:11.54}]},frames:{frames:4},badges:['Primeros 6K','Rodador frecuente','Ya frena en T']}
+// Director's Edition: anonymized, read-only snapshot verified on 2026-12-02.
+// Never modifies personal activity, training, performance or student Wrapped data.
+const directorSnapshot=Object.freeze({km:4928.5,rollers:35,timed:76,ownTimed:55,timedStudents:32,duties:60,ownDuties:25,shifter:89,shifterStudents:19});
+function directorSlides(d,seed){
+ const all=buildSlides(d,seed),v=directorSnapshot;
+ const extra=[
+  {id:'director-community',theme:'fucsia',kicker:'EL IMPACTO DE UNA COMUNIDAD',value:v.km,decimals:1,unit:'kilómetros en Strava · PR',small:v.rollers+' rollers con actividades sincronizadas en 2026. Cada kilómetro fue parte de nuestra historia.'},
+  {id:'director-month',theme:'dark',kicker:'EL MES MÁS FUERTE DE PUNTA ROLLERS',value:1240.3,decimals:1,unit:'kilómetros en octubre',small:'Septiembre: 975,8 km · Noviembre: 1.034,5 km. ¡Qué manera de rodar!'},
+  {id:'director-students',theme:'ivory',kicker:'NO SOLO ENSEÑASTE A PATINAR',value:v.timedStudents,unit:'alumnos con tomas de tiempo',small:'Acompañaste junto al equipo PR su evolución sobre ruedas.'},
+  {id:'director-timed',theme:'dark',kicker:'EL CRONÓMETRO NO DESCANSÓ',value:v.timed,unit:'tomas de tiempo en PR',small:'Toma 1: 33 · Toma 2: 24 · Toma 3: 15 · Toma 4: 4.'},
+  {id:'director-own-timed',theme:'fucsia',kicker:'TU HUELLA COMO PROFESOR',value:v.ownTimed,unit:'tomas de tiempo registradas por vos',small:'Detrás de cada marca hay una persona que se animó a superarse.'},
+  {id:'director-duties',theme:'ivory',kicker:'EL ENTRENAMIENTO DIO SUS FRUTOS',value:v.duties,unit:'deberes aprobados en PR',small:v.ownDuties+' de ellos aprobados por vos. El progreso no es casualidad.'},
+  {id:'director-shifter',theme:'dark',kicker:'SHIFTER · EL DESAFÍO FUE COLECTIVO',value:v.shifter,unit:'desafíos completados en PR',small:v.shifterStudents+' participantes con desafíos completados. No representa resultados oficiales de carrera.'}
+ ];
+ return [{...all[0],kicker:"PR WRAPPED 2026 · DIRECTOR'S EDITION",big:'TU AÑO LIDERANDO SOBRE RUEDAS',small:'Claudinio, esta es tu historia como profesor, director y roller.'},...extra,...all.slice(1).map(x=>x.id==='outro'?{...x,kicker:'10 años de Punta Rollers',small:'Gracias por ser parte de esta historia. Compartí tu edición de director en Instagram.'}:x)];
+}
 const localDate=v=>new Intl.DateTimeFormat('es-UY',{timeZone:'America/Montevideo',day:'numeric',month:'long',year:'numeric'}).format(new Date(v))
 function Count({value,decimals=0,motion}) {
  const [n,setN]=useState(()=>motion?0:value)
@@ -20,7 +36,7 @@ function Count({value,decimals=0,motion}) {
 function loadImage(src,cors=false){
  return new Promise(resolve=>{if(!src){resolve(null);return}const img=new Image();const done=x=>{clearTimeout(timer);img.onload=null;img.onerror=null;resolve(x)};const timer=setTimeout(()=>done(null),3500);if(cors)img.crossOrigin='anonymous';img.onload=()=>done(img);img.onerror=()=>done(null);img.src=src})
 }
-async function renderPlaque(data,includePhoto,isDemo){
+async function renderPlaque(data,includePhoto,isDemo,isDirector=false){
  const c=document.createElement('canvas');c.width=1080;c.height=1920;const g=c.getContext('2d');if(!g)throw Error('Canvas unavailable')
  const [logo,photo]=await Promise.all([loadImage('/logo.png'),includePhoto&&!isDemo?loadImage(data.photo,true):null])
  if(includePhoto&&!isDemo&&data.photo&&!photo)throw Error('PHOTO_UNAVAILABLE')
@@ -31,13 +47,13 @@ async function renderPlaque(data,includePhoto,isDemo){
  const fit=(value,x,y,size,max,fill='#F3F1EC',weight=900)=>{g.fillStyle=fill;g.font=weight+' '+size+'px system-ui,sans-serif';while(g.measureText(value).width>max&&size>24){size-=2;g.font=weight+' '+size+'px system-ui,sans-serif'}g.fillText(value,x,y,max)}
  if(logo){const w=Math.min(260,140*logo.width/logo.height);g.drawImage(logo,72,112,w,w*logo.height/logo.width)}
  if(photo){const side=Math.min(photo.width,photo.height);g.save();g.beginPath();g.arc(880,210,116,0,Math.PI*2);g.clip();g.drawImage(photo,(photo.width-side)/2,(photo.height-side)/2,side,side,764,94,232,232);g.restore()}
- fit('PR WRAPPED 2026',72,355,42,930)
+ fit(isDirector?"PR WRAPPED · DIRECTOR'S EDITION":'PR WRAPPED 2026',72,355,42,930)
  fit('TU AÑO',72,470,126,936);fit('SOBRE RUEDAS',72,570,106,936)
  fit((data.name||'ROLLER')+(data.lastInitial?' '+data.lastInitial+'.':''),72,680,78,930,'#FF91B5')
- const stats=plaqueStats(data);stats.forEach((s,i)=>{const x=72+(i%2)*480,y=850+Math.floor(i/2)*220;fit(s.value,x,y,112,440);fit(s.label,x,y+55,33,440,'#F3F1EC',700)})
+ const stats=isDirector?[{value:fmt(directorSnapshot.km,1),label:'KM EN STRAVA · PR'},{value:'76',label:'TOMAS DE TIEMPO PR'},{value:'55',label:'TOMAS REGISTRADAS POR VOS'},{value:'89',label:'DESAFÍOS SHIFTER PR'}]:plaqueStats(data);stats.forEach((s,i)=>{const x=72+(i%2)*480,y=850+Math.floor(i/2)*220;fit(s.value,x,y,112,440);fit(s.label,x,y+55,33,440,'#F3F1EC',700)})
  if(!stats.length)fit('Mi historia recién arranca',72,900,66,936)
- fit(personality(data).toUpperCase(),72,1380,58,936)
- fit(isDemo?'DEMO · DATOS FICTICIOS':'2027: LA HISTORIA CONTINÚA',72,1745,41,936)
+ fit(isDirector?'DIRECTOR · PROFESOR · ROLLER':personality(data).toUpperCase(),72,1380,58,936)
+ fit(isDemo?'DEMO · DATOS FICTICIOS':isDirector?'DATOS PR AL 02/12/2026':'2027: LA HISTORIA CONTINÚA',72,1745,41,936)
  fit('PUNTAROLLERS.COM',72,1820,36,936)
  return new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG unavailable')),'image/png'))
 }
@@ -74,13 +90,13 @@ function BadgeCollection({badges}){
 }
 export default function Wrapped(){
  const {user}=useAuth();const location=useLocation();const closeTo=location.state?.wrappedFrom==='/app/dashboard'?'/app/dashboard':'/app/perfil';const [data,setData]=useState(null),[dataOwner,setDataOwner]=useState(null),[error,setError]=useState(''),[index,setIndex]=useState(0),[isDemo,setDemo]=useState(false),[motion,setMotion]=useState(false),[photo,setPhoto]=useState(false),[blob,setBlob]=useState(null),[busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[reload,setReload]=useState(0)
- const touch=useRef(null);const generation=useRef(0)
+ const [directorEnabled,setDirectorEnabled]=useState(true);const touch=useRef(null);const generation=useRef(0)
  useEffect(()=>{const m=window.matchMedia('(prefers-reduced-motion: reduce)');const update=()=>setMotion(!m.matches);update();m.addEventListener?.('change',update);return()=>m.removeEventListener?.('change',update)},[])
  useEffect(()=>{let live=true;setData(null);setDemo(false);setIndex(0);setBlob(null);setError('');supabase.rpc('pr_wrapped_2026').then(({data:d,error:e})=>{if(!live)return;if(e||!d)setError('No pudimos cargar tu resumen. Probá nuevamente.');else {setDataOwner(user?.id);setData(d)}}).catch(()=>live&&setError('No pudimos cargar tu resumen.'));return()=>{live=false;generation.current++}},[user?.id,reload])
- const current=isDemo?demo:data;const slides=useMemo(()=>current&&data?.open===true&&(!isDemo||data?.admin===true)?buildSlides(current,isDemo?'demo-2026':String(user?.id||'')):[],[current,isDemo,data?.open,data?.admin,user?.id]);const slide=slides[index];const last=index===slides.length-1
+ const canDirector=user?.id==='admin-claudio'&&dataOwner===user?.id&&data?.admin===true&&data?.open===true;const isDirector=canDirector&&directorEnabled&&!isDemo;const current=isDemo?demo:data;const slides=useMemo(()=>current&&data?.open===true&&(!isDemo||data?.admin===true)?(isDirector?directorSlides(current,String(user?.id||'')):buildSlides(current,isDemo?'demo-2026':String(user?.id||''))):[],[current,isDemo,isDirector,data?.open,data?.admin,user?.id]);const slide=slides[index];const last=index===slides.length-1
  const go=d=>{setIndex(i=>Math.max(0,Math.min(slides.length-1,i+d)));setBlob(null);generation.current++}
  async function publish(){if(!data?.admin||busy)return;setBusy(true);setNotice('');try{const {data:d,error:e}=await supabase.rpc('pr_wrapped_2026',{p_publish:!data.published});if(e||!d)throw Error();setData(d);setNotice(d.published?'Publicación programada desde el 1 de diciembre.':'Acceso de alumnos pausado.')}catch{setNotice('No se pudo modificar la publicación.')}finally{setBusy(false)}}
- async function prepare(){const token=++generation.current;setBusy(true);setNotice('');try{const b=await renderPlaque(current,photo,isDemo);if(token===generation.current){setBlob(b);setNotice('¡Tu placa está lista! Compartila en tus redes o guardala para subirla a Instagram.')}}catch(e){if(token===generation.current)setNotice(e.message==='PHOTO_UNAVAILABLE'?'No pudimos incorporar tu foto. Desmarcá la opción para generar la placa sin ella.':'No se pudo generar la placa. Probá nuevamente.')}finally{setBusy(false)}}
+ async function prepare(){const token=++generation.current;setBusy(true);setNotice('');try{const b=await renderPlaque(current,photo,isDemo,isDirector);if(token===generation.current){setBlob(b);setNotice('¡Tu placa está lista! Compartila en tus redes o guardala para subirla a Instagram.')}}catch(e){if(token===generation.current)setNotice(e.message==='PHOTO_UNAVAILABLE'?'No pudimos incorporar tu foto. Desmarcá la opción para generar la placa sin ella.':'No se pudo generar la placa. Probá nuevamente.')}finally{setBusy(false)}}
  function download(){if(!blob)return;const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='PR-Wrapped-2026.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
  async function share(){if(!blob)return;const file=new File([blob],'PR-Wrapped-2026.png',{type:'image/png'});try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'PR Wrapped 2026'});return}}catch(e){if(e.name==='AbortError')return}download();setNotice('Imagen guardada. Abrí Instagram y elegila desde tu galería para publicar una historia.')}
  if(error||data&&dataOwner===user?.id&&data.open!==true)return <Navigate to={closeTo} replace/>
@@ -89,9 +105,9 @@ export default function Wrapped(){
  const [bg,fg,accent]=themes[slide.theme]||themes.dark
  return <StoryOverlay closeTo={closeTo} onStep={go}><section className="prw prw-story" style={{'--bg':bg,'--fg':fg,'--accent':accent}} onPointerDown={e=>{if(e.target.closest('button,a,input,label'))return;touch.current=e.clientX;}} onPointerUp={e=>{if(touch.current!==null){const dx=e.clientX-touch.current;if(Math.abs(dx)>45)go(dx<0?1:-1);touch.current=null}}} onPointerCancel={()=>{touch.current=null;}} onPointerLeave={()=>{touch.current=null;}}>
   <StoryAtmosphere/>
-  <div className="prw-top"><img className="prw-logo" src="/logo.png" alt="Punta Rollers"/><div className="prw-top-label"><span>PR WRAPPED</span><strong>2026</strong></div><div className="prw-top-actions"><a className="prw-theme-link" href={WRAPPED_THEME_TRACK} target="_blank" rel="noopener noreferrer" aria-label="Escuchar Up & Down de Vengaboys en Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg></a><Link to={closeTo} aria-label="Cerrar Wrapped" className="prw-close">✕</Link></div></div>
+  <div className="prw-top"><img className="prw-logo" src="/logo.png" alt="Punta Rollers"/><div className="prw-top-label"><span>{isDirector?"DIRECTOR'S EDITION":'PR WRAPPED'}</span><strong>2026</strong></div><div className="prw-top-actions"><a className="prw-theme-link" href={WRAPPED_THEME_TRACK} target="_blank" rel="noopener noreferrer" aria-label="Escuchar Up & Down de Vengaboys en Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg></a><Link to={closeTo} aria-label="Cerrar Wrapped" className="prw-close">✕</Link></div></div>
   <div className="prw-bars" aria-label={'Historia '+(index+1)+' de '+slides.length}>{slides.map((s,i)=><button key={s.id} aria-label={'Ir a historia '+(i+1)} aria-current={i===index?'step':undefined} onClick={()=>{setIndex(i);setBlob(null);generation.current++}}><i className={i<=index?'active':''}/></button>)}</div>
-  {data.admin&&<details className="prw-admin-panel"><summary>Administración</summary><div className="prw-admin"><button onClick={()=>{setDemo(x=>!x);setIndex(0);setBlob(null);setPhoto(false);generation.current++}}>{isDemo?'Ver mi resumen':'Demo ficticia'}</button><button disabled={busy} onClick={publish}>{data.published?'Pausar lanzamiento':'Programar lanzamiento'}</button></div></details>}
+  {data.admin&&<details className="prw-admin-panel"><summary>Administración</summary><div className="prw-admin">{canDirector&&<button onClick={()=>{setDirectorEnabled(x=>!x);setDemo(false);setIndex(0);setBlob(null);setPhoto(false);generation.current++}}>{isDirector?'Ver mi Wrapped personal':"Director's Edition"}</button>}<button onClick={()=>{setDemo(x=>!x);setIndex(0);setBlob(null);setPhoto(false);generation.current++}}>{isDemo?'Ver mi resumen':'Demo ficticia'}</button><button disabled={busy} onClick={publish}>{data.published?'Pausar lanzamiento':'Programar lanzamiento'}</button></div></details>}
   {isDemo&&<p className="prw-demo">VISTA PREVIA · DATOS FICTICIOS</p>}
   <div className={["prw-content",slide.humor?"prw-editorial":"",slide.oracleNumber?`prw-oracle prw-oracle-${slide.oracleNumber}`:"",slide.id==="flexion"?"prw-flexion":"",slide.song?"prw-music-content":""].filter(Boolean).join(" ")} key={slide.id}>
    {slide.id==='intro'&&current.photo&&!isDemo&&<img className="prw-avatar" src={current.photo} alt="Tu foto de perfil" referrerPolicy="no-referrer" onError={e=>e.currentTarget.hidden=true}/>}
@@ -107,7 +123,7 @@ export default function Wrapped(){
   <a className="prw-listen-strip" href={WRAPPED_THEME_TRACK} target="_blank" rel="noopener noreferrer" aria-label="Abrir Up & Down de Vengaboys en Spotify y volver a Wrapped"><span className="prw-listen-note" aria-hidden="true">♪</span><span className="prw-listen-meta"><strong>Up &amp; Down</strong><small>Vengaboys · Abrir en Spotify</small></span><span className="prw-listen-open" aria-hidden="true">↗</span></a>
   {last&&motion&&<div aria-hidden="true" className="prw-confetti">{Array.from({length:18},(_,i)=><i key={i} style={{left:(i*37%100)+'%',animationDelay:(i%7)*.25+'s',background:['#F5C451','#F3F1EC','#191A20','#3CFFB8'][i%4]}}/>)}</div>}
   <div className="prw-controls"><button disabled={index===0} onClick={()=>go(-1)}>‹ Anterior</button><span className="prw-step">{index+1} / {slides.length}</span>{last?<Link className="prw-finish" to={closeTo}>Finalizar ✓</Link>:<button className="prw-next" onClick={()=>go(1)}>Seguir ›</button>}</div>
-  <p className="prw-cutoff">{isDemo?'Ejemplo ficticio':'Registros hasta '+localDate(data.asOf)}</p>{notice&&<p className="prw-notice" role="status">{notice}</p>}
+  <p className="prw-cutoff">{isDemo?'Ejemplo ficticio':isDirector?'Edición director · Datos PR al 2 de diciembre de 2026':'Registros hasta '+localDate(data.asOf)}</p>{notice&&<p className="prw-notice" role="status">{notice}</p>}
 
  </section></StoryOverlay>
 }
