@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {classifyPresence,visiblePresenceMode,canSendPresence,isMissingPresenceRPC,LIVE_PRESENCE_ENABLED} from '../src/lib/prLivePresence.js'
+import {classifyPresence,visiblePresenceMode,visiblePresenceModes,canSendPresence,isMissingPresenceRPC,LIVE_PRESENCE_ENABLED} from '../src/lib/prLivePresence.js'
 
 test('PR NEXT is based on the active interface rather than device or viewport',()=>{
  assert.equal(classifyPresence({desktop:true,platform:'MacIntel'}),'pr_next')
@@ -36,4 +36,12 @@ test('legacy fallback is limited to unavailable RPCs; feature is off by default'
  assert.equal(isMissingPresenceRPC({code:'42883'}),true)
  assert.equal(isMissingPresenceRPC({code:'42501'}),false)
  assert.equal(LIVE_PRESENCE_ENABLED,false)
+})
+
+test('shared concurrent modes are not overwritten by the viewing device',()=>{
+ assert.deepEqual(visiblePresenceModes({is_online:true,connection_mode:'mobile',connection_modes:['mobile','pr_next']}),['mobile','pr_next'])
+ assert.deepEqual(visiblePresenceModes({is_online:true,connection_modes:['unknown','mobile','mobile']}),['mobile'])
+ assert.deepEqual(visiblePresenceModes({is_online:false,last_connection_mode:'pr_next',connection_modes:['mobile','pr_next']}),['pr_next'])
+ assert.deepEqual(visiblePresenceModes({is_online:true,connection_mode:'desktop_classic'}),['desktop_classic'])
+ assert.deepEqual(visiblePresenceModes({is_online:true,connection_modes:[]}),[])
 })

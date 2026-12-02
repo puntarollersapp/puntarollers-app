@@ -13,6 +13,12 @@ export function visiblePresenceMode(person){
  const mode=person?.is_online===true?person.connection_mode:person?.is_online===false?person.last_connection_mode:null
  return modes.has(mode)?mode:null
 }
+export function visiblePresenceModes(person){
+ const latest=visiblePresenceMode(person)
+ if(person?.is_online!==true)return latest?[latest]:[]
+ const active=Array.isArray(person.connection_modes)?person.connection_modes.filter(mode=>modes.has(mode)):[]
+ return [...new Set(active.length?active:latest?[latest]:[])]
+}
 export const PRESENCE_REFRESH='pr-next-presence-updated'
 function deviceSignals(nav){return {mobileHint:nav.userAgentData?.mobile,platform:nav.userAgentData?.platform||nav.platform,userAgent:nav.userAgent,touchPoints:nav.maxTouchPoints}}
 export function canSendPresence({visibilityState,focused,device}){
