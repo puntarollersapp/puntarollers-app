@@ -1,6 +1,7 @@
--- PR NEXT Live Presence: REVIEW CANDIDATE, not an applied migration.
--- Promote to supabase/migrations only after a matching isolated database and
--- authenticated student/admin/child/denied-role tests have passed.
+-- PR NEXT Live Presence: reference copy of the migration applied in production.
+-- Canonical history: supabase/migrations/20261202010258_pr_next_live_presence_adult_opt_in.sql
+-- Beta and production schema/grant checks passed; authenticated browser acceptance remains outstanding.
+-- Production activation is restricted to verified eligible adult profiles after the informational acknowledgement.
 -- Existing functions and presence table privileges remain unchanged.
 begin;
 
