@@ -25,11 +25,13 @@ test('current and latest same-day categories remain distinct',()=>{
  assert.equal(visiblePresenceMode({is_online:true,connection_mode:'unknown'}),null)
  assert.equal(visiblePresenceMode({is_online:false,last_connection_mode:'unknown'}),null)
 })
-test('visible mobile browsers do not need focus or acknowledgement; hidden tabs never send',()=>{
+test('visible recognized browsers do not need focus or acknowledgement; hidden tabs never send',()=>{
  assert.equal(canSendPresence({visibilityState:'visible',device:'mobile',focused:false}),true)
- assert.equal(canSendPresence({visibilityState:'visible',device:'desktop_classic',focused:false}),false)
+ assert.equal(canSendPresence({visibilityState:'visible',device:'desktop_classic',focused:false}),true)
  assert.equal(canSendPresence({visibilityState:'visible',device:'desktop_classic',focused:true}),true)
  assert.equal(canSendPresence({visibilityState:'hidden',device:'mobile',focused:true}),false)
+ assert.equal(canSendPresence({visibilityState:'hidden',device:'desktop_classic',focused:true}),false)
+ assert.equal(canSendPresence({visibilityState:'visible',device:null,focused:false}),false)
 })
 test('legacy fallback is limited to unavailable RPCs; feature is off by default',()=>{
  assert.equal(isMissingPresenceRPC({code:'PGRST202'}),true)

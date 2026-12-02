@@ -22,7 +22,7 @@ export function visiblePresenceModes(person){
 export const PRESENCE_REFRESH='pr-next-presence-updated'
 function deviceSignals(nav){return {mobileHint:nav.userAgentData?.mobile,platform:nav.userAgentData?.platform||nav.platform,userAgent:nav.userAgent,touchPoints:nav.maxTouchPoints}}
 export function canSendPresence({visibilityState,focused,device}){
- return visibilityState==='visible'&&(device==='mobile'||focused===true)
+ return visibilityState==='visible'&&(modes.has(device)||focused===true)
 }
 export function isPresenceForeground(){
  if(typeof document==='undefined'||typeof window==='undefined')return false
