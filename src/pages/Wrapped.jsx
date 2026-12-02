@@ -15,31 +15,55 @@ const demo={year:2026,name:'Sofi',lastInitial:'R',activity:{km:186.4,hours:17.5,
 // Never modifies personal activity, training, performance or student Wrapped data.
 const directorSnapshot=Object.freeze({km:4928.5,rollers:35,timed:76,ownTimed:55,timedStudents:32,duties:60,ownDuties:25,shifter:89,shifterStudents:19});
 // Orientative estimate including untracked classes and practice, not a Strava record.
-const directorEstimate=Object.freeze({weeklyKm:25,weeks:48,totalKm:1200,monthlyKm:109});
+const directorEstimate=Object.freeze({weeklyKm:30,weeks:48,totalKm:1440,monthlyKm:131,averageSpeed:11,hours:131,footballMatches:87});
+const directorThemes={gold:['#191A20','#FFF3D5','#D8B56A'],champagne:['#F4E8D3','#292018','#A07132'],midnight:['#121C2D','#F5F3F0','#9FC7F2'],berry:['#780B41','#FFF1EF','#FFB0CF']};
+const directorPremiumCss=`
+.prw-overlay .prw-director-premium .prw-atmosphere{height:clamp(180px,42dvh,390px)}
+.prw-overlay .prw-director-premium .prw-prism{opacity:.9;filter:blur(26px)}
+.prw-overlay .prw-director-premium .prw-logo{border-color:#d8b56a90;box-shadow:0 3px 22px #c99b3733}
+.prw-overlay .prw-director-premium .prw-top-label{font-family:Inter,system-ui,sans-serif;letter-spacing:.14em}
+.prw-overlay .prw-director-feature{isolation:isolate;position:relative;animation:prw-director-reveal .65s cubic-bezier(.2,.8,.2,1) both}
+.prw-overlay .prw-director-feature::before{content:'';position:absolute;z-index:-1;pointer-events:none;inset:7% 0;background:radial-gradient(ellipse at 50% 44%,color-mix(in srgb,var(--accent) 19%,transparent),transparent 65%);animation:prw-director-halo 5s ease-in-out infinite alternate}
+.prw-overlay .prw-director-feature::after{content:'';position:absolute;z-index:-1;pointer-events:none;inset:12% 5%;border:1px solid color-mix(in srgb,var(--accent) 29%,transparent);border-radius:50%;transform:rotate(-18deg) scaleY(.75);opacity:.65;animation:prw-director-ring 7s ease-in-out infinite alternate}
+.prw-overlay .prw-director-feature .prw-kicker{font-family:Inter,system-ui,sans-serif;letter-spacing:.2em;font-weight:800;animation:prw-director-reveal .55s .04s both}
+.prw-overlay .prw-director-feature .prw-kicker::after{content:'';display:block;height:2px;width:46px;margin:12px auto 0;background:var(--accent);border-radius:3px;box-shadow:0 0 12px color-mix(in srgb,var(--accent) 65%,transparent)}
+.prw-overlay .prw-director-feature .prw-number{font-family:'Barlow Condensed','Archivo Narrow',Impact,system-ui,sans-serif;font-weight:900;letter-spacing:-.035em;line-height:.92;text-shadow:0 5px 28px color-mix(in srgb,var(--accent) 24%,transparent)}
+.prw-overlay .prw-director-feature .prw-number span{font-family:Inter,system-ui,sans-serif;font-size:clamp(19px,min(5.5vw,4.8dvh),39px);letter-spacing:-.025em;font-weight:800;line-height:1.12;text-shadow:none}
+.prw-overlay .prw-director-feature h1{font-family:'Barlow Condensed','Archivo Narrow',Impact,sans-serif;letter-spacing:-.025em;line-height:.96}
+.prw-overlay .prw-director-feature.prw-director-editorial h1{font-family:'Fraunces',Georgia,serif;font-weight:800;font-style:italic;text-transform:none;font-size:clamp(32px,min(9.5vw,8.8dvh),85px);line-height:1.02;letter-spacing:-.045em;max-width:18ch}
+.prw-overlay .prw-director-feature .prw-small{font-family:Inter,system-ui,sans-serif;animation:prw-director-reveal .6s .16s both}
+.prw-overlay .prw-director-feature .prw-avatar{border-color:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 18%,transparent),0 0 25px color-mix(in srgb,var(--accent) 30%,transparent)}
+@keyframes prw-director-reveal{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes prw-director-halo{from{opacity:.45;transform:scale(.93)}to{opacity:.95;transform:scale(1.04)}}
+@keyframes prw-director-ring{from{transform:rotate(-18deg) scaleY(.75)}to{transform:rotate(9deg) scaleY(.88)}}
+@media(prefers-reduced-motion:reduce){.prw-overlay .prw-director-feature,.prw-overlay .prw-director-feature::before,.prw-overlay .prw-director-feature::after,.prw-overlay .prw-director-feature .prw-kicker,.prw-overlay .prw-director-feature .prw-small{animation:none!important}}
+`;
 function directorSlides(d,seed){
  const all=buildSlides(d,seed),v=directorSnapshot;
  const personal=[
-  {id:'director-profile',theme:'ivory',kicker:'EL ROLLER DETRÁS DE PUNTA ROLLERS',big:'CLAUDINIO',small:'Fundador · Director · Profesor · Patinador. Desde 2016, una vida sobre ruedas.'},
-  {id:'director-decade',theme:'dark',kicker:'ESTO EMPEZÓ EN 2016',value:10,unit:'años de Punta Rollers',small:'Una década construyendo una comunidad, una clase y una rodada a la vez.'},
-  {id:'director-estimated-km',theme:'fucsia',kicker:'NO TODO QUEDÓ EN STRAVA',value:directorEstimate.totalKm,unit:'kilómetros personales estimados',small:'Estimación orientativa: 25 km semanales durante 48 semanas, incluyendo clases y práctica no registrada.'},
-  {id:'director-estimated-month',theme:'dark',kicker:'MES A MES, SOBRE RUEDAS',value:directorEstimate.monthlyKm,unit:'km por mes · estimación',small:'Promedio orientativo de los 11 meses transcurridos. Entre enseñar, demostrar técnicas y salir a rodar.'},
+  {id:'director-profile',theme:'champagne',kicker:'EL ROLLER DETRÁS DE PUNTA ROLLERS',big:'CLAUDINIO',small:'Fundador · Director · Profesor · Patinador. Desde 2016, una vida sobre ruedas.'},
+  {id:'director-decade',theme:'gold',kicker:'ESTO EMPEZÓ EN 2016',value:10,unit:'años de Punta Rollers',small:'Una década construyendo una comunidad, una clase y una rodada a la vez.'},
+  {id:'director-estimated-km',theme:'berry',kicker:'NO TODO QUEDÓ EN STRAVA',value:directorEstimate.totalKm,unit:'kilómetros personales estimados',small:'Entre clases, entrenamientos y rolleadas. Estimación de 30 km por semana durante 48 semanas.'},
+  {id:'director-estimated-month',theme:'midnight',kicker:'MES A MES, SOBRE RUEDAS',value:directorEstimate.monthlyKm,unit:'km por mes · estimación',small:'Un promedio de enero a noviembre. Entre enseñar, demostrar técnicas y salir a rodar.'},
   {id:'director-roller-mindset',theme:'dark',kicker:'TU PERFIL ROLLER',big:'EL QUE NUNCA DEJA DE RODAR',small:'Porque enseñar también es entrenar. Y siempre queda una técnica más por perfeccionar.'},
-  {id:'director-personal-shifter',theme:'fucsia',kicker:'VOS TAMBIÉN TE DESAFIASTE',big:fmt(Number(d.shifter?.completed)||0)+' / 12',small:'Desafíos Shifter personales registrados frente al catálogo de 12 desafíos activos al 2 de diciembre.'}
+  {id:'director-estimated-time',theme:'champagne',kicker:'EL TIEMPO TAMBIÉN RUEDA',value:directorEstimate.hours,unit:'horas en movimiento · estimación',small:'Equivale a unos '+directorEstimate.footballMatches+' partidos de fútbol. Calculado a 11 km/h de promedio.'}
  ];
  const extra=[
-  {id:'director-professor',theme:'dark',kicker:'CAPÍTULO 02 · PROFESOR',big:'NO TODO SE MIDE EN KILÓMETROS',small:'También se mide en los alumnos que se animan, aprenden y vuelven a intentarlo.'},
+  {id:'director-professor',theme:'gold',kicker:'CAPÍTULO 02 · PROFESOR',big:'NO TODO SE MIDE EN KILÓMETROS',small:'También se mide en los alumnos que se animan, aprenden y vuelven a intentarlo.'},
   {id:'director-community',theme:'fucsia',kicker:'EL IMPACTO DE UNA COMUNIDAD',value:v.km,decimals:1,unit:'kilómetros en Strava · PR',small:v.rollers+' rollers con actividades sincronizadas en 2026. Cada kilómetro fue parte de nuestra historia.'},
   {id:'director-month',theme:'dark',kicker:'EL MES MÁS FUERTE DE PUNTA ROLLERS',value:1240.3,decimals:1,unit:'kilómetros en octubre',small:'Septiembre: 975,8 km · Noviembre: 1.034,5 km. ¡Qué manera de rodar!'},
   {id:'director-students',theme:'ivory',kicker:'NO SOLO ENSEÑASTE A PATINAR',value:v.timedStudents,unit:'alumnos evaluados',small:'Entre junio y octubre de 2026 acompañaste su evolución en las tomas de tiempo.'},
-  {id:'director-timed',theme:'dark',kicker:'EL CRONÓMETRO NO DESCANSÓ',value:v.timed,unit:'tomas de tiempo supervisadas por vos',small:'¡En solo cuatro meses! Del 17 de junio al 14 de octubre de 2026, incluyendo registros de Strava.'},
+  {id:'director-timed',theme:'gold',kicker:'EL CRONÓMETRO NO DESCANSÓ',value:v.timed,unit:'tomas de tiempo supervisadas por vos',small:'¡En solo cuatro meses! Del 17 de junio al 14 de octubre de 2026, incluyendo registros de Strava.'},
   {id:'director-four-rounds',theme:'ivory',kicker:'DE LA PRIMERA A LA CUARTA',value:4,unit:'etapas de evaluación supervisadas',small:'Cuatro etapas de seguimiento y evolución entre junio y octubre de 2026.'},
   {id:'director-own-timed',theme:'fucsia',kicker:'TU HUELLA COMO PROFESOR',big:'CADA MARCA, UN NUEVO DESAFÍO',small:'Supervisaste las 76 tomas, tanto las que registraste personalmente como las sincronizadas. Todo en el período junio–octubre de 2026.'},
-  {id:'director-duties',theme:'ivory',kicker:'EL ENTRENAMIENTO DIO SUS FRUTOS',value:v.duties,unit:'deberes aprobados en PR',small:v.ownDuties+' de ellos aprobados por vos. El progreso no es casualidad.'},
+  {id:'director-duties',theme:'champagne',kicker:'EL ENTRENAMIENTO DIO SUS FRUTOS',value:v.duties,unit:'deberes aprobados en PR',small:v.ownDuties+' de ellos aprobados por vos. El progreso no es casualidad.'},
   {id:'director-own-students',theme:'dark',kicker:'TU IMPACTO EN LOS ALUMNOS',value:32,unit:'alumnos con marcas supervisadas por vos',small:'Junio a octubre de 2026. Más que números: historias de personas que se animaron a desafiar sus propios límites.'},
   {id:'director-own-review',theme:'fucsia',kicker:'EL PROFESOR TAMBIÉN HACE LOS DEBERES',value:v.ownDuties,unit:'deberes de alumnos aprobados por vos',small:'Revisar, corregir y acompañar también forma parte del entrenamiento.'},
-  {id:'director-shifter',theme:'dark',kicker:'SHIFTER · EL DESAFÍO FUE COLECTIVO',value:v.shifter,unit:'desafíos completados en PR',small:v.shifterStudents+' participantes con desafíos completados. No representa resultados oficiales de carrera.'}
+  {id:'director-shifter',theme:'midnight',kicker:'SHIFTER · EL DESAFÍO FUE COLECTIVO',value:v.shifter,unit:'desafíos completados en PR',small:v.shifterStudents+' participantes con desafíos completados. No representa resultados oficiales de carrera.'}
  ];
- return [{...all[0],kicker:"PR WRAPPED 2026 · DIRECTOR'S EDITION",big:'TU AÑO LIDERANDO SOBRE RUEDAS',small:'Claudinio, esta es tu historia como profesor, director y roller.'},...personal,...all.slice(1).filter(x=>['km','time','manual','duties','level','shifter','timed'].includes(x.id)||x.id.startsWith('mark-')),...extra,...all.slice(1).filter(x=>!['km','time','manual','duties','level','shifter','timed'].includes(x.id)&&!x.id.startsWith('mark-')).map(x=>x.id==='outro'?{...x,kicker:'10 años de Punta Rollers',small:'Gracias por ser parte de esta historia. Compartí tu edición de director en Instagram.'}:x)];
+ const replaced=new Set(['km','time','duties','shifter']);
+ const original=all.slice(1).filter(x=>!replaced.has(x.id));
+ return [{...all[0],theme:'gold',kicker:"PR WRAPPED 2026 · DIRECTOR'S EDITION",big:'TU AÑO LIDERANDO SOBRE RUEDAS',small:'Claudinio, esta es tu historia como profesor, director y roller.'},...personal,...original.filter(x=>['manual','level','timed'].includes(x.id)||x.id.startsWith('mark-')),...extra,...original.filter(x=>!['manual','level','timed'].includes(x.id)&&!x.id.startsWith('mark-')).map(x=>x.id==='outro'?{...x,kicker:'10 años de Punta Rollers',small:'Gracias por ser parte de esta historia. Compartí tu edición de director en Instagram.'}:x)];
 }
 const localDate=v=>new Intl.DateTimeFormat('es-UY',{timeZone:'America/Montevideo',day:'numeric',month:'long',year:'numeric'}).format(new Date(v))
 function Count({value,decimals=0,motion}) {
@@ -116,14 +140,16 @@ export default function Wrapped(){
  if(error||data&&dataOwner===user?.id&&data.open!==true)return <Navigate to={closeTo} replace/>
  if(!data||dataOwner!==user?.id)return null
  if(!slide)return <StoryOverlay closeTo={closeTo}><section className="prw prw-wait"><StoryAtmosphere/><img className="prw-logo" src="/logo.png" alt="Punta Rollers"/><p className="prw-kicker">PR WRAPPED 2026</p><h1>{error?'No pudimos abrir tu resumen':!data?'Armando tu año…':data.published?'Llega el 1 de diciembre':'Muy pronto'}</h1><p>{error||(!data?'Recuperando tus registros de 2026.':'Tu año sobre ruedas se está preparando.')}</p>{error&&<button onClick={()=>setReload(x=>x+1)}>Reintentar</button>}<Link to={closeTo}>Volver</Link></section></StoryOverlay>
- const [bg,fg,accent]=themes[slide.theme]||themes.dark
- return <StoryOverlay closeTo={closeTo} onStep={go}><section className="prw prw-story" style={{'--bg':bg,'--fg':fg,'--accent':accent}} onPointerDown={e=>{if(e.target.closest('button,a,input,label'))return;touch.current=e.clientX;}} onPointerUp={e=>{if(touch.current!==null){const dx=e.clientX-touch.current;if(Math.abs(dx)>45)go(dx<0?1:-1);touch.current=null}}} onPointerCancel={()=>{touch.current=null;}} onPointerLeave={()=>{touch.current=null;}}>
+ const [bg,fg,accent]=(isDirector?directorThemes[slide.theme]:null)||themes[slide.theme]||themes.dark
+ const premiumFeature=isDirector&&(slide.id==='intro'||slide.id.startsWith('director-'))
+ return <StoryOverlay closeTo={closeTo} onStep={go}><section className={'prw prw-story'+(isDirector?' prw-director-premium':'')} style={{'--bg':bg,'--fg':fg,'--accent':accent}} onPointerDown={e=>{if(e.target.closest('button,a,input,label'))return;touch.current=e.clientX;}} onPointerUp={e=>{if(touch.current!==null){const dx=e.clientX-touch.current;if(Math.abs(dx)>45)go(dx<0?1:-1);touch.current=null}}} onPointerCancel={()=>{touch.current=null;}} onPointerLeave={()=>{touch.current=null;}}>
+  {isDirector&&<style>{directorPremiumCss}</style>}
   <StoryAtmosphere/>
   <div className="prw-top"><img className="prw-logo" src="/logo.png" alt="Punta Rollers"/><div className="prw-top-label"><span>{isDirector?"DIRECTOR'S EDITION":'PR WRAPPED'}</span><strong>2026</strong></div><div className="prw-top-actions"><a className="prw-theme-link" href={WRAPPED_THEME_TRACK} target="_blank" rel="noopener noreferrer" aria-label="Escuchar Up & Down de Vengaboys en Spotify"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13M9 9l11-2"/><ellipse cx="6" cy="18" rx="3" ry="2.5"/><ellipse cx="17" cy="16" rx="3" ry="2.5"/></svg></a><Link to={closeTo} aria-label="Cerrar Wrapped" className="prw-close">✕</Link></div></div>
   <div className="prw-bars" aria-label={'Historia '+(index+1)+' de '+slides.length}>{slides.map((s,i)=><button key={s.id} aria-label={'Ir a historia '+(i+1)} aria-current={i===index?'step':undefined} onClick={()=>{setIndex(i);setBlob(null);generation.current++}}><i className={i<=index?'active':''}/></button>)}</div>
   {data.admin&&<details className="prw-admin-panel"><summary>Administración</summary><div className="prw-admin">{canDirector&&<button onClick={()=>{setDirectorEnabled(x=>!x);setDemo(false);setIndex(0);setBlob(null);setPhoto(false);generation.current++}}>{isDirector?'Ver mi Wrapped personal':"Director's Edition"}</button>}<button onClick={()=>{setDemo(x=>!x);setIndex(0);setBlob(null);setPhoto(false);generation.current++}}>{isDemo?'Ver mi resumen':'Demo ficticia'}</button><button disabled={busy} onClick={publish}>{data.published?'Pausar lanzamiento':'Programar lanzamiento'}</button></div></details>}
   {isDemo&&<p className="prw-demo">VISTA PREVIA · DATOS FICTICIOS</p>}
-  <div className={["prw-content",slide.humor?"prw-editorial":"",slide.oracleNumber?`prw-oracle prw-oracle-${slide.oracleNumber}`:"",slide.id==="flexion"?"prw-flexion":"",slide.song?"prw-music-content":""].filter(Boolean).join(" ")} key={slide.id}>
+  <div className={["prw-content",premiumFeature?"prw-director-feature":"",premiumFeature&&["director-roller-mindset","director-professor","director-own-timed"].includes(slide.id)?"prw-director-editorial":"",slide.humor?"prw-editorial":"",slide.oracleNumber?`prw-oracle prw-oracle-${slide.oracleNumber}`:"",slide.id==="flexion"?"prw-flexion":"",slide.song?"prw-music-content":""].filter(Boolean).join(" ")} key={slide.id}>
    {(slide.id==='intro'||slide.id==='director-profile')&&current.photo&&!isDemo&&<img className="prw-avatar" src={current.photo} alt="Tu foto de perfil" referrerPolicy="no-referrer" onError={e=>e.currentTarget.hidden=true}/>}
    {slide.oracleNumber?<div className="prw-oracle-heading"><span className="prw-oracle-eyebrow">LO QUE TUS PATINES DIRÍAN DE VOS · {slide.oracleNumber}/3</span><p className="prw-oracle-title">{slide.kicker}</p></div>:<p className="prw-kicker">{slide.kicker}</p>}
    {slide.song&&<MusicStory song={slide.song}/>}
