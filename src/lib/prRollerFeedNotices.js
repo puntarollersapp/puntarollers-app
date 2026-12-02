@@ -30,6 +30,7 @@ export function useRollerFeedNotices(profileId, countOnly=false){
   return {...(state.owner===profileId?state:{items:[],unread:0,status:'loading'}),mark,refresh}
 }
 export function rollerFeedTarget(kind,entityId){
+  if(kind==='pr_general_class_observation')return '/app/perfil#observaciones'
   if(kind==='pr_general_staff_post'&&entityId)return '/app/actividad?socialPost='+encodeURIComponent(entityId)
   if(kind==='pr_general_feedback_nov24')return '/app/voice'
   if(kind==='pr_general_poll_results_nov24')return '#rollerfeed-votaciones'
@@ -44,6 +45,7 @@ export function rollerFeedTarget(kind,entityId){
   return '#rollerfeed-novedades'
 }
 export function rollerFeedNoticeIcon(kind){
+  if(kind==='pr_general_class_observation')return '📝'
   if(kind==='pr_general_staff_post')return '📸'
   if(kind.includes('feedback')&&!kind.startsWith('training_'))return '💬'
   if(kind.startsWith('duo_'))return '🤝'
