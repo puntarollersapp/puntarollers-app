@@ -7,7 +7,7 @@ import PRWeather from '../components/PRWeather'
 import { DECEMBER_NAV_START } from '../lib/prDecemberNavigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import AppLayout, { OptionalExperienceBoundary } from '../layouts/AppLayout'
+import AppLayout, { OptionalExperienceBoundary, useDesktopEdition } from '../layouts/AppLayout'
 import { useAuth } from '../lib/auth'
 import {useProfileVisualRefresh} from '../lib/profileAccessories'
 import { supabase } from '../lib/supabase'
@@ -1718,7 +1718,13 @@ function ProfileAvatar({
   )
 }
 
-function TrainingCarousel({children,enabled,pausedExternally,resetKey}){
+function TrainingCarousel(props){
+  const {desktop}=useDesktopEdition()
+  if(desktop&&props.enabled)return <div className="rf-training-desktop-grid">{props.children}</div>
+  return <MobileTrainingCarousel {...props}/>
+}
+
+function MobileTrainingCarousel({children,enabled,pausedExternally,resetKey}){
   const rail=useRef(null),host=useRef(null),lastTouch=useRef(0)
   const [paused,setPaused]=useState(false),[index,setIndex]=useState(0),[onScreen,setOnScreen]=useState(false),[reduce,setReduce]=useState(false)
   const total=Array.isArray(children)?children.length:1
@@ -1726,10 +1732,10 @@ function TrainingCarousel({children,enabled,pausedExternally,resetKey}){
   useEffect(()=>{if(!enabled)return;const node=host.current;if(!node)return;if(typeof IntersectionObserver==='undefined'){setOnScreen(true);return}const observer=new IntersectionObserver(([entry])=>setOnScreen(entry.isIntersecting),{threshold:0.25});observer.observe(node);return()=>observer.disconnect()},[enabled])
   useEffect(()=>{rail.current?.scrollTo({left:0,behavior:'auto'});setIndex(0)},[resetKey,enabled])
   function current(){const node=rail.current;if(!node)return 0;const cards=Array.from(node.children);return cards.reduce((best,c,i)=>Math.abs(c.offsetLeft-node.scrollLeft)<Math.abs((cards[best]?.offsetLeft||0)-node.scrollLeft)?i:best,0)}
-  function go(direction){const node=rail.current;if(!node||total<2)return;const next=(current()+direction+total)%total;const target=node.children[next];if(target)node.scrollTo({left:target.offsetLeft,behavior:reduce?'auto':'smooth'})}
-  useEffect(()=>{if(!enabled||paused||pausedExternally||reduce||!onScreen||total<2)return;const timer=window.setInterval(()=>{const node=rail.current;if(!node||document.visibilityState!=='visible'||Date.now()-lastTouch.current<9000||node.matches(':hover')&&window.matchMedia('(hover:hover)').matches||node.contains(document.activeElement)||node.querySelector('textarea:focus,details[open],[data-rf-comments-open="true"]'))return;go(1)},5500);return()=>window.clearInterval(timer)},[enabled,paused,pausedExternally,reduce,onScreen,total])
+  function go(direction){const node=rail.current;if(!node||total<2||node.scrollWidth<=node.clientWidth+2)return;const next=(current()+direction+total)%total;const target=node.children[next];if(target)node.scrollTo({left:target.offsetLeft,behavior:reduce?'auto':'smooth'})}
+  useEffect(()=>{if(!enabled||paused||pausedExternally||reduce||!onScreen||total<2)return;const timer=window.setInterval(()=>{const node=rail.current;if(!node||node.scrollWidth<=node.clientWidth+2||document.visibilityState!=='visible'||Date.now()-lastTouch.current<9000||node.matches(':hover')&&window.matchMedia('(hover:hover)').matches||node.contains(document.activeElement)||node.querySelector('textarea:focus,details[open],[data-rf-comments-open="true"]'))return;go(1)},5500);return()=>window.clearInterval(timer)},[enabled,paused,pausedExternally,reduce,onScreen,total])
   if(!enabled)return <div className="space-y-4">{children}</div>
-  return <div ref={host} className="rf-training-carousel"><div className="flex items-center justify-between gap-2 pb-2"><span className="text-[11px] text-white/55">Deslizá para ver más entrenamientos</span><div className="flex items-center gap-1">{total>1&&<><button type="button" className="rf-carousel-control" aria-label="Anterior" onClick={()=>{lastTouch.current=Date.now();go(-1)}}>‹</button><button type="button" className="rf-carousel-control" aria-label={paused?'Reanudar carrusel':'Pausar carrusel'} aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused?'▶':'Ⅱ'}</button><button type="button" className="rf-carousel-control" aria-label="Siguiente" onClick={()=>{lastTouch.current=Date.now();go(1)}}>›</button></>}</div></div><div ref={rail} className="rf-training-rail" onScroll={()=>setIndex(current())} onPointerDown={()=>{lastTouch.current=Date.now()}} onTouchStart={()=>{lastTouch.current=Date.now()}} onKeyDown={()=>{lastTouch.current=Date.now()}}>{children}</div>{total>1&&<div className="mt-2 flex items-center justify-center gap-2"><div className="h-1 w-20 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#FF3979] transition-all" style={{width:((index+1)/total*100)+'%'}}/></div><span className="text-[10px] tabular-nums text-white/55">{index+1} / {total}</span></div>}</div>
+  return <div ref={host} className="rf-training-carousel"><div className="rf-training-carousel-toolbar flex items-center justify-between gap-2 pb-2"><span className="text-[11px] text-white/55">Deslizá para ver más entrenamientos</span><div className="flex items-center gap-1">{total>1&&<><button type="button" className="rf-carousel-control" aria-label="Anterior" onClick={()=>{lastTouch.current=Date.now();go(-1)}}>‹</button><button type="button" className="rf-carousel-control" aria-label={paused?'Reanudar carrusel':'Pausar carrusel'} aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused?'▶':'Ⅱ'}</button><button type="button" className="rf-carousel-control" aria-label="Siguiente" onClick={()=>{lastTouch.current=Date.now();go(1)}}>›</button></>}</div></div><div ref={rail} className="rf-training-rail" onScroll={()=>setIndex(current())} onPointerDown={()=>{lastTouch.current=Date.now()}} onTouchStart={()=>{lastTouch.current=Date.now()}} onKeyDown={()=>{lastTouch.current=Date.now()}}>{children}</div>{total>1&&<div className="rf-training-carousel-progress mt-2 flex items-center justify-center gap-2"><div className="h-1 w-20 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#FF3979] transition-all" style={{width:((index+1)/total*100)+'%'}}/></div><span className="text-[10px] tabular-nums text-white/55">{index+1} / {total}</span></div>}</div>
 }
 
 function TrainingCard({

@@ -21,13 +21,13 @@ export function CollectiblesBanner({user}) {
  if(!allowed)return null
  return <Link to="/app/cartas" className="prc-banner group" aria-label="Abrir álbum PR Collectibles"><CollectiblesFan/><div className="prc-banner-copy"><p className="prc-eyebrow"><span/> COLECCIÓN 001 · ÁLBUM DIGITAL</p><h2 className="prc-wordmark font-display"><span>PR</span><span>COLLECTIBLES</span></h2><p>Desbloqueá tus logros. Coleccioná tu historia.</p><span className="prc-banner-action">Abrir mi álbum <span aria-hidden="true">↗</span></span></div></Link>
 }
-export function PRSideShortcut({user}) {
+export function PRSideShortcut({user,desktop=false}) {
  const allowed=useCardsAccess(user)
  const {pathname}=useLocation()
  const visible=pathname.startsWith('/app/')&&!/^\/app\/(?:rollermap|mensajes|comunidad)(?:\/|$)/.test(pathname)
  if(!visible||typeof document==='undefined')return null
  if(allowed){
-   if(pathname.startsWith('/app/cartas'))return null
+   if(desktop||pathname.startsWith('/app/cartas'))return null
    return createPortal(<Link to="/app/cartas" className="prc-side" aria-label="Abrir mi álbum PR Collectibles"><span className="prc-side-card"><img src={root+'PR-BACK.png'} alt="" draggable="false" decoding="async"/><span className="prc-side-sheen"/></span></Link>,document.body)
  }
  if(Date.now()>=DECEMBER_NAV_START||pathname==='/app/conversometro')return null
