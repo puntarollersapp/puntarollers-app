@@ -1,4 +1,6 @@
 import {useEffect,useRef,useState} from 'react'
+import PRGoSetupGuide from './PRGoSetupGuide'
+import {diagnosticError,diagnosticRequest,runDiagnosticChecks,validReadiness} from './pr-go-diagnostic.mjs'
 const modules=[
  ['home','CENTRAL','Resumen','Control de preparación','grid'],
  ['items','GODEX','Colección 001','Diseños y fichas','gem'],
@@ -21,25 +23,78 @@ export function PRGoOverview({catalog,items,products,count,back,preparedCount,on
  const complete=items.filter(r=>r.entry.description?.trim()).length,locations=items.filter(r=>r.entry.location).length,refs=items.filter(r=>r.entry.referenceImageKey).length,productArt=products.filter(r=>r.entry.imageKey).length
  const metrics=[['Diseños de colección',count+Number(back),51,'items'],['Descripciones de Items',complete,50,'items'],['Ubicaciones registradas',locations,50,'planning'],['Fotos de referencia',refs,50,'planning'],['Items preparados',preparedCount,50,'planning'],['Imágenes de premios',productArt,products.length||17,'store'],['Descripciones de premios',products.filter(r=>r.entry.description?.trim()).length,products.length||17,'store']]
  return <div className="prgcc-overview"><section className="prgcc-mission"><div><p className="prgcc-kicker">MISSION CONTROL / 2027</p><h2>El juego empieza acá.</h2><p>Prepará tu mundo, armá la colección y diseñá las experiencias de la temporada. Todo queda guardado en el espacio privado de preparación.</p><div className="prgcc-mission-actions"><button className="prgcc-primary" onClick={()=>onChange('items')} disabled={loading}>Abrir GoDex <span aria-hidden="true">›</span></button><button onClick={()=>onChange('connection')}>Comprobar conexión</button></div></div><div className="prgcc-mission-orbit" aria-hidden="true"><span>001</span><small>COLLECTION</small><div className="prgcc-orbit-ring"/><img src="/prgo-art/wheel.webp" alt="" loading="lazy"/></div></section>
+ <PRGoSetupGuide catalog={catalog} onChange={onChange}/>
  <section className="prgcc-panel"><div className="prgcc-head"><div><p className="prgcc-kicker">PREPARACIÓN REAL</p><h3>Estado de la colección</h3><p>Indicadores de tus registros guardados, no de capturas de jugadores.</p></div></div><div className="prgcc-mission-metrics">{metrics.map(([label,value,total,id])=><button key={label} type="button" onClick={()=>onChange(id)}><span>{label}</span><strong>{catalog?value:'—'}<small> / {total}</small></strong><progress max={total} value={catalog?value:0}/><small>{catalog?Math.round(value/total*100)+'% preparado':'Sin datos verificados'} · Ver módulo ›</small></button>)}</div></section>
  <section className="prgcc-panel"><div className="prgcc-head"><div><p className="prgcc-kicker">RECOMPENSAS / REGLAS APROBADAS</p><h3>Rarezas GoDex</h3><p>Los multiplicadores se aplicarán solo al activar un Power Up en el juego integrado.</p></div></div><div className="prgcc-rarity-strip">{[['common','Común',18,50,'Permanente'],['rare','Raro',12,150,'Permanente'],['epic','Épico',10,350,'48 h · XP ×2'],['legendary','Legendario',6,750,'12 h · XP ×2 / Coins ×1,5'],['mythic','Mítico',4,1500,'2 h · XP ×2 / Coins ×2']].map(([rarity,name,n,xp,d])=><article key={rarity} data-rarity={rarity}><small>{n} ITEMS</small><strong>{name}</strong><b>{xp.toLocaleString('es-UY')} XP</b><span>{d}</span></article>)}</div></section>
  <section className="prgcc-panel prgcc-release-note"><div className="prgcc-head"><div><p className="prgcc-kicker">PREPARACIÓN → JUEGO</p><h3>Conexión con la aplicación</h3><p>Podés cargar ahora. La publicación requiere el contrato de juego y una validación de integración; no se activa al guardar.</p></div><button onClick={()=>onChange('connection')}>Ver estado ›</button></div></section></div>
 }
-export function PRGoConnectionPanel({call,errorText,catalog:currentCatalog,onEdit}){
+export function PRGoConnectionPanel({call,catalog:currentCatalog,onEdit}){
  const [checks,setChecks]=useState([]),[busy,setBusy]=useState(false),[stamp,setStamp]=useState(null),[readiness,setReadiness]=useState(null),[scope,setScope]=useState('items'),[onlyMissing,setOnlyMissing]=useState(true)
- const live=useRef(true),lock=useRef(false)
- useEffect(()=>{live.current=true;return()=>{live.current=false}},[])
- async function run(){if(lock.current)return;lock.current=true;setBusy(true);setStamp(null);setReadiness(null);const results=[];const add=(name,ok,detail)=>{results.push({name,ok,detail});if(live.current)setChecks([...results])};setChecks([])
- try{let catalog=null
- try{catalog=await call('/catalog',{action:'list'});const ids=catalog.rows.map(r=>r.id),items=catalog.rows.filter(r=>r.kind==='item'),products=catalog.rows.filter(r=>r.kind==='product');const ok=items.length===50&&products.length===17&&ids.length===new Set(ids).size&&catalog.back?.id==='PR-ITEMS-BACK';add('Sesión administrativa y catálogo',ok,items.length+' Items · '+products.length+' premios · '+(ok?'identificadores únicos':'revisar estructura'))}catch(e){add('Sesión administrativa y catálogo',false,errorText(e))}
- try{const a=await call('/audit',{action:'integrity'});add('Integridad de almacenamiento',a.bucket_private===true&&a.current_missing===0,(a.bucket_private?'Privado':'Privacidad no confirmada')+' · '+a.current_missing+' vínculos sin archivo · '+a.unclassified_objects+' por revisar')}catch(e){add('Integridad de almacenamiento',false,errorText(e))}
- try{const d=await call('/summary',{action:'read'});add('Lectura del entorno de pruebas',d.snapshot_exists===true,d.snapshot_exists?d.players+' perfiles registrados · revisión '+d.revision:'Sin instantánea del juego')}catch(e){add('Lectura del entorno de pruebas',false,errorText(e))}
- try{const p=await call('/campaigns',{action:'list'});add('Planes de eventos y tesoros',Array.isArray(p),Array.isArray(p)?p.length+' planes consultados':'Respuesta inválida')}catch(e){add('Planes de eventos y tesoros',false,errorText(e))}
- try{const d=await call('/readiness',{action:'read'});if(live.current)setReadiness(d);add('Compatibilidad con el catálogo oficial',d.catalogCompatible===true,d.items.total+' Items · '+d.products.total+' premios · '+d.issues.length+' diferencias de identidad o restricciones');add('Preparación para la integración',d.items.ready===d.items.total&&d.products.ready===d.products.total?true:null,d.items.ready+'/'+d.items.total+' Items y '+d.products.ready+'/'+d.products.total+' premios con datos completos. Publicación no autorizada.')}catch(e){add('Compatibilidad con el catálogo oficial',false,errorText(e))}
- try{const s=await call('/backup',{action:'snapshot'});add('Respaldo consistente de metadatos',s.rows?.length===67&&s.back?.id==='PR-ITEMS-BACK'&&Array.isArray(s.campaignPlans)&&['zone','notification','release'].every(k=>Array.isArray(s.preparation?.[k])),(s.rows?.length??0)+' registros · incluye nuevos módulos')}catch(e){add('Respaldo consistente de metadatos',false,errorText(e))}
- const sample=catalog?.rows.find(r=>r.entry?.imageKey);if(sample){try{const p=await call('/preview',{id:sample.id,slot:'front',revision:sample.revision});const u=new URL(p.url);if(u.protocol!=='https:'||u.hostname!=='nvrapvbbenyojkjgxfkj.supabase.co'||!u.pathname.startsWith('/storage/v1/object/sign/prgo-catalog-art/'))throw Error('URL de imagen no válida');const r=await fetch(u.href,{method:'GET',headers:{Range:'bytes=0-7'},credentials:'omit',cache:'no-store',redirect:'error'});if(!r.ok)throw Error('HTTP '+r.status);const reader=r.body?.getReader();if(!reader)throw Error('Sin datos de imagen');let bytes=[];try{while(bytes.length<8){const {value,done}=await reader.read();if(done)break;bytes.push(...value.slice(0,8-bytes.length))}}finally{await reader.cancel().catch(()=>{})}const ok=bytes.join(',')==='137,80,78,71,13,10,26,10';add('Recuperación de una imagen guardada',ok,ok?'PNG verificado: '+sample.id:'Formato no reconocido')}catch(e){add('Recuperación de una imagen guardada',false,errorText(e))}}else add('Recuperación de una imagen guardada',null,'Pendiente: cargá primero un diseño oficial.')
- if(live.current)setStamp(new Date().toISOString())
- }finally{lock.current=false;if(live.current)setBusy(false)}}
+ const live=useRef(true),active=useRef(null)
+ useEffect(()=>{live.current=true;return()=>{live.current=false;active.current?.abort()}},[])
+ async function run(){
+  if(active.current)return
+  const controller=new AbortController(),signal=controller.signal
+  active.current=controller
+  const current=()=>live.current&&!signal.aborted
+  const add=(name,ok,detail)=>{if(current())setChecks(previous=>[...previous,{name,ok,detail}])}
+  const read=(path,body)=>diagnosticRequest(call,path,body,signal)
+  const check=(name,fn)=>async catalog=>{
+   try{await fn(catalog)}catch(e){add(name,false,diagnosticError(e))}
+  }
+  setBusy(true);setStamp(null);setReadiness(null);setChecks([])
+  try{
+   await runDiagnosticChecks({signal,session:async()=>{
+    const name='Sesión administrativa y catálogo'
+    try{
+     const catalog=await read('/catalog',{action:'list'})
+     if(!Array.isArray(catalog?.rows)||catalog.rows.some(row=>!row||typeof row.id!=='string'))throw Error('invalid_catalog')
+     const ids=catalog.rows.map(r=>r.id),items=catalog.rows.filter(r=>r.kind==='item'),products=catalog.rows.filter(r=>r.kind==='product')
+     const ok=items.length===50&&products.length===17&&ids.length===67&&ids.length===new Set(ids).size&&catalog.back?.id==='PR-ITEMS-BACK'
+     add(name,ok,items.length+' Items · '+products.length+' premios · '+(ok?'identificadores únicos':'revisar estructura'))
+     return catalog
+    }catch(e){add(name,false,diagnosticError(e));throw e}
+   },checks:[
+    check('Integridad de almacenamiento',async()=>{const a=await read('/audit',{action:'integrity'});add('Integridad de almacenamiento',a.bucket_private===true&&a.current_missing===0,(a.bucket_private?'Privado':'Privacidad no confirmada')+' · '+a.current_missing+' vínculos sin archivo · '+a.unclassified_objects+' por revisar')}),
+    check('Lectura del entorno de pruebas',async()=>{
+     const d=await read('/summary',{action:'read'})
+     if(typeof d.snapshot_exists!=='boolean')throw Error('invalid_summary')
+     const beta=d.snapshot_exists===true,mobile=d.gym_snapshots?.['test-mobile-outings-20261130']?.snapshot_exists
+     add('Lectura del entorno de pruebas',beta&&mobile===true?true:null,'Beta: '+(beta?'disponible':'sin instantánea')+' · Móvil: '+(mobile===true?'disponible':'sin instantánea confirmada'))
+    }),
+    check('Planes de eventos y tesoros',async()=>{const p=await read('/campaigns',{action:'list'});add('Planes de eventos y tesoros',Array.isArray(p),Array.isArray(p)?p.length+' planes consultados':'Respuesta inválida')}),
+    check('Compatibilidad con el catálogo oficial',async()=>{
+     const d=await read('/readiness',{action:'read'})
+     if(!validReadiness(d))throw Error('invalid_readiness')
+     if(current())setReadiness(d)
+     add('Compatibilidad con el catálogo oficial',d.catalogCompatible===true,d.items.total+' Items · '+d.products.total+' premios · '+d.issues.length+' diferencias de identidad o restricciones')
+     add('Preparación para la integración',d.catalogCompatible===true&&d.items.total===50&&d.products.total===17&&d.items.ready===50&&d.products.ready===17?true:null,d.items.ready+'/'+d.items.total+' Items y '+d.products.ready+'/'+d.products.total+' premios con datos completos. Publicación no autorizada.')
+    }),
+    check('Respaldo consistente de metadatos',async()=>{const s=await read('/backup',{action:'snapshot'});add('Respaldo consistente de metadatos',s.rows?.length===67&&s.back?.id==='PR-ITEMS-BACK'&&Array.isArray(s.campaignPlans)&&['zone','notification','release'].every(k=>Array.isArray(s.preparation?.[k])),(s.rows?.length??0)+' registros · incluye nuevos módulos')}),
+    check('Recuperación de una imagen guardada',async catalog=>{
+     const name='Recuperación de una imagen guardada'
+     const sample=catalog.rows.find(r=>r.entry?.imageKey)
+     if(!sample){add(name,null,'Pendiente: cargá primero un diseño oficial.');return}
+     const p=await read('/preview',{id:sample.id,slot:'front',revision:sample.revision})
+     const u=new URL(p.url)
+     if(u.protocol!=='https:'||u.hostname!=='nvrapvbbenyojkjgxfkj.supabase.co'||!u.pathname.startsWith('/storage/v1/object/sign/prgo-catalog-art/'))throw Error('invalid_artwork_url')
+     const signature=await diagnosticRequest(async (_url,_body,{signal})=>{
+      const r=await fetch(u.href,{method:'GET',headers:{Range:'bytes=0-7'},credentials:'omit',cache:'no-store',redirect:'error',signal})
+      if(!r.ok)throw Error('artwork_unavailable')
+      const reader=r.body?.getReader()
+      if(!reader)throw Error('artwork_unavailable')
+      const bytes=[]
+      try{while(bytes.length<8){const {value,done}=await reader.read();if(done)break;bytes.push(...value.slice(0,8-bytes.length))}}
+      finally{await reader.cancel().catch(()=>{})}
+      return bytes.join(',')
+     },null,null,signal)
+     const ok=signature==='137,80,78,71,13,10,26,10'
+     add(name,ok,ok?'Firma PNG verificada: '+sample.id+' · no equivale a un respaldo completo.':'Formato no reconocido')
+    }),
+   ]})
+   if(current())setStamp(new Date().toISOString())
+  }finally{active.current=null;if(current())setBusy(false)}
+ }
  function report(){const b=new Blob([JSON.stringify({format:'prgo-admin-diagnostics-v1',timestamp:stamp,checks},null,2)],{type:'application/json'});const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='PR-GO-diagnostico-'+stamp.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1200)}
- return <section className="prgcc-panel"><div className="prgcc-head"><div><p className="prgcc-kicker">LINK / DIAGNÓSTICO</p><h3>Comprobación de conexión</h3><p>Prueba desde tu sesión real. Solo lectura; no publica, no carga archivos ni cambia saldos. Sin comprobaciones automáticas en segundo plano.</p></div><button className="prgcc-primary" disabled={busy} onClick={run}>{busy?'Comprobando…':'Comprobar ahora'}</button></div><div className="prgcc-check-grid">{checks.map(c=><article key={c.name} data-state={c.ok===null?'pending':c.ok?'ok':'error'}><span>{c.ok===null?'○':c.ok?'✓':'!'}</span><div><strong>{c.name}</strong><small>{c.detail}</small></div></article>)}</div>{stamp&&<div className="prgcc-actions"><small>Última comprobación: {new Date(stamp).toLocaleString('es-UY',{timeZone:'America/Montevideo'})}</small><button disabled={busy} onClick={report}>Descargar diagnóstico</button></div>}{readiness&&<div className="prgcc-editor-block"><p className="prgcc-kicker">CHECKLIST / DATOS DEL SERVIDOR</p><h3>Qué falta cargar</h3><p>Resultado de la última comprobación, no se actualiza en segundo plano. Volvé a comprobar después de editar una ficha.</p><div className="prgcc-actions"><button className={scope==='items'?'prgcc-primary':''} onClick={()=>setScope('items')}>Items · {readiness.items.ready}/{readiness.items.total}</button><button className={scope==='products'?'prgcc-primary':''} onClick={()=>setScope('products')}>Premios · {readiness.products.ready}/{readiness.products.total}</button><label><input type="checkbox" checked={onlyMissing} onChange={e=>setOnlyMissing(e.target.checked)}/> Solo incompletos</label></div>{readiness.issues.length>0&&<p className="prgcc-error">{readiness.issues.length} diferencias de identidad o restricciones. Requieren revisión técnica.</p>}<div className="prgcc-list">{readiness[scope].records.filter(r=>!onlyMissing||!r.ready).map(r=>{const row=currentCatalog?.rows?.find(x=>x.id===r.id),labels={official_record:'Identidad o restricciones',record:'Registro ausente',name:'Nombre',description:'Descripción',front:'Diseño PNG',back:'Reverso universal',location:'Ubicación',location_confirmed:'Confirmar ubicación',reference:'Foto del lugar',hint:'Pista',schedule:'Ventana válida',price:'Precio',stock:'Stock mayor a cero',cost:'Coste real'};return <article key={r.id}><div><small>{r.id}</small><strong>{row?.entry.name||r.id}</strong><small>{r.ready?'Datos preparados':r.missing.map(k=>labels[k]||k).join(' · ')}</small></div><button disabled={!row||busy} onClick={()=>onEdit(row)}>Abrir ficha</button></article>})}</div><p>La disponibilidad de archivos se comprueba aparte en Auditoría. Esta lista no autoriza publicar.</p></div>}<div className="prgcc-explainer"><strong>Esto no verifica el juego publicado</strong><p>Una comprobación exitosa confirma que tu sesión consulta los registros de preparación. La sincronización de la APK, capturas, canjes y publicación se validan por separado.</p></div></section>
+ return <section className="prgcc-panel"><div className="prgcc-head"><div><p className="prgcc-kicker">LINK / DIAGNÓSTICO</p><h3>Comprobación de conexión</h3><p>Prueba desde tu sesión real. Solo lectura; no publica, no carga archivos ni cambia saldos. Sin comprobaciones automáticas en segundo plano.</p></div><button className="prgcc-primary" disabled={busy} onClick={run}>{busy?'Comprobando…':'Comprobar ahora'}</button></div><div className="prgcc-check-grid" aria-live="polite">{checks.map(c=><article key={c.name} data-state={c.ok===null?'pending':c.ok?'ok':'error'}><span>{c.ok===null?'○':c.ok?'✓':'!'}</span><div><strong>{c.name}</strong><small>{c.detail}</small></div></article>)}</div>{stamp&&<div className="prgcc-actions"><small>Última comprobación: {new Date(stamp).toLocaleString('es-UY',{timeZone:'America/Montevideo'})}</small><button disabled={busy} onClick={report}>Descargar diagnóstico</button></div>}{readiness&&<div className="prgcc-editor-block"><p className="prgcc-kicker">CHECKLIST / DATOS DEL SERVIDOR</p><h3>Qué falta cargar</h3><p>Resultado de la última comprobación, no se actualiza en segundo plano. Volvé a comprobar después de editar una ficha.</p><div className="prgcc-actions"><button className={scope==='items'?'prgcc-primary':''} onClick={()=>setScope('items')}>Items · {readiness.items.ready}/{readiness.items.total}</button><button className={scope==='products'?'prgcc-primary':''} onClick={()=>setScope('products')}>Premios · {readiness.products.ready}/{readiness.products.total}</button><label><input type="checkbox" checked={onlyMissing} onChange={e=>setOnlyMissing(e.target.checked)}/> Solo incompletos</label></div>{readiness.issues.length>0&&<p className="prgcc-error">{readiness.issues.length} diferencias de identidad o restricciones. Requieren revisión técnica.</p>}<div className="prgcc-list">{readiness[scope].records.filter(r=>!onlyMissing||!r.ready).map(r=>{const row=currentCatalog?.rows?.find(x=>x.id===r.id),labels={official_record:'Identidad o restricciones',record:'Registro ausente',name:'Nombre',description:'Descripción',front:'Diseño PNG',back:'Reverso universal',location:'Ubicación',location_confirmed:'Confirmar ubicación',reference:'Foto del lugar',hint:'Pista',schedule:'Ventana válida',price:'Precio',stock:'Stock mayor a cero',cost:'Coste real'};return <article key={r.id}><div><small>{r.id}</small><strong>{row?.entry.name||r.id}</strong><small>{r.ready?'Datos preparados':r.missing.map(k=>labels[k]||k).join(' · ')}</small></div><button disabled={!row||busy} onClick={()=>onEdit(row)}>Abrir ficha</button></article>})}</div><p>La disponibilidad de archivos se comprueba aparte en Auditoría. Esta lista no autoriza publicar.</p></div>}<div className="prgcc-explainer"><strong>Esto no verifica el juego publicado</strong><p>Una comprobación exitosa confirma que tu sesión consulta los registros de preparación. La sincronización de la APK, capturas, canjes y publicación se validan por separado.</p></div></section>
 }
