@@ -1,0 +1,14 @@
+# Contrato propuesto v0 · no desplegado
+
+## Vínculo y SCHOOL
+Operaciones propuestas: iniciar vínculo, callback autenticado en servidor, consultar estado de la propia integración y desvincular. No fijar URLs públicas o registros de proveedor hasta coordinar. El sujeto a vincular proviene de ambos tokens verificados, no de email, nombre, UUID libre, metadata editable ni parámetros del cliente. Consentimiento separado para perfil opcional y envío de actividades. Sin coordenadas, pagos, documentación, foto o nombre por defecto.
+
+Evaluador SCHOOL servidor: separar pertenencia, elegibilidad adulta y derecho efectivo; modelar estado/fecha de comprobación, expiración si conocida y motivo técnico no sensible. Auditar perfil, rol, verificación, excepciones y modalidades admitidas, cuponeras vigentes, Tesorería y zona America/Montevideo. Aplicar precedencias tras validar con fixtures; no copiar una política de un módulo y declararla equivalente. Eventos firmados, reintentos e idempotencia son fase posterior; una reevaluación del estado de origen debe dominar mensajes atrasados. Link activo no prueba SCHOOL; una caída no amplía el acceso. No revocar fuentes comerciales, promocionales o FOUNDER al cambiar SCHOOL.
+
+## Actividad shadow
+Contrato del proveedor por acordar con Newly. Propuesta fuente estable pr_move; clave (vínculo verificado, id de actividad upstream). Una revisión monotónica y escritura condicional evitan cambios atrasados. Mismo id + revisión + payload válido significa reintento; mismo id/revisión con contenido distinto es conflicto. Tombstone versionado, nunca ausencia local = borrado. Usar unidades explícitas: metros enteros, tiempos en segundos, instantes ISO, zona IANA, modo/disciplina, tiempos activo/en movimiento/pausa, velocidad y calidad calculadas/indicadas, versión del algoritmo. El primer perfil de pruebas acepta un subconjunto conservador y rechaza campos extra. Ingestión no significa evidencia GPS validada. Sin rutas, pesos, notas ni fotos en shadow.
+
+Cross-source: no deduplicar por email. Buscar candidatos por alumno canónico, intervalos, duración y distancia; las coincidencias aproximadas se anotan sin borrar. Un operador/política elegible define una actividad canónica para un ledger de acreditaciones por consumidor/regla. Mantener ambas fuentes visibles en auditoría; una corrección requiere reevaluar canonicidad sin duplicar deberes, km, récords ni recompensas. Indoor, estimadas y manuales no equivalen a verificada GPS. RollerFeed solo por acción voluntaria. No integrar PR GO en esta fase.
+
+## Qué no hace shadow
+No toca pr_activities, triggers de Strava, perfiles, PR Training, Wrapped, insignias, premios ni producción. Nada en la rama es endpoint autorizado de producción. Antes de una API real: persistencia atómica, autorización por operación, revisión de contrato con Newly, límites, observabilidad y prueba de revocación.
