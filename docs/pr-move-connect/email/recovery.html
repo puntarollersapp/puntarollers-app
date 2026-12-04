@@ -1,0 +1,25 @@
+{{ $locale := "" }}{{ with .Data }}{{ $locale = or (index . "locale") "" }}{{ end }}<!doctype html>
+<html lang="{{ if or (eq $locale "es") (eq $locale "es-UY") (eq $locale "es-419") }}es{{ else if or (eq $locale "pt") (eq $locale "pt-BR") (eq $locale "pt-PT") }}pt{{ else }}en{{ end }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PR MOVE</title></head>
+<body style="margin:0;padding:24px 12px;background:#EEF3F7;font-family:Arial,sans-serif;font-size:16px;line-height:1.55;">
+<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;border-radius:16px;background:#101C2A;">
+<tr><td style="padding:28px;">
+<p style="color:#66E9FF;font-size:16px;letter-spacing:2px;font-weight:700;margin:0 0 18px;">PR MOVE</p>
+{{ if or (eq $locale "es") (eq $locale "es-UY") (eq $locale "es-419") }}
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.22;color:#F5FAFF;">Restablecé tu contraseña</h1>
+<p style="margin:0 0 24px;color:#E2ECF5;">Recibimos una solicitud para cambiar tu contraseña de PR MOVE. Abrí el enlace si fuiste vos.</p>
+<p style="margin:0 0 24px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 19px;border-radius:9px;background:#66E9FF;color:#071221;text-decoration:underline;font-weight:700;">Restablecer contraseña</a></p>
+<p style="margin:0;color:#BDD0E0;font-size:14px;">Si no lo solicitaste, no hagas clic. Tu contraseña no cambia por recibir este correo.</p>
+{{ else if or (eq $locale "pt") (eq $locale "pt-BR") (eq $locale "pt-PT") }}
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.22;color:#F5FAFF;">Redefina sua senha</h1>
+<p style="margin:0 0 24px;color:#E2ECF5;">Recebemos uma solicitação para redefinir sua senha do PR MOVE. Abra o link se foi você quem pediu.</p>
+<p style="margin:0 0 24px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 19px;border-radius:9px;background:#66E9FF;color:#071221;text-decoration:underline;font-weight:700;">Redefinir senha</a></p>
+<p style="margin:0;color:#BDD0E0;font-size:14px;">Se você não fez a solicitação, não clique. Receber este e-mail não altera sua senha.</p>
+{{ else }}
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.22;color:#F5FAFF;">Reset your password</h1>
+<p style="margin:0 0 24px;color:#E2ECF5;">We received a request to reset your PR MOVE password. Open the link if you made this request.</p>
+<p style="margin:0 0 24px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 19px;border-radius:9px;background:#66E9FF;color:#071221;text-decoration:underline;font-weight:700;">Reset password</a></p>
+<p style="margin:0;color:#BDD0E0;font-size:14px;">If you didn’t request this, don’t click. Receiving this email does not change your password.</p>
+{{ end }}
+<p lang="en" style="margin:24px 0 0;padding-top:14px;border-top:1px solid #547087;color:#BDD0E0;font-size:12px;">BUILT FOR SKATERS.</p>
+</td></tr></table></body></html>
