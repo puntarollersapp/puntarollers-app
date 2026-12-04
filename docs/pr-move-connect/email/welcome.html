@@ -1,0 +1,22 @@
+{{ $locale := "" }}{{ with .Data }}{{ $locale = or (index . "locale") "" }}{{ end }}<!doctype html>
+<html lang="{{ if or (eq $locale "es") (eq $locale "es-UY") (eq $locale "es-419") }}es{{ else if or (eq $locale "pt") (eq $locale "pt-BR") (eq $locale "pt-PT") }}pt{{ else }}en{{ end }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PR MOVE</title></head>
+<body style="margin:0;padding:24px 12px;background:#EEF3F7;font-family:Arial,sans-serif;font-size:16px;line-height:1.55;">
+<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;border-radius:16px;background:#101C2A;">
+<tr><td style="padding:28px;">
+<p style="color:#66E9FF;font-size:16px;letter-spacing:2px;font-weight:700;margin:0 0 18px;">PR MOVE</p>
+{{ if or (eq $locale "es") (eq $locale "es-UY") (eq $locale "es-419") }}
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.22;color:#F5FAFF;">Ya podés salir a rodar</h1>
+<p style="margin:0 0 24px;color:#E2ECF5;">Tu cuenta PR MOVE está activa. Abrí la app para registrar tu primera sesión de patinaje y volver a verla en tu historial.</p>
+<p style="margin:0;color:#BDD0E0;font-size:14px;">Tus recorridos no se publican automáticamente. Vos decidís qué compartir.</p>
+{{ else if or (eq $locale "pt") (eq $locale "pt-BR") (eq $locale "pt-PT") }}
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.22;color:#F5FAFF;">Bora patinar</h1>
+<p style="margin:0 0 24px;color:#E2ECF5;">Sua conta no PR MOVE está ativa. Abra o app para registrar sua primeira sessão de patinação e encontrá-la no seu histórico.</p>
+<p style="margin:0;color:#BDD0E0;font-size:14px;">Seus trajetos não são publicados automaticamente. Você decide o que compartilhar.</p>
+{{ else }}
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.22;color:#F5FAFF;">Ready to roll</h1>
+<p style="margin:0 0 24px;color:#E2ECF5;">Your PR MOVE account is active. Open the app to record your first skating session and find it again in your history.</p>
+<p style="margin:0;color:#BDD0E0;font-size:14px;">Your routes aren’t posted automatically. You decide what to share.</p>
+{{ end }}
+<p lang="en" style="margin:24px 0 0;padding-top:14px;border-top:1px solid #547087;color:#BDD0E0;font-size:12px;">BUILT FOR SKATERS.</p>
+</td></tr></table></body></html>
