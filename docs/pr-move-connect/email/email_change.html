@@ -1,0 +1,25 @@
+{{ $locale := "" }}{{ with .Data }}{{ $locale = or (index . "locale") "" }}{{ end }}<!doctype html>
+<html lang="{{ if or (eq $locale "es") (eq $locale "es-UY") (eq $locale "es-419") }}es{{ else if or (eq $locale "pt") (eq $locale "pt-BR") (eq $locale "pt-PT") }}pt{{ else }}en{{ end }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PR MOVE</title></head>
+<body style="margin:0;padding:24px 12px;background:#EEF3F7;font-family:Arial,sans-serif;font-size:16px;line-height:1.55;">
+<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;border-radius:16px;background:#101C2A;">
+<tr><td style="padding:28px;">
+<p style="color:#66E9FF;font-size:16px;letter-spacing:2px;font-weight:700;margin:0 0 18px;">PR MOVE</p>
+{{ if or (eq $locale "es") (eq $locale "es-UY") (eq $locale "es-419") }}
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.22;color:#F5FAFF;">Confirmá el cambio de correo</h1>
+<p style="margin:0 0 24px;color:#E2ECF5;">Hay una solicitud para actualizar el correo de tu cuenta PR MOVE. Si la hiciste vos, confirmá desde este mensaje y seguí las indicaciones de la app.</p>
+<p style="margin:0 0 24px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 19px;border-radius:9px;background:#66E9FF;color:#071221;text-decoration:underline;font-weight:700;">Confirmar cambio</a></p>
+<p style="margin:0;color:#BDD0E0;font-size:14px;">Si no lo solicitaste, no hagas clic y revisá la seguridad de tu cuenta.</p>
+{{ else if or (eq $locale "pt") (eq $locale "pt-BR") (eq $locale "pt-PT") }}
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.22;color:#F5FAFF;">Confirme a troca de e-mail</h1>
+<p style="margin:0 0 24px;color:#E2ECF5;">Recebemos uma solicitação para mudar o e-mail da sua conta no PR MOVE. Se foi você quem pediu, confirme a partir desta mensagem e siga as instruções do app.</p>
+<p style="margin:0 0 24px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 19px;border-radius:9px;background:#66E9FF;color:#071221;text-decoration:underline;font-weight:700;">Confirmar alteração</a></p>
+<p style="margin:0;color:#BDD0E0;font-size:14px;">Se você não fez a solicitação, não clique e verifique a segurança da sua conta.</p>
+{{ else }}
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.22;color:#F5FAFF;">Confirm your email change</h1>
+<p style="margin:0 0 24px;color:#E2ECF5;">There’s a request to update the email on your PR MOVE account. If you made it, confirm from this message and follow the instructions in the app.</p>
+<p style="margin:0 0 24px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 19px;border-radius:9px;background:#66E9FF;color:#071221;text-decoration:underline;font-weight:700;">Confirm change</a></p>
+<p style="margin:0;color:#BDD0E0;font-size:14px;">If you didn’t request this, don’t click and review your account security.</p>
+{{ end }}
+<p lang="en" style="margin:24px 0 0;padding-top:14px;border-top:1px solid #547087;color:#BDD0E0;font-size:12px;">BUILT FOR SKATERS.</p>
+</td></tr></table></body></html>
