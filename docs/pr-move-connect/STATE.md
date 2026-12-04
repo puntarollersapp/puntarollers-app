@@ -1,5 +1,11 @@
 # Estado verificado · 4 dic 2026
 
+## Alpha 3.2: piloto privado en preparación · 4 dic 2026
+- `pr-move/dev` comprobada en `cc822e80` (código Alpha 3.2 `b88e48a`). [Primera salida, FOUNDER y APK propia](ALPHA-32-PILOT.md). Cuenta confirmada auditada en privado; no se concedieron permisos. Sin salida de nube observada en el primer chequeo, no prueba ausencia local. No se distribuyó APK.
+- [Vinculación web y SCHOOL](SCHOOL-WEB-PILOT.md): no se verificó despliegue propio de login HTTPS PR MOVE; requiere dos pruebas de sesión y resolver discrepancia Tesorería del día 11/12. El piloto puede importarse sin motor móvil una vez listo, no está instalado.
+- [Adaptador de Training](ALPHA-32-TRAINING.md): funciona en sombra con el código existente y título original de nube. No otorga crédito. Ingesta en SQLite con revisión y borrado terminal; identidad y SCHOOL sintéticos, conectores con sistemas reales y validación GPS pendientes. La APK actual sube antes de presentar el título editable; no prometer renombre en nube. Dúo, video, múltiples, Shifter y Tomas no se tratan como un deber individual.
+- `node --test shared/pr-move-connect/*.test.mjs`: **46/46** pruebas locales, 20 nuevas (8 ingesta, 10 Training, 2 escenarios conjuntos). Sin uso de datos reales en pruebas, sin tocar producción, Strava, PR GO o `dev`. No se anunciaron funciones de pago ni se publicó.
+
 ## Última revisión: Alpha 3.1 · 4 dic 2026
 - `pr-move/dev` comprobada en `59f8772c3dd9a5ca537a249fd0184becc9a12acd`, sin escribir allí. En Supabase PR MOVE, `sync_versioning` aparece registrada y `delete-account` v2 activa.
 - [Auditoría de sincronización y gates](ALPHA-31-AUDIT.md): versionado sin comparación de revisión, borrado sin marcador cuando falta fila y alcance de aislamiento/exportación requieren corrección o exclusión explícita de la build pública; Samsung físico sigue pendiente.
