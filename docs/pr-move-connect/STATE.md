@@ -3,7 +3,7 @@
 ## Última revisión: Alpha 3.1 · 4 dic 2026
 - `pr-move/dev` comprobada en `59f8772c3dd9a5ca537a249fd0184becc9a12acd`, sin escribir allí. En Supabase PR MOVE, `sync_versioning` aparece registrada y `delete-account` v2 activa.
 - [Auditoría de sincronización y gates](ALPHA-31-AUDIT.md): versionado sin comparación de revisión, borrado sin marcador cuando falta fila y alcance de aislamiento/exportación requieren corrección o exclusión explícita de la build pública; Samsung físico sigue pendiente.
-- [Auth y decisión de identidad](ALPHA-31-IDENTITY.md): PKCE verificado en código. Aún no se guardaron ni verificaron las URLs exactas y el SMTP; el panel exige iniciar sesión. Connect reutiliza `external_identities`, `source='school'` y sesión propia de PR MOVE. No hay puente emisor ni concesiones.
+- [Auth y decisión de identidad](ALPHA-31-IDENTITY.md): PKCE verificado en código. SMTP entregó la confirmación y el ingreso con contraseña funcionó en Android. El APK solicitó la URL de alta con tres barras; actualizar la lista y verificar recuperación con un correo nuevo. No se observó aún la configuración corregida. Connect reutiliza `external_identities`, `source='school'` y sesión propia de PR MOVE. No hay puente emisor ni concesiones.
 - [Contrato de actividades](ALPHA-31-ACTIVITIES.md): validador de propuesta Alpha aislado. **26/26** pruebas Node pasaron desde los archivos de la rama; ocho nuevas del formato. Sin sincronización real, validación GPS deportiva ni créditos.
 - FREE adultos no espera a Connect o RevenueCat; sí a las validaciones de estabilidad, privacidad, correo y requisitos de tiendas. Los bloques siguientes son históricos, no sustituyen esta revisión.
 
