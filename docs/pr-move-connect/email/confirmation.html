@@ -1,0 +1,25 @@
+{{ $locale := "" }}{{ with .Data }}{{ $locale = or (index . "locale") "" }}{{ end }}<!doctype html>
+<html lang="{{ if or (eq $locale "es") (eq $locale "es-UY") (eq $locale "es-419") }}es{{ else if or (eq $locale "pt") (eq $locale "pt-BR") (eq $locale "pt-PT") }}pt{{ else }}en{{ end }}">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PR MOVE</title></head>
+<body style="margin:0;padding:24px 12px;background:#EEF3F7;font-family:Arial,sans-serif;font-size:16px;line-height:1.55;">
+<table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:540px;border-radius:16px;background:#101C2A;">
+<tr><td style="padding:28px;">
+<p style="color:#66E9FF;font-size:16px;letter-spacing:2px;font-weight:700;margin:0 0 18px;">PR MOVE</p>
+{{ if or (eq $locale "es") (eq $locale "es-UY") (eq $locale "es-419") }}
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.22;color:#F5FAFF;">Confirmá tu cuenta</h1>
+<p style="margin:0 0 24px;color:#E2ECF5;">Ya estás a un paso de salir a rodar. Confirmá tu correo para activar tu cuenta de PR MOVE.</p>
+<p style="margin:0 0 24px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 19px;border-radius:9px;background:#66E9FF;color:#071221;text-decoration:underline;font-weight:700;">Confirmar mi cuenta</a></p>
+<p style="margin:0;color:#BDD0E0;font-size:14px;">Si no creaste una cuenta, podés ignorar este correo.</p>
+{{ else if or (eq $locale "pt") (eq $locale "pt-BR") (eq $locale "pt-PT") }}
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.22;color:#F5FAFF;">Confirme sua conta</h1>
+<p style="margin:0 0 24px;color:#E2ECF5;">Falta pouco para começar a patinar. Confirme seu e-mail para ativar sua conta no PR MOVE.</p>
+<p style="margin:0 0 24px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 19px;border-radius:9px;background:#66E9FF;color:#071221;text-decoration:underline;font-weight:700;">Confirmar minha conta</a></p>
+<p style="margin:0;color:#BDD0E0;font-size:14px;">Se você não criou uma conta, pode ignorar este e-mail.</p>
+{{ else }}
+<h1 style="margin:0 0 14px;font-size:28px;line-height:1.22;color:#F5FAFF;">Confirm your account</h1>
+<p style="margin:0 0 24px;color:#E2ECF5;">You’re one step away from rolling. Verify your email address to activate your PR MOVE account.</p>
+<p style="margin:0 0 24px;"><a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:14px 19px;border-radius:9px;background:#66E9FF;color:#071221;text-decoration:underline;font-weight:700;">Confirm my account</a></p>
+<p style="margin:0;color:#BDD0E0;font-size:14px;">If you didn’t create an account, you can ignore this email.</p>
+{{ end }}
+<p lang="en" style="margin:24px 0 0;padding-top:14px;border-top:1px solid #547087;color:#BDD0E0;font-size:12px;">BUILT FOR SKATERS.</p>
+</td></tr></table></body></html>
