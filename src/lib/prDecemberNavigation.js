@@ -6,7 +6,7 @@ export const DECEMBER_NAV_END = Date.parse('2027-01-01T00:00:00-03:00')
 export function isDecemberNavigation(now=Date.now()) {
   return now >= DECEMBER_NAV_START && now < DECEMBER_NAV_END
 }
-export function isSantaAudience(user){return Boolean(user?.id&&['alumno','admin','profesor'].includes(user.role)&&!(user.role==='alumno'&&/^\d{4}-\d{2}-\d{2}$/.test(user.fechaNacimiento||'')&&user.fechaNacimiento>'2008-12-01'))}
+export function isSantaAudience(user){return Boolean(user?.id&&['alumno','admin','profesor'].includes(user.role))}
 export function useDecemberNavigation(adminPreview=false) {
   const [active,setActive]=useState(()=>isDecemberNavigation()||(adminPreview&&Date.now()<DECEMBER_NAV_START))
   useEffect(()=>{
