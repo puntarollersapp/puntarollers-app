@@ -96,7 +96,7 @@ Deno.serve(async (req) => {
     if (action === 'availability') {
       if (!config.reservas_habilitadas) return json({ config, slots: [] })
       const today = uyToday()
-      const { data: slotRows, error } = await db.from('pr_personal_disponibilidad').select('id,fecha,hora_inicio,hora_fin,nota_interna').eq('habilitado', true).gte('fecha', today).order('fecha', { ascending: true }).order('hora_inicio', { ascending: true })
+      const { data: slotRows, error } = await db.from('pr_personal_disponibilidad').select('id,fecha,hora_inicio,hora_fin,nota_interna,habilitado').or('habilitado.eq.true,nota_interna.eq.PR_GROUP_BLOCKED').gte('fecha', today).order('fecha', { ascending: true }).order('hora_inicio', { ascending: true })
       if (error) throw error
       const slots = (slotRows || []).filter((s: any) => (demo ? s.nota_interna === DEMO_MARKER : s.nota_interna !== DEMO_MARKER) && hasEnoughNotice(s))
       const ids = slots.map((s: any) => s.id)
@@ -106,7 +106,7 @@ Deno.serve(async (req) => {
         if (rError) throw rError
         occupied = new Set((reservations || []).map((r: any) => Number(r.disponibilidad_id)))
       }
-      return json({ config, slots: slots.map(({ nota_interna: _note, ...s }: any) => ({ ...s, ocupado: occupied.has(Number(s.id)), estado_publico: occupied.has(Number(s.id)) ? 'reservado' : 'disponible' })) })
+      return json({ config, slots: slots.map(({ nota_interna: _note, habilitado, ...s }: any) => { const blocked = habilitado === false && _note === 'PR_GROUP_BLOCKED'; const reserved = occupied.has(Number(s.id)); return { ...s, ocupado: blocked || reserved, estado_publico: reserved ? 'reservado' : blocked ? 'bloqueado' : 'disponible' } }) })
     }
 
     if (action === 'identify') {
