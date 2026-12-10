@@ -32,12 +32,17 @@
 }
 .pr-holiday-loader__body {
   position: relative;
-  width: min(100vw, 50svh, 510px);
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: clamp(10px, 2.4svh, 22px);
   min-width: 0;
+}
+.pr-holiday-loader__scene {
+  position: relative;
+  align-self: flex-start;
+  width: min(100%, 50svh, 510px);
 }
 .pr-holiday-loader__art {
   width: 100%;
@@ -46,9 +51,6 @@
   display: block;
   overflow: visible;
   filter: drop-shadow(0 12px 20px #21030e86);
-}
-@media (min-width: 600px) {
-  .pr-holiday-loader__art { mask-image: linear-gradient(90deg, transparent, #000 14%); }
 }
 .pr-holiday-loader__glow {
   pointer-events: none;
