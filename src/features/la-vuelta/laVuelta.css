@@ -1,0 +1,18 @@
+.vuelta{overflow:hidden;border-radius:28px;background:#0a243b;color:#f6fbff;border:1px solid #244c63;box-shadow:0 22px 64px #06182766}
+.vuelta-hero{padding:clamp(24px,5vw,48px) clamp(16px,5vw,48px) 20px;background:radial-gradient(ellipse at top right,#197f83 0,transparent 56%),#0b2744}
+.vuelta-kicker{display:inline-block;color:#a6f6ed;font-weight:850;font-size:clamp(10px,2.8vw,13px);letter-spacing:.13em}
+.vuelta-hero h1{font-size:clamp(38px,8.8vw,76px);font-weight:950;line-height:.97;letter-spacing:-.055em;margin:11px 0}
+.vuelta-hero h1 span{color:#ffa467}.vuelta-hero p{margin-top:12px;font-size:clamp(14px,3.6vw,19px);color:#d1e7f2}
+.vuelta-tools,.vuelta-notice{margin:12px clamp(12px,4vw,30px)}.vuelta-tools,.vuelta-demo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.vuelta-tools button,.vuelta-demo-actions button{min-height:42px;padding:8px 12px;border-radius:11px;font-size:13px;font-weight:800;line-height:1.2;border:1px solid #a5dcd87a;background:#12344b;color:#f5fcff}
+.vuelta-tools button[aria-pressed=true],.vuelta-demo-actions button:first-child:not(:disabled){background:#a6f6ed;color:#0a2a39;border-color:#a6f6ed}
+.vuelta button:focus-visible{outline:3px solid #ffad75;outline-offset:3px}.vuelta button:disabled{opacity:.45;cursor:not-allowed}
+.vuelta-notice{font-size:12px;color:#d1ebf0}.vuelta-map{width:100%;height:auto;display:block;background:#136579}
+.vuelta-stats,.vuelta-people,.vuelta-milestones{margin:14px clamp(10px,3.6vw,26px);padding:clamp(14px,4.4vw,26px);border-radius:20px}
+.vuelta-stats{background:#f5fbfa;color:#102e46}.vuelta-total{font-size:clamp(23px,6.7vw,49px);line-height:1.03;letter-spacing:-.045em;font-weight:800}.vuelta-total strong{font-size:1.18em;color:#073d42}
+.vuelta-stats p:not(.vuelta-total){margin-top:8px;font-size:14px}.vuelta progress{appearance:none;width:100%;height:12px;background:#cfdcdf;border:0;border-radius:99px;margin-top:12px;overflow:hidden}
+.vuelta progress::-webkit-progress-bar{background:#cfdcdf}.vuelta progress::-webkit-progress-value{background:#008577;border-radius:99px;transition:width .35s ease}.vuelta progress::-moz-progress-bar{background:#008577;border-radius:99px}.vuelta-demo-actions{margin-top:14px}
+.vuelta-people{background:#14384d}.vuelta h2{font-size:clamp(19px,5vw,28px);font-weight:900;letter-spacing:-.025em}.vuelta-people p,.vuelta-milestones p{font-size:14px;margin-top:4px}.vuelta-people ul{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px;padding:0;list-style:none}
+.vuelta-avatar img,.vuelta-avatar span{width:42px;height:42px;border-radius:50%;border:2px solid #81e0d0;display:grid;place-items:center;object-fit:cover;color:white;background:hsl(var(--avatar-hue,190) 48% 27%);font-size:13px;font-weight:900}
+.vuelta-milestones{background:#ffead7;color:#26334e}.vuelta-milestones ol{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;list-style:none;padding:0}.vuelta-milestones li{display:grid;gap:3px;background:#fff9ee;padding:8px 12px;border-radius:10px;font-size:12px}.vuelta-milestones strong{color:#1d5a53}.vuelta-milestones small{font-size:12px}
+@media(prefers-reduced-motion:reduce){.vuelta *{transition:none!important}}
