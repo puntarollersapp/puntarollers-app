@@ -7,7 +7,7 @@ export default function LoadingScreen() {
   const upper = `${id}-upper`
   const lower = `${id}-lower`
   return (
-    <div className="pr-holiday-loader" role="status" aria-label="Cargando Punta Rollers">
+    <div className="pr-holiday-loader" role="status" aria-label="Cargando temporada navideña de Punta Rollers">
       <div className="pr-holiday-loader__bokeh" aria-hidden="true" />
       <div className="pr-holiday-loader__body">
         <div className="pr-holiday-loader__glow" aria-hidden="true" />
@@ -24,7 +24,7 @@ export default function LoadingScreen() {
         <div className="pr-holiday-loader__twinkle" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></div>
         <div className="pr-holiday-loader__progress" aria-hidden="true">
           <div className="pr-holiday-loader__rail" />
-          <span className="pr-holiday-loader__caption">Cargando Punta Rollers</span>
+          <span className="pr-holiday-loader__caption">Cargando temporada navideña</span>
         </div>
       </div>
     </div>
