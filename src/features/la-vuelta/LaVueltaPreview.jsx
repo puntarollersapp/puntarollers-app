@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import terrainUrl from './punta-del-este-terrain.webp'
+import VueltaCuriosities from './VueltaCuriosities'
 import './laVuelta.css'
 
 const GOAL = 400
@@ -123,6 +124,7 @@ export default function LaVueltaPreview({ participants = [], liveReady = false }
       <p>{isDemo ? 'Avatares de ejemplo. En el modo del mes en curso podés ver las mini fotos.' : 'Una mini foto por persona que sumó kilómetros, sin puestos ni distancias individuales.'}</p>
       {avatars.length > 0 ? <ul aria-label="Participantes sin orden competitivo">{avatars.map((entry,index)=><Avatar key={entry.alumnoId} entry={entry} index={index}/>)}</ul> : <p>Todavía no hay aportes este mes.</p>}
     </section>
+    <VueltaCuriosities km={km} />
     <section className="vuelta-milestones">
       <h2>{next ? `Próximo hito: ${next} km` : 'Meta de kilómetros alcanzada'}</h2>
       <p>{next ? `Faltan ${format(Math.max(0,next-km))} km.` : ready ? '¡Meta grupal cumplida!' : `Faltan ${COMMUNITY_GOAL-count} personas para completar la meta grupal.`}</p>
