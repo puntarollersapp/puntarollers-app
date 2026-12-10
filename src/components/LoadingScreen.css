@@ -139,13 +139,6 @@
   text-wrap: balance;
   filter: drop-shadow(0 4px 12px #270509a0);
 }
-@supports (background-clip: text) {
-  .pr-holiday-loader__caption {
-    background: linear-gradient(176deg, #fff4d2 12%, #ffe1a0 48%, #e6a656 96%);
-    background-clip: text;
-    color: transparent;
-  }
-}
 @keyframes pr-holiday-swing { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 @keyframes pr-holiday-glow { from { opacity: .32; transform: scale(.93); } to { opacity: .9; transform: scale(1.06); } }
 @keyframes pr-holiday-progress { from { transform: translateX(-110%); } to { transform: translateX(170%); } }

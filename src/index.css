@@ -5,6 +5,9 @@
 @tailwind utilities;
 
 :root {
+  /* Punta Rollers already paints its own palette. Opt out of automatic browser recoloring. */
+  color-scheme: light dark;
+  color-scheme: only light;
   --pr-bg: #0a0a0f;
   --pr-surface: #101016;
   --pr-elevated: #161622;
