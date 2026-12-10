@@ -36,8 +36,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(10px, 2.4svh, 22px);
+  gap: clamp(8px, 1.5svh, 16px);
   min-width: 0;
+}
+@media (min-height: 520px) {
+  .pr-holiday-loader__body { transform: translateY(clamp(-46px, -6svh, -30px)); }
 }
 .pr-holiday-loader__scene {
   position: relative;
