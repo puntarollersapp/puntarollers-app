@@ -14,7 +14,8 @@ export default function LoadingScreen() {
         <span className="pr-holiday-loader__caption">Temporada navideña</span>
       </div>
       <div className="pr-holiday-loader__body">
-        <div className="pr-holiday-loader__glow" aria-hidden="true" />
+        <div className="pr-holiday-loader__scene" aria-hidden="true">
+          <div className="pr-holiday-loader__glow" aria-hidden="true" />
         <svg className="pr-holiday-loader__art" viewBox="0 0 805 890" width="805" height="890" aria-hidden="true">
           <defs>
             <clipPath id={upper}><rect x="0" y="0" width="805" height="508" /></clipPath>
@@ -26,6 +27,7 @@ export default function LoadingScreen() {
           </g>
         </svg>
         <div className="pr-holiday-loader__twinkle" aria-hidden="true"><i>✦</i><i>✧</i><i>✦</i></div>
+        </div>
         <div className="pr-holiday-loader__progress" aria-hidden="true">
           <div className="pr-holiday-loader__rail" />
         </div>
