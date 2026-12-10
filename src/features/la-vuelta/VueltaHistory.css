@@ -1,0 +1,22 @@
+.lv-history{position:relative;min-width:0;overflow:hidden;margin:14px clamp(8px,2.7vw,25px);padding:clamp(14px,3.8vw,26px);border:1px solid #55677d;border-radius:20px;background:radial-gradient(ellipse at 2% 2%,#303a7380,transparent 56%),radial-gradient(ellipse at 96% 59%,#3e1d3a85,transparent 63%),#111923}
+.lv-history-stat{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 3px 0;padding:8px 0 0}
+.lv-history-stat span{font-size:12px;color:#e0edf4;font-weight:800}
+.lv-history-stat strong{font-size:clamp(25px,6vw,41px);font-weight:950;line-height:1;color:#ebffc6;text-shadow:0 0 .7em #abf56b44;letter-spacing:-.055em}
+.lv-history-stat strong small{font-size:.55em;color:#d2e0cf;letter-spacing:-.02em}
+.lv-history-ribbon{display:block;width:100%;height:auto;overflow:visible;background:radial-gradient(ellipse at 60% 45%,#83e2fa12,transparent 72%)}
+.lv-history-ribbon path{stroke-linecap:round}
+.lv-history-glow{filter:blur(7px);animation:lv-history-haze 4s ease-in-out infinite alternate}
+.lv-history-dash{animation:lv-history-current 3s linear infinite}
+@keyframes lv-history-haze{from{opacity:.20}to{opacity:.42}}@keyframes lv-history-current{to{stroke-dashoffset:-34}}
+.lv-history-months{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px;list-style:none;margin:0;padding:3px 0}
+.lv-history-months li{min-width:0}
+.lv-history-months button{position:relative;display:grid;align-content:start;text-align:left;gap:3px;width:100%;min-height:64px;padding:7px 5px 6px 9px;border:1px solid #90aac037;border-radius:9px;color:#dae7ef;background:linear-gradient(143deg,#151e2b,#101820);box-shadow:inset 2px 0 var(--history-accent);transition:background .2s,border-color .2s}
+.lv-history-months button[aria-pressed=true]{background:#243541;border-color:var(--history-accent);color:#fff}
+.lv-history-months button:hover{border-color:var(--history-accent)}
+.lv-history-months button span,.lv-history-months button em{font-size:10px;font-weight:750;text-transform:uppercase;letter-spacing:.05em;color:#ced9e8}
+.lv-history-months button em{font-style:normal;color:#e6bae2;font-size:8px}
+.lv-history-months button strong{font-size:13px;font-weight:950;white-space:nowrap;font-variant-numeric:tabular-nums}
+.lv-history-months button strong small{font-size:9px}
+.lv-history-note{margin:10px 0 0;color:#c5d1de;font-size:11px;line-height:1.55}
+.lv-history-note button{margin-left:4px;text-decoration:underline;min-height:44px;color:#dfffb3}
+@media(prefers-reduced-motion:reduce){.lv-history-glow,.lv-history-dash,.lv-history-months button{animation:none!important;transition:none!important}}

@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import VueltaIcon from './VueltaIcon'
 
 const fmt = (n,d=1)=>new Intl.NumberFormat('es-UY',{maximumFractionDigits:d}).format(n)
 const PALETTE = ['#cbfb69','#f78fc4','#74ddf8','#b6a1fa','#ffba7c','#86efbf','#ff86a4','#e1e990','#92b8ff']
@@ -90,29 +89,3 @@ export function VueltaCommunity({roster,km,goal,isDemo,countGoal,children}) {
   </>
 }
 
-const levels=[{title:'Primer impulso',icon:'bolt'},{title:'Modo equipo',icon:'sparkle'},{title:'La Vuelta completa',icon:'flag'}]
-export function VueltaUnlocks({km,milestones,people,countGoal}) {
-  const [reveals,setReveals]=useState({})
-  const next=milestones.find((m,i)=>km<m || (i===milestones.length-1 && people<countGoal))
-  return <section className="vuelta-milestones lv-unlocks">
-    <div className="lv-sectionhead"><span className="vuelta-kicker">RECOMPENSAS DE LA COMUNIDAD</span><h2>Desbloqueos</h2><p>{next ? km<next ? `Faltan ${fmt(next-km)} km para el próximo desbloqueo.` : `La distancia está cumplida. Faltan ${countGoal-people} personas.` : 'La comunidad completó todos los hitos.'}</p></div>
-    <div className="lv-unlock-grid">
-      {milestones.map((target,i)=>{
-        const last=i===milestones.length-1
-        const open=km>=target && (!last || people>=countGoal)
-        const revealed=open && !!reveals[target]
-        const icon=levels[i].icon
-        return <article className="lv-unlock" data-open={open} data-revealed={revealed} key={target}>
-          <div className="lv-unlock-top"><span>NIVEL 0{i+1}</span><span>{open?'Desbloqueado':'Bloqueado'}</span></div>
-          <div className="lv-vault" aria-hidden="true">{open?<VueltaIcon name={icon} size={38} strokeWidth={1.5}/>:<VueltaIcon name="lock" size={31} strokeWidth={1.5}/>}</div>
-          <h3>{levels[i].title}</h3>
-          <p>{target} km{last?` + ${countGoal} personas`:''}</p>
-          <progress aria-label={`Distancia para el nivel ${i+1}`} max={target} value={Math.min(km,target)}/>
-          {open && <button type="button" className="lv-secondary" onClick={()=>setReveals(v=>({...v,[target]:true}))} disabled={revealed}>{revealed ? <><VueltaIcon name="unlock" size={14}/> Hito revelado</> : 'Revelar hito'}</button>}
-          {revealed && <p className="lv-reveal-note" role="status">¡Lo lograron juntos! Este desbloqueo es de prueba.</p>}
-        </article>
-      })}
-    </div>
-    <small>Vista de prueba: no cambia las reglas actuales ni entrega premios o insignias.</small>
-  </section>
-}

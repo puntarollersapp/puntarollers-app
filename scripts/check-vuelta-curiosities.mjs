@@ -5,7 +5,9 @@ import {DISTANCES,FACT_EDITIONS,factPicks} from '../src/features/la-vuelta/curio
 test('144 km: correct walking time, scale of the body, and distance benchmark',()=>{
   const [where,walk,body]=factPicks(144)
   assert.equal(where.id,'karman')
-  assert.match(where.title,/1,44/)
+  assert.equal(where.title,'Hasta el borde del espacio')
+  assert.match(where.detail,/100 km de altura/)
+  assert.match(where.detail,/1,44/)
   assert.equal(walk.title,'28 h 48 min')
   assert.equal(body.title,'19,2 mil millones')
 })
@@ -29,3 +31,4 @@ test('skin conversion uses area, water conversion uses volume',()=>{
   assert.match(factPicks(144,2)[2].detail,/1 m de ancho/)
   assert.match(factPicks(144,3)[2].detail,/144\.000 litros/)
 })
+

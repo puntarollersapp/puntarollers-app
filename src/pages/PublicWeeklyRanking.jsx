@@ -485,6 +485,7 @@ export default function PublicWeeklyRanking() {
   const previousMonthRanking = rankingRows.previousMonth || []
   const myId = String(user?.id || '')
   const myPosition = ranking.findIndex((row) => String(row.alumnoId) === myId) + 1
+  const previewViewerProfile = profiles.get(myId) || profiles.get(String(user?.authUserId || '')) || user
   const myRow = myPosition > 0 ? ranking[myPosition - 1] : null
   const totalKm = ranking.reduce((sum, row) => sum + row.km, 0)
   const topFive = ranking.slice(0, 5)
@@ -505,7 +506,7 @@ export default function PublicWeeklyRanking() {
           <div><strong>Solo vos · Vista privada</strong><p className="mt-0.5 text-xs">El ranking actual sigue visible para el resto.</p></div>
           <button type="button" onClick={() => toggleVuelta(!showingPreview)} className="min-h-11 rounded-xl bg-teal-200 px-4 font-black text-teal-950">{showingPreview ? 'Volver al ranking actual' : 'Probar La Vuelta'}</button>
         </div>}
-        {showingPreview ? <Suspense fallback={<p className="p-4">Cargando La Vuelta…</p>}><LaVueltaPreview participants={rankingRows.month} liveReady={!loading && !message} /></Suspense> : <>
+        {showingPreview ? <Suspense fallback={<p className="p-4">Cargando La Vuelta…</p>}><LaVueltaPreview participants={rankingRows.month} liveReady={!loading && !message} viewer={{name:profileName(previewViewerProfile),photo:profilePhoto(previewViewerProfile)||profilePhoto(user)}} /></Suspense> : <>
         <section className="relative isolate overflow-hidden rounded-[30px] border border-[#c9fb60]/20 bg-[#111419] px-5 pb-6 pt-7 shadow-[0_25px_80px_rgba(0,0,0,.38)] sm:px-8 sm:py-9">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             <div className="absolute -left-24 -top-32 h-80 w-80 rounded-full bg-[#c9fb60]/[.12] blur-[85px] motion-safe:animate-pulse" />
@@ -597,3 +598,4 @@ export default function PublicWeeklyRanking() {
     </Shell>
   )
 }
+
