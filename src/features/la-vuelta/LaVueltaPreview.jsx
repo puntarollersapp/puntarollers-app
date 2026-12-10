@@ -1,11 +1,17 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import terrainUrl from './costa-pr-terrain.webp'
+import terrainUrl from './punta-del-este-terrain.webp'
 import './laVuelta.css'
 
 const GOAL = 400
 const COMMUNITY_GOAL = 25
 const MILESTONES = [100, 250, GOAL]
-const TRACK = 'M 136,203 C 178,220 204,205 237,216 S 280,247 329,247 S 360,272 414,262 S 477,236 513,248 S 553,269 599,257 S 634,235 666,256 S 737,291 797,258'
+const TRACK = 'M 141,217 C 202,216 256,209 293,237 S 299,295 318,330 S 383,372 435,356 S 525,327 553,296 S 525,265 547,234 S 624,194 679,168 S 735,142 773,130'
+const LANDMARKS = [
+  { label: 'Puerto', x: 15, y: 59 },
+  { label: 'Faro e Iglesia Azul', x: 37, y: 82 },
+  { label: 'Los Dedos', x: 73, y: 50, hero: true },
+  { label: 'Parada 2 · Clases PR', x: 86, y: 16 },
+]
 const DEMO_PEOPLE = ['AR', 'BM', 'CR', 'EV', 'FM', 'JL', 'LC', 'MV'].map((name, index) => ({ alumnoId: index, name, photo: '' }))
 const format = (n) => new Intl.NumberFormat('es-UY', { maximumFractionDigits: 1 }).format(n)
 
@@ -40,11 +46,11 @@ function VueltaMap({ km }) {
     return ()=>cancelAnimationFrame(animation)
   }, [fraction])
   return <div className="vuelta-map-frame">
-    <img className="vuelta-map-art" src={terrainUrl} alt="" fetchPriority="high" width="1440" height="960" />
+    <img className="vuelta-map-art" src={terrainUrl} alt="" fetchPriority="high" width="1440" height="864" />
     <div className="vuelta-scan" aria-hidden="true"/>
     <span className="vuelta-map-kicker">PUNTA DEL ESTE / RUTA COLECTIVA</span>
-    <span className="vuelta-map-caption">MAPA ILUSTRADO</span>
-    <svg className="vuelta-map" viewBox="0 0 920 552" role="img" aria-label={`Mapa ilustrado de la costa. Avance colectivo: ${format(km)} de ${GOAL} kilómetros.`}>
+    <span className="vuelta-map-caption">MAPA ILUSTRADO · NO A ESCALA</span>
+    <svg className="vuelta-map" viewBox="0 0 920 552" role="img" aria-label={`Mapa ilustrado de Punta del Este, con el Puerto, el Faro y la Iglesia Azul, Los Dedos y la Parada 2 de la Brava. Avance colectivo: ${format(km)} de ${GOAL} kilómetros.`}>
       <defs><filter id={id+'route'} x="-20%" y="-70%" width="140%" height="240%"><feGaussianBlur stdDeviation="7"/></filter></defs>
       <path ref={route} d={TRACK} fill="none" stroke="#050909" strokeWidth="18" strokeLinecap="round"/>
       <path d={TRACK} fill="none" stroke="#eee8f1" strokeWidth="4" strokeDasharray="3 14" strokeLinecap="round" opacity=".65"/>
@@ -55,11 +61,12 @@ function VueltaMap({ km }) {
       </>}
       {frame.checkpoints.map(([x,y],i)=>{
         const open=km>=MILESTONES[i]
+        const final = i===2
         return <g key={MILESTONES[i]} transform={`translate(${x} ${y})`}>
-          <path d={i===1?'M0 12v48':'M0 -10v-39'} stroke={open?'#c9fb60':'#fda9c5'} strokeWidth="2.5" strokeDasharray="3 4"/>
+          <path d={i===1?'M0 12v48':final?'M0 12v20':'M0 -10v-39'} stroke={open?'#c9fb60':'#fda9c5'} strokeWidth="2.5" strokeDasharray="3 4"/>
           <circle r="10" fill={open?'#c9fb60':'#19151d'} stroke={open?'#1a2b15':'#ff83aa'} strokeWidth="4"/>
-          <rect x="-48" y={i===1?60:-84} width="96" height="34" rx="11" fill="#12191b" stroke={open?'#c9fb60':'#ff83aa'} opacity=".96"/>
-          <text x="0" y={i===1?83:-61} textAnchor="middle" fill={open?'#dfff9d':'#fff0f7'} fontSize="22" fontWeight="850">{MILESTONES[i]} km</text>
+          <rect x={final?-96:-48} y={i===1?60:final?32:-84} width="96" height="34" rx="11" fill="#12191b" stroke={open?'#c9fb60':'#ff83aa'} opacity=".96"/>
+          <text x={final?-48:0} y={i===1?83:final?55:-61} textAnchor="middle" fill={open?'#dfff9d':'#fff0f7'} fontSize="22" fontWeight="850">{MILESTONES[i]} km</text>
         </g>
       })}
       {frame.marker && <g transform={`translate(${frame.marker.join(' ')})`}>
@@ -68,6 +75,7 @@ function VueltaMap({ km }) {
         <path d="M-12 -27h24M-10 -30v-15h8v10l12 4v4m-17 5h.1m7 0h.1m7 0h.1" fill="none" stroke="#fff" strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round"/>
       </g>}
     </svg>
+    {LANDMARKS.map(({label,x,y,hero})=><span key={label} aria-hidden="true" className={`vuelta-landmark${hero?' vuelta-landmark-hero':''}`} style={{left:`${x}%`,top:`${y}%`}}>{label}</span>)}
   </div>
 }
 
