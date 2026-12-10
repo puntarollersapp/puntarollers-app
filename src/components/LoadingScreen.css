@@ -92,10 +92,10 @@
 .pr-holiday-loader__caption {
   display: block;
   margin-top: 14px;
-  font: 700 10px/1.4 system-ui, sans-serif;
-  letter-spacing: .22em;
-  text-transform: uppercase;
-  color: #fff2d9;
+  font: 600 clamp(14px, 3.9vw, 20px)/1.35 Georgia, 'Times New Roman', serif;
+  letter-spacing: .06em;
+  color: #ffdf99;
+  text-shadow: 0 1px 3px #2b0711, 0 0 14px #dd974c80;
 }
 @keyframes pr-holiday-swing { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 @keyframes pr-holiday-glow { from { opacity: .32; transform: scale(.93); } to { opacity: .9; transform: scale(1.06); } }
