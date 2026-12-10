@@ -1,28 +1,31 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { ROUTE_COMPARISONS, curiosityMetrics, walkingTime } from '../src/features/la-vuelta/curiosities.mjs'
-test('144 km: compares to the verified 138 km to Montevideo', ()=>{
- const m=curiosityMetrics(144)
- assert.equal(m.route.place,'Montevideo')
- assert.equal(m.route.km,138)
- assert.equal(m.lapCount,360)
- assert.equal(walkingTime(m.walkingMinutes),'28 h 48 min')
+import {DISTANCES,FACT_EDITIONS,factPicks} from '../src/features/la-vuelta/curiosities.mjs'
+
+test('144 km: correct walking time, scale of the body, and distance benchmark',()=>{
+  const [where,walk,body]=factPicks(144)
+  assert.equal(where.id,'karman')
+  assert.match(where.title,/1,44/)
+  assert.equal(walk.title,'28 h 48 min')
+  assert.equal(body.title,'19,2 mil millones')
 })
-test('starts honestly at zero and sums sub-kilometre distances', ()=>{
- for(const v of [null,0,-1,Infinity,NaN]){const m=curiosityMetrics(v);assert.equal(m.km,0);assert.equal(m.route,null)}
- assert.equal(curiosityMetrics(.4).lapCount,1)
- assert.equal(walkingTime(curiosityMetrics(.01).walkingMinutes),'Menos de 1 min')
+test('one distinct reference per threshold and no duplicate fact in any set',()=>{
+  assert.equal(new Set(DISTANCES.map(d=>d.id)).size,DISTANCES.length)
+  assert.equal(new Set(DISTANCES.map(d=>d.km)).size,DISTANCES.length)
+  const seen=new Set()
+  for(let i=0;i<FACT_EDITIONS;i++){
+    const ids=factPicks(144,i).map(x=>x.id)
+    assert.equal(new Set(ids).size,3)
+    seen.add(ids.join(','))
+  }
+  assert.equal(seen.size,FACT_EDITIONS)
 })
-test('new fact at exact thresholds, positive remainder just before',()=>{
- assert.equal(curiosityMetrics(137.999).gap,.01)
- assert.equal(curiosityMetrics('138').route.place,'Montevideo')
- assert.equal(curiosityMetrics(220).route.place,'Chuy')
+test('honest empty and pre-threshold comparisons, plus above maximum',()=>{
+  for(const v of [0,-1,NaN,Infinity])assert.deepEqual(factPicks(v),[])
+  assert.match(factPicks(.1)[0].title,/230 m/)
+  assert.equal(factPicks(8000)[0].id,'moon')
 })
-test('above the last road comparison, calculations keep working',()=>{
- const m=curiosityMetrics(1000)
- assert.equal(m.next,null)
- assert.equal(walkingTime(m.walkingMinutes),'200 h')
- assert.equal(m.lapCount,2500)
- assert.ok(ROUTE_COMPARISONS.length>=15)
- assert.deepEqual(ROUTE_COMPARISONS.map(r=>r.km),ROUTE_COMPARISONS.map(r=>r.km).sort((a,b)=>a-b))
+test('skin conversion uses area, water conversion uses volume',()=>{
+  assert.match(factPicks(144,2)[2].detail,/1 m de ancho/)
+  assert.match(factPicks(144,3)[2].detail,/144\.000 litros/)
 })
