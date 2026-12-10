@@ -31,3 +31,7 @@
 @keyframes lv-avatar{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
 @keyframes lv-terrain{from{transform:scale(1.035) translateX(-.5%)}to{transform:scale(1.065) translateX(.65%)}}
 @media(prefers-reduced-motion:reduce){.vuelta *{animation:none!important;transition:none!important}.vuelta-scan{display:none}}
+
+.vuelta-landmark{position:absolute;z-index:3;pointer-events:none;transform:translate(-50%,-50%);border:1px solid #e1e9cc77;border-radius:999px;background:#101615e8;color:#f1f4e8;white-space:nowrap;padding:3px 7px;font-size:clamp(8px,2.45vw,12px);font-weight:800;line-height:1.15;box-shadow:0 2px 9px #0009}.vuelta-landmark-hero{border-color:#ff6b9e;background:#361329;color:#fff2f7;box-shadow:0 0 13px #ff39795c}.vuelta-landmark-hero:before{content:"";display:inline-block;width:.42em;height:.42em;margin-right:.4em;vertical-align:.15em;border-radius:50%;background:#ff82ae}
+
+.vuelta-landmark:last-child{left:auto!important;right:2%;transform:translateY(-50%)}
