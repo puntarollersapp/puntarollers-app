@@ -24,7 +24,7 @@ export const DISTANCES=[
   {id:'golden',km:2.737,name:'cruzar el puente Golden Gate de punta a punta',source:sources.golden},
   {id:'challenger',km:10.935,name:'la profundidad del abismo Challenger',source:sources.noaa},
   {id:'tunnel',km:50.5,name:'ir de Inglaterra a Francia por el Eurotúnel',source:sources.tunnel},
-  {id:'karman',km:100,name:'subir hasta la línea de Kármán, el límite convencional del espacio',source:sources.fai},
+  {id:'karman',km:100,name:'la altura que se usa como límite entre la Tierra y el espacio',headline:'Hasta el borde del espacio',source:sources.fai},
   {id:'iss',km:400,name:'subir hasta la órbita de la Estación Espacial Internacional',source:sources.iss},
   {id:'moon',km:3475,name:'cruzar la Luna de lado a lado por su centro',source:sources.moon},
 ]
@@ -44,8 +44,8 @@ export function factPicks(rawKm,edition=0) {
   const geographic=[...reached,...DISTANCES.filter(d=>d.km>k)]
   const d=pick(geographic)
   const distance=k>=d.km
-    ? {title:`${formatRatio(k/d.km)} × su distancia`,detail:`Referencia: ${d.name}. Distancia: ${fmtLength(d.km)}.`}
-    : {title:`Nos separan ${fmtLength(d.km-k)}`,detail:`Eso falta para igualar lo que mide ${d.name} (${fmtLength(d.km)} de referencia).`.replace('lo que mide cruzar','la distancia de cruzar').replace('lo que mide ir','la distancia de ir').replace('lo que mide subir','la distancia de subir')}
+    ? {title:d.headline || `${formatRatio(k/d.km)} × esa distancia`,detail:d.headline ? `Si subiéramos en línea recta en vez de rodar, cruzaríamos el límite que se usa para decir «acá empieza el espacio»: 100 km de altura. Rodamos ${formatRatio(k/d.km)} veces esa distancia.` : `Comparalo con ${d.name}: ${fmtLength(d.km)}.`}
+    : {title:`Nos separan ${fmtLength(d.km-k)}`,detail:`Eso falta para igualar esta referencia: ${d.name} (${fmtLength(d.km)}).`}
   const howLong=k*60/WALKING_KMH
   const ms=k/299792.458*1000
   const rows=[
@@ -68,3 +68,4 @@ export function factPicks(rawKm,edition=0) {
 }
 
 export const FACT_EDITIONS=84 // ciclo común para 7 lugares, 3 tiempos y 4 comparaciones del cuerpo
+

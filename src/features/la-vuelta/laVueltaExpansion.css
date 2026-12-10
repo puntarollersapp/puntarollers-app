@@ -1,0 +1,53 @@
+.lv-guide{margin:14px clamp(8px,2.7vw,25px);padding:clamp(14px,3.8vw,26px);border:1px solid #556447;border-radius:20px;background:radial-gradient(ellipse at 90% 0,#3453345f,transparent 70%),#111916}
+.lv-guide ol{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.lv-guide li{display:flex;align-items:flex-start;gap:8px;padding:9px;border:1px solid #c9fb6028;border-radius:12px;background:#0b1410}
+.lv-guide li b{font-size:11px;letter-spacing:.08em;color:#dbffa0;border:1px solid #97d84d5e;border-radius:8px;padding:3px 5px}
+.lv-guide p{margin:0;color:#cdd6ca;font-size:12px;line-height:1.45}
+.lv-guide strong{display:block;color:#f0fcdd}
+.lv-guide details{border-top:1px solid #b4d67b36;padding-top:9px}
+.lv-guide summary{cursor:pointer;color:#d9f5c1;font-size:12px;font-weight:800;min-height:34px;padding:7px 0}
+.lv-guide details p{padding:0 4px 4px}
+.lv-fact-rail{display:flex;gap:10px;overflow:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;margin:13px 0 4px;scrollbar-width:none;padding-bottom:5px}
+.lv-fact-rail::-webkit-scrollbar{display:none}
+.lv-fact-rail::after{content:"";flex:0 0 calc(12% - 10px)}
+.lv-fact-slide{flex:0 0 88%;min-width:0;scroll-snap-align:start;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;min-height:205px;padding:14px;color:#f2f4ef}
+
+.lv-fact-slide>span{justify-content:flex-start;letter-spacing:.1em;color:var(--fact-accent)}
+.lv-fact-slide>span b{margin-left:auto;opacity:.7;font-size:9px}
+.lv-fact-slide h3{font-size:clamp(20px,6vw,33px);margin:10px 0 4px;line-height:1.05;letter-spacing:-.04em;overflow-wrap:break-word}
+.lv-fact-slide p{max-width:62ch;font-size:13px}
+.lv-fact-orbit{position:absolute;right:1%;top:12%;z-index:-1;opacity:.16;color:var(--fact-accent);border:1px dashed currentColor;border-radius:50%;width:132px;height:132px;display:grid;place-items:center;background:radial-gradient(circle,#14191c00,#15152088);transform:rotate(-17deg)}
+.lv-fact-slide[data-current=true] .lv-fact-orbit{animation:lv-fact-float 6s ease-in-out infinite alternate}
+@keyframes lv-fact-float{to{opacity:.29;transform:translate(-7px,9px) rotate(9deg)}}
+.lv-fact-slide[data-current=true]{box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fact-accent),transparent 55%)}
+.lv-reaction-row{display:flex;gap:6px;flex-wrap:wrap;padding-top:9px;margin-top:auto}
+.lv-reaction-row button{background:#101416c9;border:1px solid #f3f3e82b;border-radius:999px;min-height:38px;min-width:43px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:3px 7px;color:#f5f1ef}
+.lv-reaction-row button[aria-pressed=true]{background:#32654060;border-color:#c9fb60}
+.lv-reaction-avatar{width:24px;height:24px;object-fit:cover;border-radius:50%;border:1px solid #d6fb9b;display:grid;place-items:center;background:#313b2c;font-size:9px!important;line-height:1}
+.lv-fact-controls{display:flex;gap:8px;align-items:center;justify-content:center}
+.lv-fact-dots{display:flex;align-items:center;gap:4px}
+.lv-fact-dots button{width:29px;height:36px;display:grid;place-items:center;border:0;background:transparent;border-radius:7px}
+.lv-fact-dots button::before{content:"";width:7px;height:7px;border-radius:50%;background:#677162}
+.lv-fact-dots button[aria-current]::before{width:16px;border-radius:8px;background:#c9fb60}
+.vuelta .lv-arrow{margin:0;min-width:42px;font-size:20px;padding:0;font-weight:600}.vuelta .lv-arrow:disabled{opacity:.45}
+.lv-fact-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
+.lv-fact-bottom small{font-size:10px;color:#bec8bb}
+.lv-reward-line{background:radial-gradient(ellipse at 45% 0,#36375a85,transparent 65%),#141720;border-color:#54546f}
+.lv-reward-map{position:relative;margin:8px -5px 3px;min-height:148px}
+.lv-reward-path{width:100%;height:145px;position:absolute;inset:0;pointer-events:none;overflow:visible}
+.lv-reward-track,.lv-reward-charge,.lv-reward-sparks{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.lv-reward-track{stroke:#716482;stroke-width:6}.lv-reward-charge{stroke:#c9fb60;stroke-width:5;filter:drop-shadow(0 0 7px #bdf85a);transition:stroke-dasharray .65s ease}
+.lv-reward-sparks{stroke:#ffe8fa;stroke-width:1;stroke-dasharray:3 13;stroke-dashoffset:0;opacity:.34;animation:lv-dashes 4s linear infinite}
+.lv-reward-nodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;text-align:center;padding-top:34px}
+.lv-prize-node{padding:0 2px 2px;min-width:0;display:grid;justify-items:center;gap:4px;align-items:center;background:none;border:0;color:#e7e8f4;border-radius:13px;font-size:12px}
+.lv-prize-orb{width:clamp(57px,17vw,79px);height:clamp(57px,17vw,79px);display:grid;place-items:center;border-radius:50%;border:2px solid #ba9dde;background:radial-gradient(circle at 35% 30%,#715e9c,#272637 64%);color:#f0d6ff;box-shadow:inset 0 0 0 4px #151a26,0 7px 18px #10111a}
+.lv-prize-node[data-open=true] .lv-prize-orb{border-color:#c9fb60;background:radial-gradient(circle at 31% 25%,#678547,#202d20 66%);color:#e4ffaa;box-shadow:inset 0 0 0 4px #172320,0 0 19px #b4ff6965}
+.lv-prize-node[aria-pressed=true] .lv-prize-orb{outline:2px solid #fff0cf;outline-offset:3px}
+.lv-prize-node strong{margin-top:3px;background:#131923;padding:1px 5px;border-radius:6px}
+.lv-prize-node small{font-size:9px;color:#d9cadf;overflow-wrap:anywhere}
+.lv-prize-info{margin:4px 0 9px;padding:11px 12px;display:flex;gap:9px;justify-content:space-between;align-items:center;flex-wrap:wrap;border:1px solid #826fa66b;background:linear-gradient(130deg,#2c2545,#151b24);border-radius:12px}
+.lv-prize-info span{font-size:9px;font-weight:900;letter-spacing:.18em;color:#f2c9ff}.lv-prize-info h3{margin:3px 0;font-weight:900}
+.lv-prize-info[data-revealed=true]{border-color:#c5fb70;animation:lv-prize-reveal .65s ease-out}
+@keyframes lv-prize-reveal{40%{box-shadow:inset 0 0 33px #c9fb6080,0 0 18px #c9fb6065;transform:scale(1.01)}}
+@media(max-width:560px){.lv-guide ol{grid-template-columns:1fr}.lv-fact-slide{flex-basis:92%}.lv-fact-rail::after{flex-basis:calc(8% - 10px)}.lv-reward-nodes{padding-top:42px}}
+@media(prefers-reduced-motion:reduce){.lv-fact-slide[data-current=true] .lv-fact-orbit,.lv-reward-sparks,.lv-prize-info[data-revealed=true]{animation:none!important}}

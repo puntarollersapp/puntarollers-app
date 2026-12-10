@@ -1,7 +1,11 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import terrainUrl from './costa-pr-terrain.webp'
 import VueltaCuriosities from './VueltaCuriosities'
-import { VueltaCommunity, VueltaUnlocks } from './VueltaCommunity'
+import { VueltaCommunity } from './VueltaCommunity'
+import VueltaRewardLine, {VueltaGuide} from './VueltaRewardLine'
+import './laVueltaExpansion.css'
+import VueltaHistory from './VueltaHistory'
+import VueltaGyms from './VueltaGyms'
 import './laVuelta.css'
 
 const GOAL = 400
@@ -80,7 +84,7 @@ const DEMO = [
 ]
 const DEMO_TOTAL = DEMO.reduce((sum,[,km])=>sum+km,0)
 
-export default function LaVueltaPreview({ participants = [], liveReady = false }) {
+export default function LaVueltaPreview({ participants = [], liveReady = false, viewer }) {
   const [mode,setMode] = useState('demo')
   const [extra,setExtra] = useState(0)
   const isDemo = mode === 'demo' || !liveReady
@@ -101,13 +105,17 @@ export default function LaVueltaPreview({ participants = [], liveReady = false }
     </div>
     <p className="vuelta-notice">{isDemo ? 'Datos de ejemplo · No suma kilómetros reales.' : 'Ensayo con los datos del ranking de este mes · No cuenta para enero.'}</p>
     <VueltaMap km={km}/>
+    <VueltaGuide/>
     <VueltaCommunity key={isDemo?'demo':'live'} roster={roster} km={km} goal={GOAL} isDemo={isDemo} countGoal={COMMUNITY_GOAL}>
       {isDemo && <div className="vuelta-demo-actions">
         <button type="button" disabled={km>=GOAL} onClick={()=>setExtra(v=>Math.min(v+4,GOAL-DEMO_TOTAL))}>Simular salida de +4 km</button>
         {extra>0 && <button type="button" onClick={()=>setExtra(0)}>Reiniciar</button>}
       </div>}
     </VueltaCommunity>
-    <VueltaCuriosities km={km} />
-    <VueltaUnlocks km={km} milestones={MILESTONES} people={roster.length} countGoal={COMMUNITY_GOAL}/>
+    <VueltaCuriosities km={km} viewer={viewer}/>
+    <VueltaRewardLine km={km} milestones={MILESTONES} people={roster.length} countGoal={COMMUNITY_GOAL}/>
+    <VueltaHistory/>
+    <VueltaGyms key={isDemo ? 'demo-gym' : 'live-gym'} isDemo={isDemo}/>
   </div>
 }
+
