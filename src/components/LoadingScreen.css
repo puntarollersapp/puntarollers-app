@@ -3,7 +3,7 @@
   src: url('../assets/cormorant-garamond-600-latin.woff2') format('woff2');
   font-style: normal;
   font-weight: 600;
-  font-display: swap;
+  font-display: block;
 }
 .pr-holiday-loader {
   position: fixed;
