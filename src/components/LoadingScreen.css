@@ -1,9 +1,19 @@
+@font-face {
+  font-family: 'PR Navidad';
+  src: url('../assets/cormorant-garamond-600-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
 .pr-holiday-loader {
   position: fixed;
   inset: 0;
   z-index: 9999;
   display: grid;
+  grid-template-rows: 38% minmax(0, 1fr);
   place-items: center;
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) 0 max(12px, env(safe-area-inset-bottom, 0px));
   overflow: hidden;
   isolation: isolate;
   background: radial-gradient(ellipse at 54% 40%, #9d1830 0%, #6f1024 42%, #220711 83%);
@@ -22,15 +32,17 @@
 }
 .pr-holiday-loader__body {
   position: relative;
-  width: min(100vw, 64svh, 510px);
+  width: min(100vw, 50svh, 510px);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: clamp(18px, 5svh, 38px);
-  padding: 12px 0 32px;
+  gap: clamp(10px, 2.4svh, 22px);
+  min-width: 0;
 }
 .pr-holiday-loader__art {
   width: 100%;
+  height: auto;
+  aspect-ratio: 805 / 890;
   display: block;
   overflow: visible;
   filter: drop-shadow(0 12px 20px #21030e86);
@@ -89,13 +101,45 @@
   box-shadow: 0 0 12px #ffce7b;
   animation: pr-holiday-progress 1.45s ease-in-out infinite;
 }
+.pr-holiday-loader__title {
+  position: relative;
+  z-index: 2;
+  max-width: 94vw;
+  margin-top: 4svh;
+  text-align: center;
+}
+.pr-holiday-loader__eyebrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .85rem;
+  margin-bottom: .38rem;
+  color: #ffe2aa;
+  font: 600 clamp(10px, 2.6vw, 13px)/1.25 system-ui, sans-serif;
+  letter-spacing: .27em;
+  text-transform: uppercase;
+}
+.pr-holiday-loader__eyebrow::before,
+.pr-holiday-loader__eyebrow::after {
+  content: '';
+  width: clamp(13px, 5vw, 33px);
+  height: 1px;
+  background: #efc179ab;
+}
 .pr-holiday-loader__caption {
   display: block;
-  margin-top: 14px;
-  font: 600 clamp(14px, 3.9vw, 20px)/1.35 Georgia, 'Times New Roman', serif;
-  letter-spacing: .06em;
-  color: #ffdf99;
-  text-shadow: 0 1px 3px #2b0711, 0 0 14px #dd974c80;
+  color: #ffe2a0;
+  font: 600 clamp(28px, 8.7vw, 58px)/1.03 'PR Navidad', Georgia, 'Times New Roman', serif;
+  letter-spacing: -.02em;
+  text-wrap: balance;
+  filter: drop-shadow(0 4px 12px #270509a0);
+}
+@supports (background-clip: text) {
+  .pr-holiday-loader__caption {
+    background: linear-gradient(176deg, #fff4d2 12%, #ffe1a0 48%, #e6a656 96%);
+    background-clip: text;
+    color: transparent;
+  }
 }
 @keyframes pr-holiday-swing { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
 @keyframes pr-holiday-glow { from { opacity: .32; transform: scale(.93); } to { opacity: .9; transform: scale(1.06); } }
