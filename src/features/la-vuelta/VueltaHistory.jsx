@@ -73,7 +73,7 @@ export default function VueltaHistory() {
   const rows=state.months||[]
   const active=rows.find(row=>row.month===selected)||rows.at(-1)
   return <section className="lv-history" aria-label="Historia mensual de kilómetros" aria-busy={state.status==='loading'}>
-    <div className="lv-sectionhead"><span className="vuelta-kicker">KILÓMETROS CON HISTORIA</span><h2>La huella del grupo</h2><p>Lo que rodamos mes a mes desde que empezó el registro en la plataforma.</p></div>
+    <div className="lv-sectionhead"><span className="vuelta-kicker">KILÓMETROS CON HISTORIA</span><h2>La huella del grupo</h2><p>Lo que rodamos mes a mes desde el lanzamiento de Road to Shifter.</p></div>
     {state.status==='loading'&&<p className="lv-history-note" role="status">Cargando el historial…</p>}
     {state.status==='error'&&<p className="lv-history-note" role="status">No pudimos cargar los datos verificados. <button type="button" onClick={()=>{setState({status:'loading'});setRetry(v=>v+1)}}>Reintentar</button></p>}
     {state.status==='ready'&&!active&&<p className="lv-history-note">Todavía no hay meses con registros verificados.</p>}
@@ -89,7 +89,7 @@ export default function VueltaHistory() {
           </button>
         </li>)}
       </ol>
-      <p className="lv-history-note">Incluye salidas elegibles registradas en Punta Rollers mediante Strava. No cuenta salidas anteriores que se importaron después ni el piloto PR GO. {state.from ? 'Desde '+dateFmt.format(new Date(state.from+'T12:00:00Z'))+'. ' : ''}Corte: {dateFmt.format(new Date(state.asOf+'T12:00:00Z'))}.</p>
+      <p className="lv-history-note">Incluye salidas elegibles registradas en Punta Rollers mediante Strava. No cuenta salidas anteriores al lanzamiento ni el piloto PR GO. {state.from ? 'Desde '+dateFmt.format(new Date(state.from+'T12:00:00Z'))+'. ' : ''}Corte: {dateFmt.format(new Date(state.asOf+'T12:00:00Z'))}.</p>
     </>}
   </section>
 }

@@ -1,11 +1,12 @@
 import { ownerPreviewStatus } from './la-vuelta-preview.js'
 
 // Aggregate-only snapshot in America/Montevideo; use activity dates on/after the
-// verified start of platform sync (23 Jul 2026). Excludes pre-launch Strava imports and PR GO.
-const FROM = '2026-07-23'
+// verified launch of Road to Shifter (25 Sep 2026, commit 15ecab1).
+// Excludes rides before that date and PR GO.
+const FROM = '2026-09-25'
 const AS_OF = '2026-12-10'
 const SNAPSHOT = [
-  ['2026-07',478731,true],['2026-08',367022,false],['2026-09',975831,false],
+  ['2026-09',310133,true],
   ['2026-10',1233624,false],['2026-11',1034487,false],['2026-12',175890,true],
 ]
 
