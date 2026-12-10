@@ -244,3 +244,8 @@
 @media(min-width:760px){.pr-summer-home .ph-motion .ph-motion-art{width:39%;max-width:330px;right:0;top:-16px;opacity:.75}.pr-summer-home .ph-motion .ph-motion-copy{max-width:72%}.pr-summer-home .ph-motion .ph-motion-grid .ph-metric{padding:20px;min-height:120px}}
 @media(max-width:350px){.pr-summer-home .ph-motion{padding:15px 12px}.pr-summer-home .ph-motion .ph-label{font-size:9px}.pr-summer-home .ph-motion .ph-motion-grid .ph-metric{padding:12px 9px}.pr-summer-home .ph-motion .ph-chart{padding:12px 7px}.pr-summer-home .ph-motion .ph-motion-period{gap:6px}}
 @media(prefers-reduced-motion:reduce){.pr-summer-home .ph-motion .ph-motion-orbit,.pr-summer-home .ph-motion .ph-motion-number>span,.pr-summer-home .ph-motion .ph-bar{animation:none!important;transform:none!important}}
+
+/* Keep the full, descriptive account link readable in narrow headers. */
+@media (max-width: 380px) {
+  .pr-summer-home .ph-login { max-width: 44%; padding-inline: 10px; white-space: normal; text-align: center; line-height: 1.2; }
+}
