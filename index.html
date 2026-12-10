@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="description" content="La app oficial de Punta Rollers. No es solo patinar. Es pertenecer." />
     <meta name="color-scheme" content="only light" />
+    <script>
+      (() => {
+        // Samsung can honor an authored theme in preference to automatic darkening.
+        // The app already paints the same authored palette in both OS appearances.
+        const brand = navigator.userAgentData?.brands?.some(
+          (entry) => entry.brand === 'Samsung Browser' || entry.brand === 'Samsung Internet'
+        )
+        if (!brand && !/SamsungBrowser\//i.test(navigator.userAgent || '')) return
+        document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', 'light dark')
+        document.documentElement.classList.add('pr-samsung-color-scheme')
+      })()
+    </script>
     <meta name="theme-color" content="#0a0a0f" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />

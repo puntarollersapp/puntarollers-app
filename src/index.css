@@ -20,6 +20,9 @@
   --pr-gold-bg: rgba(201,168,76,.11);
 }
 
+/* Signal authored color handling to Samsung without altering the color tokens. */
+:root.pr-samsung-color-scheme { color-scheme: light dark; }
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
