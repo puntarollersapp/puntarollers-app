@@ -579,90 +579,25 @@ function getBirthdayParts(profile = {}) {
   }
 }
 
-function buildBirthdayPosts(profiles) {
-  const today = new Date()
-  const todayDate = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate(),
-    12,
-    0,
-    0
-  )
-
-  return (profiles || [])
-    .map((profile) => {
-      const birthday = getBirthdayParts(profile)
-      if (!birthday) {
-        return null
-      }
-
-      let birthdayDate = new Date(
-        today.getFullYear(),
-        birthday.month - 1,
-        birthday.day,
-        12,
-        0,
-        0
-      )
-
-      if (birthdayDate < todayDate) {
-        birthdayDate = new Date(today.getFullYear() + 1, birthday.month - 1, birthday.day, 12, 0, 0)
-      }
-
-      if (
-        birthdayDate.getMonth() !== birthday.month - 1 ||
-        birthdayDate.getDate() !== birthday.day
-      ) {
-        return null
-      }
-
-      const daysUntil = Math.round(
-        (birthdayDate.getTime() - todayDate.getTime()) /
-          (24 * 60 * 60 * 1000)
-      )
-
-      const name =
-        getProfileName(profile) || 'un integrante PR'
-
-      const isToday = daysUntil === 0
-      const isTomorrow = daysUntil === 1
-      const birthdayLabel = birthdayDate.toLocaleDateString('es-UY', {
-        day: 'numeric',
-        month: 'long',
-      })
-
-      const title = isToday
-        ? `¡Hoy cumple años ${name}!`
-        : isTomorrow
-          ? `¡Mañana cumple años ${name}!`
-          : `${name} cumple el ${birthdayLabel}`
-
-      const description = isToday
-        ? 'Toda la comunidad Punta Rollers le desea un día increíble. Celebremos juntos. 🎉'
-        : 'Se acerca una fecha especial para nuestra comunidad. Hay tiempo para preparar el saludo. 🎈'
-
-      return {
-        id: `birthday-${profile.id}-${birthdayDate.getFullYear()}`,
-        type: 'Cumpleaños',
-        date: birthdayDate.toISOString(),
-        birthdayDate: birthdayDate.toISOString(),
-        daysUntil,
-        title,
-        description,
-        userId: profile.id,
-        userName: name,
-        userPhoto: getProfilePhoto(profile),
-        verified: getProfileVerified(profile),
-        featured: isToday,
-      }
-    })
-    .filter((item) => item && item.daysUntil >= 0 && item.daysUntil <= 60)
-    .sort(
-      (a, b) =>
-        new Date(a.birthdayDate).getTime() -
-        new Date(b.birthdayDate).getTime()
-    )
+function buildBirthdayPosts(profiles,clock) {
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Montevideo',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(new Date(clock)).map(x=>[x.type,x.value]))
+  const year=Number(parts.year), today=Date.UTC(year,Number(parts.month)-1,Number(parts.day))
+  return (profiles||[]).flatMap(profile=>{
+    const b=getBirthdayParts(profile)
+    if(!b||!profile.id||b.month<1||b.month>12||b.day<1||b.day>31)return []
+    function anniversary(y){
+      let date=new Date(Date.UTC(y,b.month-1,b.day))
+      if(b.month===2&&b.day===29&&date.getUTCMonth()!==1)date=new Date(Date.UTC(y,1,28))
+      if(date.getUTCMonth()!==b.month-1||date.getUTCDate()!==b.day&&!(b.month===2&&b.day===29&&date.getUTCDate()===28))return null
+      return date
+    }
+    let date=anniversary(year)
+    if(!date)return []
+    if(date.getTime()<today)date=anniversary(year+1)
+    if(!date)return []
+    const daysUntil=Math.round((date.getTime()-today)/86400000),name=getProfileName(profile)||'Integrante PR'
+    return [{id:'birthday-'+profile.id+'-'+date.getUTCFullYear(),type:'Cumpleaños',date:date.toISOString(),birthdayDate:date.toISOString(),daysUntil,title:'¡Feliz cumpleaños, '+name+'!',description:'Que este nuevo año de vida esté lleno de alegría, aventuras y muchos kilómetros compartidos.',userId:profile.id,userName:name,userPhoto:getProfilePhoto(profile),verified:getProfileVerified(profile),featured:daysUntil===0}]
+  }).sort((a,b)=>a.daysUntil-b.daysUntil||a.userName.localeCompare(b.userName,'es-UY'))
 }
 
 export default function Activity() {
@@ -688,6 +623,9 @@ export default function Activity() {
   const [shifterAlbums, setShifterAlbums] = useState([])
   const [events, setEvents] = useState(() => getDefaultRollerEvents())
   const [profiles, setProfiles] = useState([])
+  const [birthdayProfiles,setBirthdayProfiles]=useState([])
+  const [birthdayClock,setBirthdayClock]=useState(()=>Date.now())
+  useEffect(()=>{if(!user?.id)return;let alive=true,running=false;async function refresh(){if(running)return;running=true;try{const {data,error}=await supabase.rpc('pr_rollerfeed_birthdays');if(alive){setBirthdayProfiles(!error&&Array.isArray(data)?data:[]);setBirthdayClock(Date.now())}}catch{if(alive)setBirthdayProfiles([])}finally{running=false}}refresh();const timer=setInterval(refresh,60000);window.addEventListener('focus',refresh);return()=>{alive=false;clearInterval(timer);window.removeEventListener('focus',refresh)}},[user?.id])
   const [moments, setMoments] = useState([])
   const [reactions, setReactions] = useState([])
   const [reactionModalItem, setReactionModalItem] = useState(null)
@@ -1057,6 +995,9 @@ export default function Activity() {
     }
   }
 
+  const birthdayPosts=useMemo(()=>buildBirthdayPosts(birthdayProfiles,birthdayClock),[birthdayProfiles,birthdayClock])
+  const todaysBirthdays=birthdayPosts.filter(item=>item.daysUntil===0)
+  const upcomingBirthdays=birthdayPosts.filter(item=>item.daysUntil>0).slice(0,3)
   const feedItems = useMemo(() => {
     const trainingPosts = activities.map((activity) =>
       normalizeActivity(activity, profilesByAnyId)
@@ -1255,6 +1196,7 @@ export default function Activity() {
             </div>
           </div>
         </section>
+        {(todaysBirthdays.length>0||upcomingBirthdays.length>0)&&<section aria-label="Celebraciones PR" className="relative space-y-3 rounded-[28px] border border-pink-300/20 bg-[#18101e] p-3 sm:p-4"><div className="flex items-center gap-3 px-1 py-1"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-300/25 to-pink-500/20 text-2xl" aria-hidden="true">🎂</div><div><p className="text-[9px] font-black uppercase tracking-[.22em] text-amber-200">PR · CELEBRACIONES</p><h2 className="font-display text-2xl leading-tight text-white">La vuelta al sol</h2></div></div>{todaysBirthdays.map(item=><div key={item.id}><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></div>)}{upcomingBirthdays.length>0&&<div className="rounded-[22px] border border-white/10 bg-black/20 p-3"><div className="flex items-center justify-between gap-2"><h3 className="text-sm font-black text-white">Próximos cumpleaños</h3><span className="rounded-full bg-pink-400/10 px-2 py-1 text-[9px] font-bold text-pink-200">AGENDA PR</span></div><div className="mt-3 divide-y divide-white/10">{upcomingBirthdays.map(item=><div key={item.id} className="flex items-center gap-3 py-2.5"><div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border border-pink-300/20 bg-pink-400/10 text-sm font-black text-pink-100">{item.userPhoto?<img src={item.userPhoto} alt="" loading="lazy" className="h-full w-full object-cover"/>:getInitials(item.userName)}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-black text-white">{item.userName}</p><p className="mt-1 text-[11px] text-pink-100/65">{item.daysUntil===1?'Mañana':'En '+item.daysUntil+' días'}</p></div><div className="rounded-xl border border-amber-200/15 bg-amber-300/5 px-3 py-2 text-center text-xs font-bold text-amber-100">{new Date(item.birthdayDate).toLocaleDateString('es-UY',{day:'numeric',month:'short',timeZone:'UTC'})}</div></div>)}</div></div>}</section>}
         <RollerFeedOnline/>
 
         {feedDecember&&<div className="rf-december-priority space-y-5">
@@ -1783,57 +1725,15 @@ function TrainingCard({
   )
 }
 
-function BirthdayCard({
-  item,
-  reactions,
-  profilesByAnyId,
-  currentProfileId,
-  savingReactionKey,
-  onReact,
-  onOpenReactions,
-}) {
-  return (
-    <article className="relative overflow-hidden rounded-[26px] border border-fuchsia-300/25 bg-gradient-to-br from-fuchsia-500/[0.18] via-[#17101c] to-[#0b090d] p-4">
-      <div className="flex items-start justify-between gap-4">
-        <ProfileAvatar
-          profileId={item.userId||item.alumno_id||item.profile_id}
-          photo={item.userPhoto}
-          name={item.userName}
-          verified={item.verified}
-        />
-
-        <div className="grid h-11 w-11 place-items-center rounded-[16px] border border-fuchsia-300/25 bg-fuchsia-400/15 text-xl">
-          🎂
-        </div>
-      </div>
-
-      <p className="section-label mt-4 text-fuchsia-200">
-        {item.daysUntil === 0
-          ? 'Celebración PR'
-          : item.daysUntil < 0
-            ? 'Cumpleaños de este mes'
-            : 'Próximo cumpleaños'}
-      </p>
-
-      <h3 className="mt-2 font-display text-[25px] leading-tight text-white">
-        {item.title}
-      </h3>
-
-      <p className="mt-2 text-xs leading-relaxed text-fuchsia-100/55">
-        {item.description}
-      </p>
-
-      <ReactionPanel
-        item={item}
-        reactions={reactions}
-        profilesByAnyId={profilesByAnyId}
-        currentProfileId={currentProfileId}
-        savingReactionKey={savingReactionKey}
-        onReact={onReact}
-        onOpenReactions={onOpenReactions}
-      />
-    </article>
-  )
+function BirthdayCard({item,reactions,profilesByAnyId,currentProfileId,savingReactionKey,onReact,onOpenReactions}) {
+  return <article className="relative isolate overflow-hidden rounded-[26px] border border-pink-300/30 bg-[#23132b] p-4 shadow-[0_12px_28px_rgba(236,72,153,.10)] sm:p-5">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(244,114,182,.23),transparent_62%),radial-gradient(ellipse_at_bottom_left,rgba(251,191,36,.12),transparent_55%)]"/>
+    <svg aria-hidden="true" viewBox="0 0 150 150" className="pointer-events-none absolute right-0 top-0 w-32 opacity-70" fill="none"><path d="M14 31l8 12m77-26l-4 15m34 37l-13 4M32 120l12-8" stroke="#fcd34d" strokeWidth="4" strokeLinecap="round"/><path d="M54 19l4 5m82 92l-7 9M84 89l8 10" stroke="#f9a8d4" strokeWidth="4" strokeLinecap="round"/><circle cx="42" cy="65" r="3" fill="#e9d5ff"/><circle cx="110" cy="125" r="4" fill="#fcd34d"/></svg>
+    <div className="relative flex items-center gap-2"><span className="rounded-full border border-amber-200/30 bg-amber-200/10 px-3 py-1 text-[10px] font-black uppercase tracking-[.15em] text-amber-100">HOY · ESPECIAL PR</span><span className="text-lg" aria-hidden="true">✦</span></div>
+    <div className="relative mt-5 flex items-center gap-4"><div className="relative shrink-0"><div className="grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-full border-2 border-amber-200 bg-pink-400/15 text-2xl font-black text-pink-100 shadow-[0_0_0_5px_rgba(251,191,36,.10)]">{item.userPhoto?<img src={item.userPhoto} alt="" className="h-full w-full object-cover"/>:getInitials(item.userName)}</div><span aria-hidden="true" className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border border-amber-200/40 bg-[#3b223b] text-lg">🎂</span></div><div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-widest text-pink-200">¡Feliz cumpleaños!</p><h3 className="mt-1 break-words font-display text-[28px] leading-none text-white sm:text-3xl">{item.userName}</h3></div></div>
+    <p className="relative mt-4 text-sm leading-relaxed text-pink-100/80">Que este nuevo año esté lleno de alegría, aventuras y momentos sobre ruedas. ¡Dejale tu saludo!</p>
+    <ReactionPanel item={item} reactions={reactions} profilesByAnyId={profilesByAnyId} currentProfileId={currentProfileId} savingReactionKey={savingReactionKey} onReact={onReact} onOpenReactions={onOpenReactions}/>
+  </article>
 }
 
 function BirthdayGridCard({ item, reactions, currentProfileId, savingReactionKey, onReact }) {
