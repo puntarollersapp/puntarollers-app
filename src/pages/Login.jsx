@@ -5,6 +5,12 @@ import { useAuth } from '../lib/auth'
 import { transitionDestination } from '../lib/prTransition'
 import { isRollerweenActive } from '../lib/rollerween'
 
+// Students always begin at their own profile, regardless of an incoming deep link.
+function loginDestination(user, requested) {
+  if (user?.role === 'alumno') return '/app/perfil'
+  return transitionDestination(user, requested)
+}
+
 const ROLLERWEEN_ART='/rollerween-logo-original-20261001-r2.png?v=original-r2'
 
 export default function Login() {
@@ -22,7 +28,7 @@ export default function Login() {
   useEffect(() => {
     if (authLoading || !user) return
     if(user.role==='familiar'&&!user.accesoHabilitado){logout();return}
-    navigate(transitionDestination(user, destination), { replace: true })
+    navigate(loginDestination(user, destination), { replace: true })
   }, [authLoading, user, navigate, destination, next])
 
   async function handleSubmit(event) {
@@ -43,7 +49,7 @@ export default function Login() {
         if (training?.category && training.category !== 'NO') window.localStorage.setItem('pr_training_visible','1')
         else if (training?.category === 'NO') window.localStorage.removeItem('pr_training_visible')
       }
-      navigate(transitionDestination(result.user, destination), { replace: true })
+      navigate(loginDestination(result.user, destination), { replace: true })
     } catch {
       setError('No pudimos iniciar sesión. Revisá tus datos.')
     } finally { setLoading(false) }
