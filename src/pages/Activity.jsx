@@ -14,7 +14,7 @@ import { supabase } from '../lib/supabase'
 import DutyProfileAvatar from '../components/ProfileAvatar'
 import RollerFeedComments from '../components/RollerFeedComments'
 import RollerFeedSeasonal from '../components/RollerFeedSeasonal'
-import RollerFeedCommunity, { ConversometroBanner } from '../components/RollerFeedCommunity'
+import RollerFeedCommunity, { ConversometroBanner, PiriapolisChristmasEvent } from '../components/RollerFeedCommunity'
 import '../styles/rollerfeed-hero.css'
 import { loadActiveMoments, timeLeft } from '../lib/moments'
 import VerifiedBadge from '../components/VerifiedBadge'
@@ -24,7 +24,6 @@ const FEED_FILTERS = [
   { key: 'Todos', label: 'Todo' },
   { key: 'Entrenamiento', label: 'Entrenos' },
   { key: 'Evento', label: 'Eventos' },
-  { key: 'Votaciones', label: 'Votaciones', target: 'rollerfeed-votaciones' },
   { key: 'Novedades', label: 'Novedades', target: 'rollerfeed-novedades' },
 ]
 
@@ -1197,12 +1196,12 @@ export default function Activity() {
           </div>
         </section>
         <RollerFeedOnline/>
-        {(todaysBirthdays.length>0||upcomingBirthdays.length>0)&&<section aria-label="Celebraciones PR" className="relative space-y-3 rounded-[28px] border border-pink-300/20 bg-[#18101e] p-3 sm:p-4"><div className="flex items-center gap-3 px-1 py-1"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-300/25 to-pink-500/20 text-2xl" aria-hidden="true">🎂</div><div><p className="text-[9px] font-black uppercase tracking-[.22em] text-amber-200">PR · CELEBRACIONES</p><h2 className="font-display text-2xl leading-tight text-white">La vuelta al sol</h2></div></div>{todaysBirthdays.map(item=><div key={item.id}><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></div>)}{upcomingBirthdays.length>0&&<div className="rounded-[22px] border border-white/10 bg-black/20 p-3"><div className="flex items-center justify-between gap-2"><h3 className="text-sm font-black text-white">Próximos cumpleaños</h3><span className="rounded-full bg-pink-400/10 px-2 py-1 text-[9px] font-bold text-pink-200">AGENDA PR</span></div><div className="mt-3 divide-y divide-white/10">{upcomingBirthdays.map(item=><div key={item.id} className="flex items-center gap-3 py-2.5"><div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border border-pink-300/20 bg-pink-400/10 text-sm font-black text-pink-100">{item.userPhoto?<img src={item.userPhoto} alt="" loading="lazy" className="h-full w-full object-cover"/>:getInitials(item.userName)}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-black text-white">{item.userName}</p><p className="mt-1 text-[11px] text-pink-100/65">{item.daysUntil===1?'Mañana':'En '+item.daysUntil+' días'}</p></div><div className="rounded-xl border border-amber-200/15 bg-amber-300/5 px-3 py-2 text-center text-xs font-bold text-amber-100">{new Date(item.birthdayDate).toLocaleDateString('es-UY',{day:'numeric',month:'short',timeZone:'UTC'})}</div></div>)}</div></div>}</section>}
+        {(todaysBirthdays.length>0||upcomingBirthdays.length>0)&&<section aria-label="Celebraciones PR" className="relative space-y-3 rounded-[28px] border border-pink-300/20 bg-[#18101e] p-3 sm:p-4"><div className="flex items-center gap-3 px-1 py-1"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-300/25 to-pink-500/20 text-2xl" aria-hidden="true">🎂</div><div><p className="text-[9px] font-black uppercase tracking-[.22em] text-amber-200">PR · CELEBRACIONES</p><h2 className="font-display text-2xl leading-tight text-white">La vuelta al sol</h2></div></div>{todaysBirthdays.length>1&&<p className="px-1 text-[11px] font-bold text-pink-200/80">Hoy celebramos a {todaysBirthdays.length} integrantes · deslizá para ver más →</p>}{todaysBirthdays.length>0&&<div aria-label="Cumpleaños de hoy" tabIndex={todaysBirthdays.length>1?0:undefined} className={todaysBirthdays.length>1?"flex min-w-0 snap-x snap-mandatory items-start gap-3 overflow-x-auto pb-2 overscroll-x-contain":"min-w-0"}>{todaysBirthdays.map(item=><div key={item.id} className={todaysBirthdays.length>1?"w-[88%] min-w-0 shrink-0 snap-start sm:w-[70%]":"min-w-0"}><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></div>)}</div>}{upcomingBirthdays.length>0&&<div className="rounded-[22px] border border-white/10 bg-black/20 p-3"><div className="flex items-center justify-between gap-2"><h3 className="text-sm font-black text-white">Próximos cumpleaños</h3><span className="rounded-full bg-pink-400/10 px-2 py-1 text-[9px] font-bold text-pink-200">AGENDA PR</span></div><div className="mt-3 divide-y divide-white/10">{upcomingBirthdays.map(item=><div key={item.id} className="flex items-center gap-3 py-2.5"><div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border border-pink-300/20 bg-pink-400/10 text-sm font-black text-pink-100">{item.userPhoto?<img src={item.userPhoto} alt="" loading="lazy" className="h-full w-full object-cover"/>:getInitials(item.userName)}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-black text-white">{item.userName}</p><p className="mt-1 text-[11px] text-pink-100/65">{item.daysUntil===1?'Mañana':'En '+item.daysUntil+' días'}</p></div><div className="rounded-xl border border-amber-200/15 bg-amber-300/5 px-3 py-2 text-center text-xs font-bold text-amber-100">{new Date(item.birthdayDate).toLocaleDateString('es-UY',{day:'numeric',month:'short',timeZone:'UTC'})}</div></div>)}</div></div>}</section>}
         
 
         {feedDecember&&<div className="rf-december-priority space-y-5">
           <OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>
-          <RollerFeedCommunity onlyAnnouncement initialPosts={socialPosts}/>
+          <PiriapolisChristmasEvent/>
           <div className="rf-december-events"><section className="rf-season-motion rf-meetup rf-meetup-v2" aria-label="Hamburguesada PR en Parque Indígena">
             <div className="rf-meetup-sun" aria-hidden="true"/>
             <div className="rf-meetup-spark rf-meetup-spark-one" aria-hidden="true">✦</div>
@@ -1311,7 +1310,6 @@ export default function Activity() {
 
         {!feedDecember&&<div id="rollerfeed-novedades" className="scroll-mt-36"><RollerFeedSeasonal section="news" /></div>}
 
-        {!feedDecember&&<div id="rollerfeed-votaciones" className="scroll-mt-36"><RollerFeedSeasonal section="polls" /></div>}
 
         </div>
         <div className="pr-feed-desktop-main">
