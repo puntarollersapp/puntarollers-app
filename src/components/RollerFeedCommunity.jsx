@@ -46,7 +46,7 @@ function RollerFeedParticipantAvatar({person}) {
   const initials=name.split(/\s+/).slice(0,2).map(w=>w[0]).join('').toUpperCase()
   return <span role="img" aria-label={name} title={name} className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-emerald-300/45 bg-[#23483f] text-xs font-black text-emerald-100">{photo&&!failed?<img src={photo} alt="" loading="lazy" onError={()=>setFailed(true)} className="h-full w-full object-cover"/>:initials}</span>
 }
-function ChristmasRSVP({preview=false}){
+function ChristmasRSVP({preview=false,compact=false}){
   const [data,setData]=useState(null),[error,setError]=useState(''),[busy,setBusy]=useState(false)
   const generation=useRef(0),saving=useRef(false)
   async function load(answer=null,showAvatar=null){
@@ -71,6 +71,7 @@ function ChristmasRSVP({preview=false}){
     return()=>{generation.current++;window.clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
   },[preview])
   const people=data?.people||[],count=data?.count,anonymousCount=Math.max(0,Number(count||0)-people.length)
+  if(compact)return <div className="mt-3 border-t border-emerald-200/15 pt-3"><div className="flex flex-wrap items-center justify-between gap-2"><div className="min-w-0 flex-1"><div className="flex items-center -space-x-2" aria-label="Asistentes confirmados">{people.slice(0,6).map(p=><Link key={p.id} to={'/app/comunidad/perfil/'+encodeURIComponent(p.id)} className="relative rounded-full focus-visible:outline focus-visible:outline-emerald-200"><RollerFeedParticipantAvatar person={p}/></Link>)}{Number(count)>Math.min(6,people.length)&&<span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-[#15352b] bg-emerald-900 text-[10px] font-black text-emerald-100">+{Number(count)-Math.min(6,people.length)}</span>}</div><p aria-live="polite" className="mt-1.5 text-[10px] font-bold text-emerald-100/75">{data?count+' '+(Number(count)===1?'confirmado':'confirmados'):'Cargando confirmaciones…'}</p></div><button type="button" aria-pressed={Boolean(data?.attending)} disabled={!data?.open||busy||Boolean(error)} onClick={()=>data.attending?load(false):load(true,data.can_share_avatar?true:null)} className={'min-h-11 shrink-0 rounded-xl border px-4 py-2.5 text-xs font-black disabled:opacity-50 '+(data?.attending?'border-emerald-300/45 bg-emerald-300/10 text-emerald-100':'border-emerald-300 bg-emerald-300 text-[#08231d]')}>{busy?'Guardando…':data?.attending?'✓ Asistiré · Cancelar':data&&!data.open?'Cerrado':'Asistir'}</button></div>{data?.open&&data?.can_share_avatar&&!data.attending&&<p className="mt-1 text-[10px] text-white/50">Al confirmar, tu foto se suma al evento.</p>}{error&&<p role="alert" className="mt-2 text-xs text-amber-200">{error} <button onClick={()=>load()} className="underline">Reintentar</button></p>}</div>
   return <div className="mt-4 w-full rounded-2xl border border-emerald-300/20 bg-[#08231d]/80 p-3 text-center sm:p-4">
     <p className="text-[10px] font-black uppercase tracking-[.16em] text-emerald-200">¿Te sumás?</p>
     {preview?<p className="mt-2 text-xs text-white/60">Las confirmaciones se habilitan el 1 de diciembre.</p>:<>
@@ -83,6 +84,9 @@ function ChristmasRSVP({preview=false}){
 
     </>}
   </div>
+}
+export function PiriapolisChristmasEvent(){
+  return <section aria-label="Rolleada navideña en Piriápolis" className="rounded-[22px] border border-emerald-300/25 bg-gradient-to-br from-[#14392e] to-[#171d1b] p-3.5 sm:p-4"><div className="flex items-center gap-3"><div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-emerald-200/20 bg-emerald-300/10 text-2xl" aria-hidden="true">🎄</div><div className="min-w-0"><p className="text-[9px] font-black tracking-[.16em] text-emerald-200">PUNTA ROLLERS × PIRIA ROLLERS</p><h2 className="mt-1 text-lg font-black leading-tight text-white">Rolleada navideña</h2><p className="mt-1 text-xs font-semibold text-emerald-50/80">Miércoles 23/12 · 19:30 h</p><p className="mt-0.5 text-[11px] text-white/65">Skatepark de Piriápolis · frente a la Terminal</p></div></div><ChristmasRSVP compact/></section>
 }
 function DecemberResultsEditorial({post,preview=false}){
   return <div className="rf-results-editorial">
