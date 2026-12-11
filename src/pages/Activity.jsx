@@ -1725,11 +1725,29 @@ function TrainingCard({
 }
 
 function BirthdayCard({item,reactions,profilesByAnyId,currentProfileId,savingReactionKey,onReact,onOpenReactions}) {
-  return <article className="relative isolate overflow-hidden rounded-[26px] border border-pink-300/30 bg-[#23132b] p-4 shadow-[0_12px_28px_rgba(236,72,153,.10)] sm:p-5">
+  return <article className="pr-rf-birthday-live relative isolate overflow-hidden rounded-[26px] border border-pink-300/30 bg-[#23132b] p-4 shadow-[0_12px_28px_rgba(236,72,153,.10)] sm:p-5">
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,rgba(244,114,182,.23),transparent_62%),radial-gradient(ellipse_at_bottom_left,rgba(251,191,36,.12),transparent_55%)]"/>
+    <style>{`
+      @keyframes prRfBirthdayEnter{from{opacity:.55;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+      @keyframes prRfBirthdayConfetti{0%{opacity:0;transform:translate3d(0,-12px,0) rotate(0deg)}12%{opacity:.8}82%{opacity:.75}100%{opacity:0;transform:translate3d(var(--drift),320px,0) rotate(300deg)}}
+      @keyframes prRfBirthdayGlow{0%,100%{opacity:.3;transform:scale(.97)}50%{opacity:.6;transform:scale(1.06)}}
+      @keyframes prRfBirthdaySpark{0%,100%{opacity:.3;transform:scale(.75)}50%{opacity:1;transform:scale(1.12)}}
+      @keyframes prRfBirthdayCake{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-3px) rotate(4deg)}}
+      .pr-rf-birthday-live{animation:prRfBirthdayEnter .4s ease-out both}
+      .pr-rf-birthday-confetti{animation:prRfBirthdayConfetti 3.5s var(--delay) ease-in both;opacity:0}
+      .pr-rf-birthday-glow{animation:prRfBirthdayGlow 5s ease-in-out infinite}
+      .pr-rf-birthday-spark{animation:prRfBirthdaySpark 2.8s var(--delay,0s) ease-in-out infinite}
+      .pr-rf-birthday-cake{animation:prRfBirthdayCake 3s ease-in-out infinite}
+      @media(prefers-reduced-motion:reduce){.pr-rf-birthday-live,.pr-rf-birthday-live *{animation:none!important}.pr-rf-birthday-confetti{display:none!important}.pr-rf-birthday-spark{opacity:.7}}
+    `}</style>
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+      <div className="pr-rf-birthday-glow absolute -right-16 -top-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(244,114,182,.35),transparent_68%)]"/>
+      {Array.from({length:18},(_,i)=><i key={i} className="pr-rf-birthday-confetti absolute" style={{left:(i*37%96+2)+'%',top:'-15px',width:i%3===0?6:4,height:i%3===0?6:10,borderRadius:i%3===0?'50%':'1px',background:['#fcd34d','#f9a8d4','#c4b5fd','#fef3c7'][i%4],'--delay':(i%7*.12)+'s','--drift':((i%2?1:-1)*(8+i%5*6))+'px'}}/>)}
+      {[{x:90,y:14},{x:82,y:36},{x:96,y:60},{x:63,y:9}].map((p,i)=><span key={i} className="pr-rf-birthday-spark absolute text-amber-200/80" style={{left:p.x+'%',top:p.y+'%',fontSize:i%2?9:14,'--delay':i*.6+'s'}}>✦</span>)}
+    </div>
     <svg aria-hidden="true" viewBox="0 0 150 150" className="pointer-events-none absolute right-0 top-0 w-32 opacity-70" fill="none"><path d="M14 31l8 12m77-26l-4 15m34 37l-13 4M32 120l12-8" stroke="#fcd34d" strokeWidth="4" strokeLinecap="round"/><path d="M54 19l4 5m82 92l-7 9M84 89l8 10" stroke="#f9a8d4" strokeWidth="4" strokeLinecap="round"/><circle cx="42" cy="65" r="3" fill="#e9d5ff"/><circle cx="110" cy="125" r="4" fill="#fcd34d"/></svg>
-    <div className="relative flex items-center gap-2"><span className="rounded-full border border-amber-200/30 bg-amber-200/10 px-3 py-1 text-[10px] font-black uppercase tracking-[.15em] text-amber-100">HOY · ESPECIAL PR</span><span className="text-lg" aria-hidden="true">✦</span></div>
-    <div className="relative mt-5 flex items-center gap-4"><div className="relative shrink-0"><div className="grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-full border-2 border-amber-200 bg-pink-400/15 text-2xl font-black text-pink-100 shadow-[0_0_0_5px_rgba(251,191,36,.10)]">{item.userPhoto?<img src={item.userPhoto} alt="" className="h-full w-full object-cover"/>:getInitials(item.userName)}</div><span aria-hidden="true" className="absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border border-amber-200/40 bg-[#3b223b] text-lg">🎂</span></div><div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-widest text-pink-200">¡Feliz cumpleaños!</p><h3 className="mt-1 break-words font-display text-[28px] leading-none text-white sm:text-3xl">{item.userName}</h3></div></div>
+    <div className="relative flex items-center gap-2"><span className="rounded-full border border-amber-200/30 bg-amber-200/10 px-3 py-1 text-[10px] font-black uppercase tracking-[.15em] text-amber-100">HOY · ESPECIAL PR</span><span className="pr-rf-birthday-spark text-lg text-amber-200" aria-hidden="true">✦</span></div>
+    <div className="relative mt-5 flex items-center gap-4"><div className="relative shrink-0"><div className="grid h-[76px] w-[76px] place-items-center overflow-hidden rounded-full border-2 border-amber-200 bg-pink-400/15 text-2xl font-black text-pink-100 shadow-[0_0_0_5px_rgba(251,191,36,.10)]">{item.userPhoto?<img src={item.userPhoto} alt="" className="h-full w-full object-cover"/>:getInitials(item.userName)}</div><span aria-hidden="true" className="pr-rf-birthday-cake absolute -bottom-1 -right-1 grid h-8 w-8 place-items-center rounded-full border border-amber-200/40 bg-[#3b223b] text-lg">🎂</span></div><div className="min-w-0"><p className="text-[11px] font-bold uppercase tracking-widest text-pink-200">¡Feliz cumpleaños!</p><h3 className="mt-1 break-words font-display text-[28px] leading-none text-white sm:text-3xl">{item.userName}</h3></div></div>
     <p className="relative mt-4 text-sm leading-relaxed text-pink-100/80">Que este nuevo año esté lleno de alegría, aventuras y momentos sobre ruedas. ¡Dejale tu saludo!</p>
     <ReactionPanel item={item} reactions={reactions} profilesByAnyId={profilesByAnyId} currentProfileId={currentProfileId} savingReactionKey={savingReactionKey} onReact={onReact} onOpenReactions={onOpenReactions}/>
   </article>
