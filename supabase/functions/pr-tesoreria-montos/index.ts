@@ -45,10 +45,10 @@ Deno.serve(async(req:Request)=>{
   const action=body.action??"sync";
   if(action!=="sync"&&action!=="set")return new Response(JSON.stringify({error:"invalid_action"}),{status:400,headers:h});
   const parts=Object.fromEntries(new Intl.DateTimeFormat("en-CA",{timeZone:"America/Montevideo",year:"numeric",month:"2-digit"}).formatToParts(new Date()).map(p=>[p.type,p.value]));
-  const current=parts.year+"-"+parts.month+"-01";
-  const periodo=body.periodo??current;
+  const currentMonth=parts.year+"-"+parts.month+"-01";
+  const periodo=body.periodo??currentMonth;
   if(typeof periodo!=="string"||!/^\d{4}-(0[1-9]|1[0-2])-01$/.test(periodo))return new Response(JSON.stringify({error:"invalid_period"}),{status:400,headers:h});
-  if((!isAdmin||action==="sync")&&periodo!==current)return new Response(JSON.stringify({error:"period_not_allowed"}),{status:403,headers:h});
+  if((!isAdmin||action==="sync")&&periodo!==currentMonth)return new Response(JSON.stringify({error:"period_not_allowed"}),{status:403,headers:h});
   if(action==="sync"){
     const {error:ensureError}=await uc.rpc("pr_asegurar_mensualidades",{p_periodo:periodo});
     if(ensureError)return new Response(JSON.stringify({error:"sync_failed"}),{status:500,headers:h});
