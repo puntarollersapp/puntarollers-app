@@ -57,7 +57,19 @@ function ScrollToTop(){const{pathname}=useLocation();useEffect(()=>{window.scrol
 function PrivateRoute({children}){const{user,loading}=useAuth(),location=useLocation();if(loading)return <RouteSkeleton/>;if(!user)return <Navigate to={"/login?next="+encodeURIComponent(location.pathname+location.search)} state={{from:location}} replace/>;if(user.role==='familiar')return <Navigate to="/kids" replace/>;return isTransitionStudent(user)&&user.role!=='alumno'?<StudentLaunchGate user={user}>{children}</StudentLaunchGate>:<RequiredEmailGate><StudentLaunchGate user={user}>{children}</StudentLaunchGate></RequiredEmailGate>}
 function AdminRoute({children}){const{user,loading}=useAuth(),location=useLocation();if(loading)return <RouteSkeleton/>;if(!user)return <Navigate to="/login" state={{from:location}} replace/>;if(!['admin','profesor'].includes(user.role))return <Navigate to="/app/perfil" replace/>;if(user.id==='profe-david'&&!['/admin','/admin/tareas','/admin/pr-check','/admin/reconocimientos','/admin/observaciones'].includes(location.pathname))return <Navigate to="/admin" replace/>;return <RequiredEmailGate><StudentLaunchGate user={user}>{children}</StudentLaunchGate></RequiredEmailGate>}
 function FullAdminRoute({children}){const{user,loading}=useAuth(),location=useLocation();if(loading)return <RouteSkeleton/>;if(!user)return <Navigate to={'/login?next='+encodeURIComponent(location.pathname+location.search)} state={{from:location}} replace/>;if(user.role!=='admin')return <Navigate to="/admin" replace/>;return <RequiredEmailGate><StudentLaunchGate user={user}>{children}</StudentLaunchGate></RequiredEmailGate>}
-function TreasuryRoute({children}){const{user,loading}=useAuth(),location=useLocation();if(loading)return <RouteSkeleton/>;if(!user)return <Navigate to="/login" state={{from:location}} replace/>;if(user.role!=='admin'&&!user.esTesoreria)return <Navigate to="/app/perfil" replace/>;return <RequiredEmailGate>{children}</RequiredEmailGate>}
+function TreasuryRoute({children}){
+ const {user,loading}=useAuth(),location=useLocation();
+ const [permission,setPermission]=useState({id:null,role:null,ready:false});
+ useEffect(()=>{let active=true;const id=user?.id;if(!id)return;setPermission({id,role:null,ready:false});
+  import('./lib/supabase').then(({supabase})=>supabase.rpc('pr_finance_role')).then(({data,error})=>{if(active)setPermission({id,role:error?null:data,ready:true})}).catch(()=>{if(active)setPermission({id,role:null,ready:true})});
+  return()=>{active=false};
+ },[user?.id]);
+ if(loading)return <RouteSkeleton/>;
+ if(!user)return <Navigate to="/login" state={{from:location}} replace/>;
+ if(permission.id!==user.id||!permission.ready)return <RouteSkeleton/>;
+ if(!['director','operator'].includes(permission.role))return <Navigate to="/app/perfil" replace/>;
+ return <RequiredEmailGate>{children}</RequiredEmailGate>
+}
 function AccessEnforced({children}){return <AppLayout>{children}</AppLayout>}
 function ActivityWithPinnedPodium(){return <><RollerFeedPinnedPodium/><ActivityPage/></>}
 function Profile2026WithAmigosPR(){return <><Profile2026/><AmigosPRProfilePortal/></>}
