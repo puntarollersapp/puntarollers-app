@@ -37,6 +37,19 @@ function Circuit({ zones }) {
   </svg>
 }
 
+function GymBanner({ gym, connected, allowed, error }) {
+  const label = gym ? 'Gimnasio ' + gym.name : connected ? 'Sin confirmar' :
+    !allowed ? 'No disponible' : error ? 'Sin conexión con PR GO' : 'Consultando PR GO…'
+  return <aside className="prgl-gym-banner" aria-label="Tu gimnasio en PR GO"
+    style={{ '--prgl-banner-color': gym?.color || '#a9b7ca' }}>
+    <svg className="prgl-gym-banner-mark" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+      <path d="M5 21V4m0 1h14l-3 4 3 4H5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+    <span className="prgl-gym-banner-copy" aria-live="polite"><span>Tu gimnasio es</span><strong>{label}</strong></span>
+    {gym && <small>{error ? 'Última lectura' : 'Desde PR GO'}</small>}
+  </aside>
+}
+
 export default function PRGoLaunch({ allowed, houses, result, error, retry, Mark, GymPlate, zoneNames }) {
   const [selected, setSelected] = useState('')
   const score = buildLaunchScoreboard(houses, result, zoneNames)
@@ -53,6 +66,7 @@ export default function PRGoLaunch({ allowed, houses, result, error, retry, Mark
       </div>
       <div className="prgl-orbit" aria-hidden="true"><Mark /></div>
     </header>
+    <GymBanner gym={myGym} connected={Boolean(result)} allowed={allowed} error={error} />
     <section className="prgl-status" aria-labelledby="prgl-connection">
       <div><p className="prgl-kicker">PUNTA ROLLERS × PR GO</p><h2 id="prgl-connection">{result ? 'Tu cuenta está conectada' : 'Conexión con PR GO'}</h2></div>
       <div role="status">{!allowed ? 'Disponible para cuentas habilitadas.' : error ? (result ? 'Mostrando la última lectura de esta sesión.' : 'No pudimos conectar. Probá de nuevo.') : (result ? 'Datos del piloto de PR GO' : 'Consultando tu cuenta…')}</div>
@@ -90,7 +104,7 @@ export default function PRGoLaunch({ allowed, houses, result, error, retry, Mark
 
     <section className="prgl-section prgl-mine">
       <div><p className="prgl-kicker">SOLO PARA VOS</p><h2>Mi PR GO</h2>
-        <p>{myGym ? 'Tu gimnasio: ' + myGym.name : result ? 'Elegí tu gimnasio en la app.' : 'Conectá tu cuenta para ver tu progreso.'}</p>
+        <p>{myGym ? 'Tu progreso respaldado en PR GO.' : result ? 'Elegí tu gimnasio en la app.' : 'Conectá tu cuenta para ver tu progreso.'}</p>
       </div>
       <dl><div><dt>Salidas respaldadas</dt><dd>{Number.isFinite(result?.me?.savedOutings) ? result.me.savedOutings : '—'}</dd></div>
         <div><dt>Km privados</dt><dd>{km(result?.me?.privateMeters)}</dd></div>
