@@ -1,3 +1,4 @@
+import {Card2027Panel,useCard2027} from '../components/prcard/Card2027'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -17,6 +18,7 @@ function loadSavedUser() {
 }
 
 export default function PRCardPage() {
+  const card2027=useCard2027()
   const { user, updateUser } = useAuth()
   const [u, setU] = useState({ ...loadSavedUser(), ...user })
   const [loading, setLoading] = useState(true)
@@ -94,6 +96,7 @@ export default function PRCardPage() {
   const cardChecking = !profileError && prcardActive && (loading || prcardBenefits.loading)
   const cardStatus = profileError || prcardBenefits.error ? 'NO DISPONIBLE' : cardChecking ? 'VERIFICANDO' : cardVerified ? 'ACTIVA' : prcardActive ? 'EN VERIFICACIÓN' : approvedRequest ? 'SOLICITUD APROBADA' : pendingRequest ? 'SOLICITUD PENDIENTE' : 'SIN ACTIVAR'
 
+  if(card2027.eligible)return <AppLayout title="Mi PR Card 2027" showBack><div className="pr-page space-y-4 pb-12"><Card2027Panel full data={card2027}/></div></AppLayout>
   return (
     <AppLayout title="Mi PRCard" showBack>
       <div className="px-4 py-4 space-y-5">
