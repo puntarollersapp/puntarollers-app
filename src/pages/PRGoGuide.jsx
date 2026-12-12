@@ -30,7 +30,16 @@ function ItemDemo({ ownerAuthId }) {
   const back = art?.back && failure?.back !== art.back ? art.back : null
   function refresh(){setTurn(0);setFlipped(false);setFailure(null);reload()}
   return <div className="prgg-relic">
-    <div className="prgg-relic-caption"><span>GODEX / COLECCIÓN 001</span><span>CROMO ORIGINAL · PRIVADO</span></div>
+    <header className="prgg-dex-intro">
+      <div className="prgg-relic-caption"><span>GODEX / COLECCIÓN 001</span><span>PR ITEMS</span></div>
+      <h3>Tu álbum de descubrimientos</h3>
+      <p>En el GoDex ves qué cromos encontraste y cuáles te faltan. Cuando desbloqueás uno, queda guardado en tu colección.</p>
+    </header>
+    <ol className="prgg-dex-flow" aria-label="Cómo sumar un cromo al GoDex">
+      <li><b>01</b><span><strong>Buscá</strong>Seguí la pista y encontrá el sticker en la ciudad.</span></li>
+      <li><b>02</b><span><strong>Sacá una foto</strong>Usá la cámara de PR GO en el lugar. La app comprueba la foto y la ubicación.</span></li>
+      <li><b>03</b><span><strong>Guardalo</strong>Si se valida, sumás el cromo y XP para subir de nivel. Algunos cromos también dan una bonificación temporal.</span></li>
+    </ol>
     <div className="prgg-stage">
       <div className={'prgg-card'+(front?' prgg-original':'')} style={{'--prgg-turn': (turn+(flipped?180:0))+'deg'}}>
         <div className="prgg-face prgg-front" aria-hidden={flipped}>
@@ -52,7 +61,7 @@ function ItemDemo({ ownerAuthId }) {
       </label>
       <button type="button" disabled={!back&&!flipped} onClick={()=>setFlipped(v=>!v)}>{flipped ? 'Ver frente ↻' : 'Ver reverso ↻'}</button>
     </div>
-    <p className="prgg-card-meta"><strong>IT-001 · Rueda clásica 80 mm</strong><span>Común · 50 XP</span></p>
+    <p className="prgg-card-meta"><strong>IT-001 · Rueda clásica 80 mm</strong><span>Cromo original · Común · 50 XP al desbloquearlo</span></p>
     <ul className="prgg-tiers" aria-label="Rarezas de los PR Items">{tiers.map(([name,color])=>
       <li key={name} style={{'--prgg-tier':color}}>{name}</li>)}</ul>
   </div>
