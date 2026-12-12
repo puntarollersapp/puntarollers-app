@@ -12,7 +12,7 @@ BEGIN
     RAISE EXCEPTION 'Conciliación administrativa pendiente: ingresos múltiples asociados a una mensualidad';
   END IF;
 END $preflight$;
-CREATE UNIQUE INDEX pr_tesoreria_one_income_per_due_idx
+CREATE UNIQUE INDEX IF NOT EXISTS pr_tesoreria_one_income_per_due_idx
 ON public.pr_tesoreria_movimientos(mensualidad_id)
 WHERE tipo='ingreso' AND categoria='mensualidad' AND mensualidad_id IS NOT NULL;
 
@@ -55,7 +55,7 @@ if v_periodo is null or (not public.soy_admin() and v_periodo<>date_trunc('month
  if p_alumno_id is null or p_periodo is null or p_fecha_pago is null or p_monto is null or p_monto <= 0 or p_monto > 1000000 or p_metodo is null or p_metodo not in ('Transferencia Claudio','Transferencia Lucía','Mercado Pago','Efectivo','Otro') then
    raise exception 'Datos de pago inválidos';
  end if;
- if not exists(select 1 from public.profiles p where p.id=p_alumno_id and p.role='alumno' and lower(coalesce(p.estado,'Activo'))='activo' and not coalesce(p.exento_mensualidad,false) and not coalesce(p.es_solo_personalizadas,false) and not coalesce(p.es_tesoreria,false) and not exists(select 1 from public.pr_tesoreria_exclusiones e where e.profile_id=p.id)) then raise exception 'Ficha no habilitada para cobro'; end if;
+ if not exists(select 1 from public.profiles p where p.id=p_alumno_id and p.role='alumno' and lower(coalesce(p.estado,'Activo')) in ('activo','vencido','no asistiendo') and not coalesce(p.exento_mensualidad,false) and not coalesce(p.es_solo_personalizadas,false) and not coalesce(p.es_tesoreria,false) and not exists(select 1 from public.pr_tesoreria_exclusiones e where e.profile_id=p.id)) then raise exception 'Ficha no habilitada para cobro'; end if;
  select vencimiento_dia into v_due_day from public.pr_tesoreria_config where id=1;
  if v_due_day is null then raise exception 'Configuración de vencimiento no disponible'; end if;
  v_next_due := ((v_periodo + interval '1 month')::date + (v_due_day - 1));
