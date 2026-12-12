@@ -50,7 +50,7 @@ const OFFICIAL_BADGES = [
   },
   {
     title: 'Espiritu PR',
-    image: '/insignias-pr/espiritu-pr.png',
+    image: '/insignias-pr/espiritu-pr-premium.webp',
     description:
       'Representa los valores, la energia y el sentido de pertenencia de Punta Rollers.',
   },
@@ -98,7 +98,7 @@ const OFFICIAL_BADGES = [
   },
   {
     title: 'Primera Clínica 2026',
-    image: '/insignias-pr/primera-clinica-2026.webp?v=1',
+    image: '/insignias-pr/primera-clinica-2026-premium.webp?v=1',
     description:
       'Completó la primera Clínica Internacional de Patinaje Punta Rollers 2026, edición septiembre, dictada por Miguel Flores.',
   },

@@ -8,7 +8,7 @@ const BADGE_IMAGES = {
   'travesia la barra 19k': '/insignias-pr/travesia-la-barra-19k-1.png?v=4',
   'primer evento pr': '/insignias-pr/primer-evento-pr.png',
   'rodador frecuente': '/insignias-pr/rodador-frecuente.png',
-  'espiritu pr': '/insignias-pr/espiritu-pr.png',
+  'espiritu pr': '/insignias-pr/espiritu-pr-premium.webp',
   'primeros 6k': '/insignias-pr/primeros-6k.png',
   'primeros 10k': '/insignias-pr/primeros-10k.png',
   'ya frena en t': '/insignias-pr/frena-en-t.png',
@@ -18,7 +18,7 @@ const BADGE_IMAGES = {
   'buen companero': '/insignias-pr/buen-companero.png',
   'actitud positiva': '/insignias-pr/actitud-positiva.png',
   'entrenador potencial': '/insignias-pr/entrenador-potencial.png',
-  'primera clinica 2026': '/insignias-pr/primera-clinica-2026.webp?v=1',
+  'primera clinica 2026': '/insignias-pr/primera-clinica-2026-premium.webp',
 }
 
 export function normalizeBadgeTitle(value) {
