@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import PRGoLaunch from './PRGoLaunch'
+import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
 import AppLayout from '../layouts/AppLayout'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
@@ -150,34 +151,6 @@ function ConquestFlag({ color }) {
   </svg>
 }
 
-// The design stays behind a server-verified owner preview until launch approval.
-function useLaunchPreview(user, wanted) {
-  const [confirmed, setConfirmed] = useState(null)
-  useEffect(() => {
-    if (!wanted || user?.role !== 'admin' || !user?.id) return
-    const controller = new AbortController()
-    void (async () => {
-      try {
-        const { data, error } = await supabase.auth.getSession()
-        const token = data.session?.access_token
-        if (error || !token || controller.signal.aborted) return
-        const response = await fetch('/api/pr-go-launch-preview', {
-          headers: { Authorization: 'Bearer ' + token },
-          signal: controller.signal,
-          cache: 'no-store',
-        })
-        if (!response.ok || controller.signal.aborted) return
-        const result = await response.json()
-        if (result.allowed === true && !controller.signal.aborted) setConfirmed(user.id)
-      } catch {
-        // Fail closed; the existing PR GO view is still available.
-      }
-    })()
-    return () => controller.abort()
-  }, [user?.id, user?.role, wanted])
-  return wanted && user?.role === 'admin' && Boolean(user.id && confirmed === user.id)
-}
-
 export default function PRGo() {
   const [params] = useSearchParams()
   const { user } = useAuth()
@@ -185,7 +158,7 @@ export default function PRGo() {
   const [retry, setRetry] = useState(0)
   const [snapshot, setResult] = useState(null)
   const result = snapshot?.userId === user?.id ? snapshot?.data : null
-  const launch = useLaunchPreview(user, params.get('vista') === 'lanzamiento')
+  const launch = usePrGoLaunchOwner(user, params.get('vista') === 'lanzamiento')
   const [error, setError] = useState('')
   const allowed = ['alumno', 'admin'].includes(user?.role)
 
