@@ -1,0 +1,62 @@
+.prgl{--ink:#090d16;--edge:#9bb8e332;--muted:#a9b7ca;--acid:#d6ff63;color:#f5f8ff;padding:clamp(.75rem,3vw,1.6rem) clamp(.55rem,2vw,1.3rem) 6rem;max-width:68rem;margin:auto}
+.prgl,.prgl *{box-sizing:border-box}
+.prgl h1,.prgl h2,.prgl h3,.prgl p{margin:0}
+.prgl p:not(.prgl-kicker){color:var(--muted);line-height:1.55}
+.prgl h2{font-size:clamp(1.55rem,4.1vw,2.4rem);letter-spacing:-.05em;line-height:1.08;margin:.45rem 0 .7rem}
+.prgl-kicker,.prgl-footer{font:800 .67rem/1.4 system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#cbe986}
+.prgl a,.prgl button{color:inherit}
+.prgl :is(a,button):focus-visible{outline:3px solid var(--acid);outline-offset:4px}
+.prgl-hero,.prgl-section,.prgl-status{position:relative;isolation:isolate;border:1px solid var(--edge);border-radius:1.6rem;background:linear-gradient(150deg,#151e2e,var(--ink));padding:clamp(1rem,4vw,2.3rem)}
+.prgl-hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:center;min-height:22rem;overflow:hidden;background:radial-gradient(ellipse at 75% 40%,#24413c 0%,transparent 53%),radial-gradient(ellipse at 1% 0%,#373052 0%,transparent 53%),linear-gradient(125deg,#11131f,#0a1521)}
+.prgl-hero::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#badfff0e 1px,transparent 1px),linear-gradient(90deg,#badfff0e 1px,transparent 1px);background-size:2.8rem 2.8rem;mask-image:linear-gradient(125deg,transparent 10%,#000)}
+.prgl-hero-copy{z-index:1}
+.prgl-hero h1{font-size:clamp(3.1rem,8.6vw,6.3rem);letter-spacing:-.084em;font-weight:950;line-height:.86;margin:.9rem 0 1rem;color:#f7f9ff}
+.prgl-hero em{color:var(--acid);font-style:normal;text-shadow:0 0 1.75rem #c0f84c33}
+.prgl-links{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1.35rem}
+.prgl-links a,.prgl-status button{border:1px solid #afc4e94f;border-radius:.85rem;padding:.73rem .94rem;font-weight:800;font-size:.84rem;text-decoration:none;background:#101620}
+.prgl-links a:first-child{background:var(--acid);color:#111806;border-color:var(--acid)}
+.prgl-orbit{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;max-width:21rem;width:100%;margin-inline:auto;filter:drop-shadow(0 0 2rem #b9ec4248)}
+.prgl-orbit::before,.prgl-orbit::after{content:"";position:absolute;inset:9%;border:1px solid #baec4f60;border-radius:50%;transform:rotate(-24deg) scaleY(.61);pointer-events:none}
+.prgl-orbit::after{transform:rotate(55deg) scaleY(.55);border-color:#42dff360}
+.prgl-orbit svg{width:100%;height:auto;animation:prgl-float 6s ease-in-out 3}
+.prgl-status,.prgl-section{margin-top:1rem;scroll-margin-top:5rem}
+.prgl-status{display:flex;align-items:center;flex-wrap:wrap;gap:.65rem 1rem;padding-block:1rem}
+.prgl-status h2{font-size:1.17rem;margin:.2rem 0}
+.prgl-status [role=status]{color:#d7e1ec;font-size:.9rem;margin-inline-start:auto}
+.prgl-status button{cursor:pointer}
+.prgl-arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(1rem,3vw,2rem);align-items:center;margin-top:1rem}
+.prgl-bars{display:grid;gap:.78rem}
+.prgl-bar{background:#0a1322;padding:.8rem .9rem;border:1px solid #6f92cb30;border-radius:.85rem}
+.prgl-bar > div:first-child{display:flex;justify-content:space-between;gap:.5rem;margin-bottom:.52rem}
+.prgl-bar strong{color:var(--team)}
+.prgl-bar span,.prgl-flags strong,.prgl-mine dd{font-variant-numeric:tabular-nums}
+.prgl-bar progress,.prgl-unknown{appearance:none;display:block;width:100%;height:.56rem;border:0;border-radius:9rem;background:#223046;overflow:hidden}
+.prgl-bar progress::-webkit-progress-bar{background:#223046;border-radius:9rem}
+.prgl-bar progress::-webkit-progress-value{background:var(--team);border-radius:9rem}
+.prgl-bar progress::-moz-progress-bar{background:var(--team);border-radius:9rem}
+.prgl-chart{border:1px solid #7ca9df38;border-radius:1rem;overflow:hidden;background:radial-gradient(ellipse at center,#20324a,#0a1322);text-align:center}
+.prgl-chart span{display:block;font-size:.7rem;padding:.2rem .6rem .75rem;color:var(--muted)}
+.prgl-circuit{display:block;width:100%;height:auto}
+.prgl-track{stroke-dasharray:14 4;animation:prgl-flow 2.5s linear 5}
+.prgl-team-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem;margin:1rem 0}
+.prgl-team-buttons button{display:grid;min-width:0;gap:.2rem;justify-items:start;text-align:left;border:1px solid var(--edge);border-radius:1rem;padding:.78rem;background:#101929;cursor:pointer}
+.prgl-team-buttons button span,.prgl-team-buttons button strong{color:var(--team)}
+.prgl-team-buttons button[aria-pressed=true]{border-color:var(--team);background:color-mix(in srgb,var(--team) 13%,#101929)}
+.prgl-details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:1rem;border:1px solid var(--edge);border-radius:1.2rem;padding:clamp(.85rem,3vw,1.4rem);background:radial-gradient(ellipse at 100% 100%,color-mix(in srgb,var(--team) 21%,transparent),transparent 75%),#0b1320}
+.prgl-details h3{font-size:clamp(1.6rem,5vw,2.8rem);letter-spacing:-.045em;margin:.35rem 0;color:var(--team)}
+.prgl-details li{margin:.4rem 0;color:#e2ebf7}
+.prgl-details ul{padding-left:1rem}
+.prgl-details .prgo-panel-gym-plate{--prgo-house:var(--team);justify-self:center;margin:0;width:min(100%,14rem)}
+.prgl-flags{display:flex;align-items:baseline;gap:.6rem;padding:.6rem 0}
+.prgl-flags strong{color:var(--team);font-size:2rem}
+.prgl-flags span{font-size:.82rem;color:var(--muted)}
+.prgl-mine dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.55rem;margin:1rem 0 0}
+.prgl-mine dl div{border:1px solid var(--edge);border-radius:.85rem;padding:.7rem;background:#0c1523}
+.prgl-mine dt{color:var(--muted);font-size:.75rem;overflow-wrap:anywhere}
+.prgl-mine dd{margin:.4rem 0 0;font-size:clamp(1rem,3.8vw,1.45rem);font-weight:850;color:#fff}
+.prgl-footer{display:flex;flex-wrap:wrap;gap:.8rem;justify-content:space-between;padding:1.2rem .2rem 0;color:#afbbcc}
+@keyframes prgl-float{50%{transform:translateY(-.55rem)}}
+@keyframes prgl-flow{to{stroke-dashoffset:-36}}
+@media(max-width:42rem){.prgl-hero{min-height:0}.prgl-orbit{position:absolute;right:-15%;top:2%;width:73%;opacity:.63;pointer-events:none}.prgl-hero-copy{grid-column:1/-1}.prgl-arena{grid-template-columns:1fr}.prgl-status [role=status]{margin-inline-start:0}.prgl-chart .prgl-circuit{max-height:13rem}}
+@media(max-width:27rem){.prgl-details{grid-template-columns:1fr}.prgl-team-buttons button{padding:.48rem}.prgl-mine dl div{padding:.5rem}.prgl-hero h1{font-size:clamp(2.75rem,12vw,3.5rem)}}
+@media(prefers-reduced-motion:reduce){.prgl *,.prgl *::before,.prgl *::after{animation:none!important;transition:none!important}}

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import PRGoLaunch from './PRGoLaunch'
 import AppLayout from '../layouts/AppLayout'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
@@ -148,11 +150,42 @@ function ConquestFlag({ color }) {
   </svg>
 }
 
+// The design stays behind a server-verified owner preview until launch approval.
+function useLaunchPreview(user, wanted) {
+  const [confirmed, setConfirmed] = useState(null)
+  useEffect(() => {
+    if (!wanted || user?.role !== 'admin' || !user?.id) return
+    const controller = new AbortController()
+    void (async () => {
+      try {
+        const { data, error } = await supabase.auth.getSession()
+        const token = data.session?.access_token
+        if (error || !token || controller.signal.aborted) return
+        const response = await fetch('/api/pr-go-launch-preview', {
+          headers: { Authorization: 'Bearer ' + token },
+          signal: controller.signal,
+          cache: 'no-store',
+        })
+        if (!response.ok || controller.signal.aborted) return
+        const result = await response.json()
+        if (result.allowed === true && !controller.signal.aborted) setConfirmed(user.id)
+      } catch {
+        // Fail closed; the existing PR GO view is still available.
+      }
+    })()
+    return () => controller.abort()
+  }, [user?.id, user?.role, wanted])
+  return wanted && user?.role === 'admin' && Boolean(user.id && confirmed === user.id)
+}
+
 export default function PRGo() {
+  const [params] = useSearchParams()
   const { user } = useAuth()
   const [frame, setFrame] = useState(null)
   const [retry, setRetry] = useState(0)
-  const [result, setResult] = useState(null)
+  const [snapshot, setResult] = useState(null)
+  const result = snapshot?.userId === user?.id ? snapshot?.data : null
+  const launch = useLaunchPreview(user, params.get('vista') === 'lanzamiento')
   const [error, setError] = useState('')
   const allowed = ['alumno', 'admin'].includes(user?.role)
 
@@ -170,7 +203,7 @@ export default function PRGo() {
         if (sessionError || !data.session?.access_token) throw new Error('Volvé a entrar a Punta Rollers para consultar PR GO.')
         const standings = await readStandings(frame.contentWindow, data.session.access_token, controller.signal)
         if (!controller.signal.aborted) {
-          setResult(standings)
+          setResult({ userId: user.id, data: standings })
           setError('')
         }
       } catch (issue) {
@@ -201,8 +234,10 @@ export default function PRGo() {
 
   return (
     <AppLayout title="PR GO">
+      {allowed && <iframe ref={setFrame} hidden title="Conexión privada con PR GO" src={bridgeOrigin + '/?bridge=standings'} referrerPolicy="no-referrer" />}
+      {launch ? <PRGoLaunch allowed={allowed} houses={houses} result={result} error={error}
+        retry={() => setRetry(value => value + 1)} Mark={PRGoMark} GymPlate={GymPlate} zoneNames={zoneNames} /> :
       <div className="prgo-panel">
-        {allowed && <iframe ref={setFrame} hidden title="Conexión privada con PR GO" src={bridgeOrigin + '/?bridge=standings'} referrerPolicy="no-referrer" />}
         <header className="prgo-panel-hero">
           <div className="prgo-panel-brand-copy">
             <span className="prgo-panel-eyebrow">PR GO / PUNTA ROLLERS</span>
@@ -265,7 +300,7 @@ export default function PRGo() {
             ))}</ul> : <div className="prgo-panel-empty"><ConquestFlag color="#c4a4ff" />Las banderas aparecerán cuando se compartan conquistas.</div>}
           </section>
         </>}
-      </div>
+      </div>}
     </AppLayout>
   )
 }
