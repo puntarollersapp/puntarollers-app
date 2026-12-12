@@ -27,7 +27,7 @@ begin
 if auth.uid() is null or not public.puedo_gestionar_pagos() then raise exception 'Sin autorización'; end if;
 if v_period is null or (not public.soy_admin() and v_period<>date_trunc('month',timezone('America/Montevideo',now()))::date) then raise exception 'Período no autorizado'; end if;
 return jsonb_build_object(
-'dues',(select coalesce(jsonb_agg(jsonb_build_object('id',case when m.estado in ('pendiente','vencido') or m.metodo='Transferencia Lucía' then m.id else null end,'alumno_id',m.alumno_id,'estado',case when m.estado='acuerdo' or (m.estado='pagado' and m.metodo is distinct from 'Transferencia Lucía') then 'cubierta' else m.estado end,'monto',case when m.estado in ('pendiente','vencido') or (m.estado='pagado' and m.metodo='Transferencia Lucía') then m.monto else null end,'metodo',case when m.estado='pagado' and m.metodo='Transferencia Lucía' then m.metodo else null end,'vencimiento',m.vencimiento,'fecha_pago',case when m.estado='pagado' and m.metodo='Transferencia Lucía' then m.fecha_pago else null end)), '[]'::jsonb) from public.pr_mensualidades m where m.periodo=v_period),
+'dues',(select coalesce(jsonb_agg(jsonb_build_object('id',case when m.estado in ('pendiente','vencido') or (m.estado='pagado' and m.metodo='Transferencia Lucía') then m.id else null end,'alumno_id',m.alumno_id,'estado',case when m.estado='acuerdo' or (m.estado='pagado' and m.metodo is distinct from 'Transferencia Lucía') then 'cubierta' else m.estado end,'monto',case when m.estado in ('pendiente','vencido') or (m.estado='pagado' and m.metodo='Transferencia Lucía') then m.monto else null end,'metodo',case when m.estado='pagado' and m.metodo='Transferencia Lucía' then m.metodo else null end,'vencimiento',m.vencimiento,'fecha_pago',case when m.estado='pagado' and m.metodo='Transferencia Lucía' then m.fecha_pago else null end)), '[]'::jsonb) from public.pr_mensualidades m where m.periodo=v_period),
 'claudio',(select coalesce(sum(v.monto),0) from public.pr_tesoreria_movimientos v join public.pr_mensualidades m on m.id=v.mensualidad_id and m.estado='pagado' where v.tipo='ingreso' and v.categoria='mensualidad' and v.metodo='Transferencia Claudio' and v.fecha>=v_period and v.fecha<v_end),
 'lucia',(select coalesce(sum(v.monto),0) from public.pr_tesoreria_movimientos v join public.pr_mensualidades m on m.id=v.mensualidad_id and m.estado='pagado' where v.tipo='ingreso' and v.categoria='mensualidad' and v.metodo='Transferencia Lucía' and v.fecha>=v_period and v.fecha<v_end),
  'total',(select coalesce(sum(v.monto),0) from public.pr_tesoreria_movimientos v join public.pr_mensualidades m on m.id=v.mensualidad_id and m.estado='pagado' where v.tipo='ingreso' and v.categoria='mensualidad' and v.fecha>=v_period and v.fecha<v_end),
@@ -52,9 +52,10 @@ if v_periodo is null or (not public.soy_admin() and v_periodo<>date_trunc('month
  if not public.soy_admin() and (p_fecha_pago<v_periodo or p_fecha_pago>timezone('America/Montevideo',now())::date) then raise exception 'Fecha no autorizada'; end if;
  select p.id, concat_ws(' ',p.nombre,p.apellido) into p_registrado_por_id,p_registrado_por_nombre from public.profiles p where p.auth_user_id=auth.uid() limit 1;
  if p_registrado_por_id is null then raise exception 'Sin autorización'; end if;
- if p_alumno_id is null or p_periodo is null or p_fecha_pago is null or p_monto is null or p_monto <= 0 then
+ if p_alumno_id is null or p_periodo is null or p_fecha_pago is null or p_monto is null or p_monto <= 0 or p_monto > 1000000 or p_metodo is null or p_metodo not in ('Transferencia Claudio','Transferencia Lucía','Mercado Pago','Efectivo','Otro') then
    raise exception 'Datos de pago inválidos';
  end if;
+ if not exists(select 1 from public.profiles p where p.id=p_alumno_id and p.role='alumno' and lower(coalesce(p.estado,'Activo'))='activo' and not coalesce(p.exento_mensualidad,false) and not coalesce(p.es_solo_personalizadas,false) and not coalesce(p.es_tesoreria,false) and not exists(select 1 from public.pr_tesoreria_exclusiones e where e.profile_id=p.id)) then raise exception 'Ficha no habilitada para cobro'; end if;
  select vencimiento_dia into v_due_day from public.pr_tesoreria_config where id=1;
  if v_due_day is null then raise exception 'Configuración de vencimiento no disponible'; end if;
  v_next_due := ((v_periodo + interval '1 month')::date + (v_due_day - 1));
@@ -140,15 +141,42 @@ BEGIN
  RETURN v_count;
 END $function$;
 
+-- Expense writes use one authenticated, idempotent RPC. The existing UUID PK
+-- is the request identifier, so retry after a lost response does not add a row.
+CREATE OR REPLACE FUNCTION public.pr_finance_register_expense(
+ p_request_id uuid,p_fecha date,p_categoria text,p_concepto text,p_monto numeric,
+ p_metodo text,p_observacion text DEFAULT NULL
+) RETURNS jsonb
+LANGUAGE plpgsql SECURITY DEFINER SET search_path TO ''
+AS $expense$
+DECLARE v_actor text; v_name text; v_existing public.pr_tesoreria_movimientos%rowtype;
+ v_today date:=timezone('America/Montevideo',now())::date;
+BEGIN
+ IF auth.uid() IS NULL OR NOT public.puedo_gestionar_pagos() THEN RAISE EXCEPTION 'Sin autorización'; END IF;
+ SELECT p.id,concat_ws(' ',p.nombre,p.apellido) INTO STRICT v_actor,v_name
+ FROM public.profiles p WHERE p.auth_user_id=auth.uid();
+ IF p_request_id IS NULL OR p_fecha IS NULL OR p_monto IS NULL OR p_monto<=0 OR p_monto>1000000
+ OR nullif(btrim(p_concepto),'') IS NULL OR nullif(btrim(p_metodo),'') IS NULL
+ OR p_categoria IS NULL OR p_categoria NOT IN ('pista','equipamiento','publicidad','mantenimiento','eventos','materiales','servicios','transporte','honorarios','otro')
+ THEN RAISE EXCEPTION 'Datos de gasto inválidos'; END IF;
+ IF NOT public.soy_admin() AND (p_fecha<date_trunc('month',v_today)::date OR p_fecha>v_today)
+ THEN RAISE EXCEPTION 'Fecha no autorizada'; END IF;
+ INSERT INTO public.pr_tesoreria_movimientos(id,fecha,tipo,categoria,concepto,monto,metodo,observacion,registrado_por_id,registrado_por_nombre)
+ VALUES(p_request_id,p_fecha,'gasto',p_categoria,btrim(p_concepto),p_monto,btrim(p_metodo),nullif(btrim(p_observacion),''),v_actor,v_name)
+ ON CONFLICT(id) DO NOTHING;
+ SELECT * INTO STRICT v_existing FROM public.pr_tesoreria_movimientos WHERE id=p_request_id;
+ IF v_existing.tipo IS DISTINCT FROM 'gasto' OR v_existing.registrado_por_id IS DISTINCT FROM v_actor
+ OR v_existing.fecha IS DISTINCT FROM p_fecha OR v_existing.categoria IS DISTINCT FROM p_categoria
+ OR v_existing.concepto IS DISTINCT FROM btrim(p_concepto) OR v_existing.monto IS DISTINCT FROM p_monto
+ OR v_existing.metodo IS DISTINCT FROM btrim(p_metodo)
+ OR v_existing.observacion IS DISTINCT FROM nullif(btrim(p_observacion),'')
+ THEN RAISE EXCEPTION 'Solicitud no válida'; END IF;
+ RETURN jsonb_build_object('ok',true,'id',p_request_id);
+END $expense$;
+REVOKE ALL ON FUNCTION public.pr_finance_register_expense(uuid,date,text,text,numeric,text,text) FROM PUBLIC,anon;
+GRANT EXECUTE ON FUNCTION public.pr_finance_register_expense(uuid,date,text,text,numeric,text,text) TO authenticated;
+-- Remove direct operational writes; the new RPC preserves the expense capability.
 DROP POLICY IF EXISTS "tesorera registra gastos" ON public.pr_tesoreria_movimientos;
-CREATE POLICY "tesorera registra gastos" ON public.pr_tesoreria_movimientos
-FOR INSERT TO authenticated WITH CHECK (
-  public.soy_tesoreria() AND tipo='gasto' AND mensualidad_id IS NULL AND monto>0
-  AND fecha>=date_trunc('month',timezone('America/Montevideo',now()))::date
-  AND fecha<=timezone('America/Montevideo',now())::date
-  AND registrado_por_id=public.mi_profile_id()
-);
--- Pending: strict director identity, Edge Function period restrictions, grants,
--- own payment and expense API contracts, realtime, idempotent expense RPC,
--- and all role-based tests. Do not deploy until completed.
+-- Remaining gates: dedicated director identity, review all grants and alternate
+-- endpoints, Edge Function release, complete role/device/transaction tests.
 COMMIT;
