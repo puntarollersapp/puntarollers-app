@@ -86,9 +86,10 @@ export default function PRTesoreria(){
     let active=true
     const syncPayments=async()=>{
       if(document.visibilityState==='hidden')return
-      const {data,error}=await supabase.from('pr_mensualidades').select('*').eq('periodo',periodo)
-      if(!active||error)return
-      setDues(data||[])
+      const end=new Date(new Date(periodo+'T12:00:00').setMonth(new Date(periodo+'T12:00:00').getMonth()+1)).toISOString().slice(0,10)
+      const [{data,error},{data:liveMoves,error:moveError}]=await Promise.all([supabase.from('pr_mensualidades').select('*').eq('periodo',periodo),supabase.from('pr_tesoreria_movimientos').select('*').gte('fecha',periodo).lt('fecha',end).order('fecha',{ascending:false})])
+      if(!active||error||moveError)return
+      setDues(data||[]);setMoves(liveMoves||[])
       setSelected(prev=>{
         if(!prev)return prev
         const updated=(data||[]).find(d=>d.alumno_id===prev.profile.id)
@@ -261,7 +262,7 @@ export default function PRTesoreria(){
     const monto=Number(amountDrafts[profile.id]||0)
     if(!Number.isFinite(monto)||monto<=0){setMsg('Ingresá un monto válido para '+profile.nombre+'.');return}
     setBusy(true)
-    const {data,error}=await supabase.functions.invoke('pr-tesoreria-montos',{body:{action:'set',periodo,alumno_id:profile.id,monto}})
+    const {data,error}=await supabase.rpc('pr_finance_set_unpaid_amount',{p_periodo:periodo,p_alumno_id:profile.id,p_monto:monto})
     if(error)setMsg('No se pudo guardar el monto: '+error.message)
     else if(!data?.ok)setMsg('No se pudo guardar el monto.')
     else{setMsg('✓ Cuota actualizada para '+profile.nombre);setEditingAmountId(null);await load()}
@@ -285,7 +286,7 @@ export default function PRTesoreria(){
 
   async function createTreasuryStudent(form){
     setBusy(true)
-    const {data,error}=await supabase.functions.invoke('pr-tesoreria-alumnos',{body:{...form,periodo}})
+    const {data,error}=await supabase.rpc('pr_finance_create_unpaid_student',{p_nombre:form.nombre,p_monto:Number(form.monto),p_periodo:periodo,p_telefono:form.telefono||null,p_email:form.email||null})
     if(error)setMsg('No se pudo crear el alumno: '+error.message)
     else if(!data?.ok)setMsg('No se pudo crear el alumno de Tesorería.')
     else{setMsg('✓ Alumno agregado solo a Tesorería');setCreateTreasuryOpen(false);await load()}
@@ -325,7 +326,7 @@ export default function PRTesoreria(){
       <section className="relative overflow-hidden rounded-[26px] border border-violet-400/20 bg-gradient-to-br from-[#232047] via-[#15182c] to-[#0d1524] p-5 shadow-[0_20px_60px_rgba(10,7,35,.35)] sm:p-7">
         <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-violet-500/20 blur-3xl"/>
         <div className="relative flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] font-bold uppercase tracking-[.22em] text-violet-300">Centro de cobranzas</p><h2 className="mt-2 text-3xl font-black capitalize tracking-tight sm:text-5xl">{monthLabel(periodo)}</h2><p className="mt-1 text-xs text-white/50">Vence el día {config?.vencimiento_dia||10} · {lastSynced?'Actualizado '+lastSynced.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit'}):'Sin sincronizar'}</p></div><label className="flex flex-col gap-1 text-[10px] font-bold uppercase tracking-wider text-white/45">Período<input aria-label="Seleccionar mes" type="month" value={periodo.slice(0,7)} onChange={e=>setPeriodo(e.target.value+'-01')} className="w-[160px] rounded-xl border border-white/15 bg-black/30 px-3 py-2.5 text-sm font-semibold text-white"/></label></div>
-        <div className="relative mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 sm:grid-cols-4"><div><p className="text-[10px] uppercase tracking-wider text-white/45">Ingresos</p><p className="mt-1 text-xl font-black text-emerald-300 sm:text-2xl">{money(stats.ingresos)}</p></div><div><p className="text-[10px] uppercase tracking-wider text-white/45">Por cobrar <span className="normal-case tracking-normal text-white/35">(según usuarios creados)</span></p><p className="mt-1 text-xl font-black text-amber-200 sm:text-2xl">{money(stats.pending.reduce((n,d)=>n+Number(d.monto||0),0)+stats.overdue.reduce((n,d)=>n+Number(d.monto||0),0))}</p></div><div><p className="text-[10px] uppercase tracking-wider text-white/45">Pagados</p><p className="mt-1 text-xl font-black">{stats.paid.length}</p></div><div><p className="text-[10px] uppercase tracking-wider text-white/45">Pendientes</p><p className="mt-1 text-xl font-black">{stats.pending.length+stats.overdue.length}</p></div></div>
+        {isAdmin&&<div className="relative mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 sm:grid-cols-4"><div><p className="text-[10px] uppercase tracking-wider text-white/45">Ingresos</p><p className="mt-1 text-xl font-black text-emerald-300 sm:text-2xl">{money(stats.ingresos)}</p></div><div><p className="text-[10px] uppercase tracking-wider text-white/45">Por cobrar <span className="normal-case tracking-normal text-white/35">(según usuarios creados)</span></p><p className="mt-1 text-xl font-black text-amber-200 sm:text-2xl">{money(stats.pending.reduce((n,d)=>n+Number(d.monto||0),0)+stats.overdue.reduce((n,d)=>n+Number(d.monto||0),0))}</p></div><div><p className="text-[10px] uppercase tracking-wider text-white/45">Pagados</p><p className="mt-1 text-xl font-black">{stats.paid.length}</p></div><div><p className="text-[10px] uppercase tracking-wider text-white/45">Pendientes</p><p className="mt-1 text-xl font-black">{stats.pending.length+stats.overdue.length}</p></div></div>}
       </section>
       {isAdmin&&<FinanceOverview overview={overview} error={overviewError} onFilter={()=>{setFilter('asistentes');document.getElementById('tesoreria-alumnos')?.scrollIntoView({behavior:'smooth'})}}/>}
       <section aria-label="Acciones rápidas" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
