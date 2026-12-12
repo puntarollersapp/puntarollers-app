@@ -93,7 +93,7 @@ export default function PRGoLaunch({ ownerAuthId, allowed, houses, result, error
     <header className="prgl-hero">
       <TerritoryBackdrop/>
       <div className="prgl-hero-copy">
-        <img className="prgl-hero-logo" src="/prgo-art/prgo-home-logo.png" width="320" height="162" alt="PR GO"/>
+        <img className="prgl-hero-logo" src="/prgo-art/prgo-loader-logo.png" width="1024" height="1024" alt="PR GO"/>
         <p className="prgl-kicker">PUNTA ROLLERS / TEMPORADA 2027</p>
         <h1>Conquistá<br/><em>la ciudad.</em></h1>
         <p>Salí a rodar con tu gimnasio. Completá el recorrido y plantá tu bandera.</p>

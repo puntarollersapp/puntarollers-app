@@ -76,7 +76,7 @@
 .prgl-hero-terrain{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.95}
 .prgl-hero-spur{stroke-dasharray:18 8;animation:prgl-flow 2.2s linear 5}
 .prgl-cinema .prgl-hero-copy{width:min(100%,51rem);z-index:1;display:grid;justify-items:center}
-.prgl-hero-logo{width:clamp(5.5rem,13vw,9rem);height:auto;margin-bottom:.85rem;filter:drop-shadow(0 0 1.26rem #fa007765)}
+.prgl-hero-logo{width:clamp(8.2rem,17vw,12rem);height:auto;margin-block:-1.3rem -.35rem;filter:drop-shadow(0 0 1.2rem #c8fc5866)}
 .prgl-cinema .prgl-hero .prgl-kicker{font-size:clamp(.6rem,1.5vw,.8rem);letter-spacing:.22em;color:#dbe9ff}
 .prgl-cinema .prgl-hero h1{font-size:clamp(3rem,11.2vw,8.2rem);line-height:.81;margin:.95rem 0 1.1rem;text-shadow:0 10px 55px #020612;letter-spacing:-.093em}
 .prgl-cinema .prgl-hero h1 em{color:#dfff78;text-shadow:0 0 2rem #ddff494f,0 9px 32px #020612}

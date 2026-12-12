@@ -73,3 +73,12 @@
 .prgl-cinema .prgg-tiers{justify-content:center}
 .prgl-cinema .prgg-app{justify-content:center;text-align:center;gap:.6rem 1.2rem}
 @media(max-width:43rem){.prgl-cinema .prgg-current{min-height:10rem}.prgl-cinema .prgg-layout{gap:1.2rem}}
+
+/* The GoDex's purpose is visible even if the artwork cannot load. */
+.prgl-cinema .prgg-dex-intro{margin:0 auto;max-width:27rem;text-align:center}
+.prgg-dex-intro h3{margin:.42rem 0 .34rem;color:#f5faff;font-size:clamp(1.16rem,3.15vw,1.62rem);font-weight:900;line-height:1.03;letter-spacing:-.04em}
+.prgg-dex-intro p{font-size:.79rem;line-height:1.4;text-wrap:pretty}
+.prgg-dex-flow{display:grid;gap:.3rem;list-style:none;padding:0;margin:.69rem auto .48rem;max-width:28rem;text-align:left}
+.prgg-dex-flow li{display:flex;align-items:flex-start;gap:.47rem;border:1px solid #91beeb34;border-radius:.48rem;background:#0c1727a8;padding:.36rem .47rem;font-size:.72rem;color:#c5d8e8;line-height:1.38}
+.prgg-dex-flow li b{flex:none;color:#9aeaf5;font-size:.64rem;letter-spacing:.07em;padding-top:.045rem}
+.prgg-dex-flow li strong{color:#f6fbff;margin-right:.34em}
