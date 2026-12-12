@@ -208,7 +208,7 @@ export default function PRGo() {
   return (
     <AppLayout title="PR GO">
       {allowed && <iframe ref={setFrame} hidden title="Conexión privada con PR GO" src={bridgeOrigin + '/?bridge=standings'} referrerPolicy="no-referrer" />}
-      {launch ? <PRGoLaunch allowed={allowed} houses={houses} result={result} error={error}
+      {launch ? <PRGoLaunch ownerAuthId={user?.authUserId} allowed={allowed} houses={houses} result={result} error={error}
         retry={() => setRetry(value => value + 1)} Mark={PRGoMark} GymPlate={GymPlate} zoneNames={zoneNames} /> :
       <div className="prgo-panel">
         <header className="prgo-panel-hero">
