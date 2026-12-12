@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import './pr-go-launch.css'
+import PRGoGuide from './PRGoGuide'
 
 const format = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 1 })
 const km = value => Number.isFinite(value) && value >= 0 ? format.format(value / 1000) + ' km' : '—'
@@ -62,7 +63,7 @@ export default function PRGoLaunch({ allowed, houses, result, error, retry, Mark
         <p className="prgl-kicker">PUNTA ROLLERS / PR GO</p>
         <h1>Las calles<br/><em>son tuyas.</em></h1>
         <p>Rodá con tu gimnasio. Sumá kilómetros. Mové el mapa.</p>
-        <div className="prgl-links"><a href="#prgl-marcador">Ver marcador</a><a href="#prgl-gimnasios">Explorar gimnasios ↗</a></div>
+        <div className="prgl-links"><a href="#prgl-marcador">Ver marcador</a><a href="#prgl-guia">Cómo se juega ↗</a></div>
       </div>
       <div className="prgl-orbit" aria-hidden="true"><Mark /></div>
     </header>
@@ -101,6 +102,8 @@ export default function PRGoLaunch({ allowed, houses, result, error, retry, Mark
         </div><GymPlate house={active}/>
       </div>
     </section>
+
+    <PRGoGuide />
 
     <section className="prgl-section prgl-mine">
       <div><p className="prgl-kicker">SOLO PARA VOS</p><h2>Mi PR GO</h2>
