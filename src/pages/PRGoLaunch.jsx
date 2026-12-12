@@ -51,21 +51,55 @@ function GymBanner({ gym, connected, allowed, error }) {
   </aside>
 }
 
-export default function PRGoLaunch({ allowed, houses, result, error, retry, Mark, GymPlate, zoneNames }) {
+function TerritoryBackdrop() {
+  const ridges = ['M40 306 230 168 436 215 535 126 724 159 892 34',
+    'M20 354 197 228 414 271 544 175 740 213 925 80',
+    'M8 403 202 280 401 322 560 223 756 255 978 118',
+    'M0 449 205 329 422 368 570 268 778 300 1010 164',
+    'M0 490 216 372 446 414 597 312 790 342 1060 200'];
+  const wards = [
+    ['178,296 358,205 518,242 425,333 300,355','#3c8cff'],
+    ['363,206 495,140 651,182 566,255 518,242','#87e955'],
+    ['570,256 651,182 825,229 710,322 591,306','#fa5cb7'],
+    ['300,355 425,333 518,242 570,256 591,306 531,386 437,416','#9c6ffa'],
+    ['592,307 710,323 845,283 936,311 829,388 680,410 531,386','#4dccff'],
+  ];
+  return <svg className="prgl-hero-terrain" viewBox="0 0 1050 540" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <radialGradient id="prgl-terrain-lit"><stop stopColor="#273c63"/><stop offset="1" stopColor="#080f20"/></radialGradient>
+      <pattern id="prgl-terrain-grid" width="44" height="44" patternUnits="userSpaceOnUse"><path d="M44 0H0v44" fill="none" stroke="#93c3ff" strokeOpacity=".22"/></pattern>
+      <linearGradient id="prgl-terrain-fade" x2="0" y2="1"><stop stopColor="#fff" stopOpacity=".08"/><stop offset=".69" stopColor="#fff"/><stop offset="1" stopColor="#fff" stopOpacity=".1"/></linearGradient>
+      <mask id="prgl-terrain-mask"><rect width="1050" height="540" fill="url(#prgl-terrain-fade)"/></mask>
+      <linearGradient id="prgl-pin-route"><stop stopColor="#739aff"/><stop offset=".5" stopColor="#dbff81"/><stop offset="1" stopColor="#fb8ce1"/></linearGradient>
+    </defs>
+    <rect width="1050" height="540" fill="url(#prgl-terrain-lit)"/>
+    <g mask="url(#prgl-terrain-mask)">
+      <path d="M-30 453 462 74 1120 215 598 544Z" fill="url(#prgl-terrain-grid)"/>
+      {ridges.map((d,i)=><g key={d}><path d={d} transform={'translate(0 '+(i+8)+')'} fill="none" stroke="#13192d" strokeWidth="5"/><path d={d} fill="none" stroke="#6d8ac0" strokeOpacity=".58" strokeWidth="1.5"/></g>)}
+      {wards.map(([shape,color])=><g key={shape}><polygon points={shape} transform="translate(0 8)" fill={color} fillOpacity=".18"/><polygon points={shape} fill={color} fillOpacity=".18" stroke={color} strokeOpacity=".76" strokeWidth="2"/></g>)}
+      <path className="prgl-hero-spur" d="m192 332 116-59 79 8 95-77 79 23 41-31 82 34 104-9 38 10" fill="none" stroke="url(#prgl-pin-route)" strokeWidth="4" strokeLinecap="round"/>
+      {[[308,273,'#6eabfb'],[482,204,'#d9ff80'],[684,230,'#f79cdd'],[788,221,'#b694ff']].map(([x,y,c])=><g key={x} transform={'translate('+x+' '+y+')'}><circle r="14" fill={c} opacity=".22"/><circle r="4" fill={c}/><path d="M0 0V-24l14 4-14 5" fill="none" stroke={c} strokeWidth="2"/></g>)}
+    </g>
+  </svg>
+}
+
+export default function PRGoLaunch({ ownerAuthId, allowed, houses, result, error, retry, GymPlate, zoneNames }) {
   const [selected, setSelected] = useState('')
   const score = buildLaunchScoreboard(houses, result, zoneNames)
   const myGym = score.teams.find(team => team.id === teamKey(result?.me?.teamId))
   const active = score.teams.find(team => team.id === selected) || myGym || score.teams[0]
   const knownZones = score.teams.flatMap(team => team.zones.map(zone => ({ ...zone, color: team.color })))
-  return <div className="prgl">
+  return <div className="prgl prgl-cinema">
     <header className="prgl-hero">
+      <TerritoryBackdrop/>
       <div className="prgl-hero-copy">
-        <p className="prgl-kicker">PUNTA ROLLERS / PR GO</p>
-        <h1>Las calles<br/><em>son tuyas.</em></h1>
-        <p>Rodá con tu gimnasio. Sumá kilómetros. Mové el mapa.</p>
-        <div className="prgl-links"><a href="#prgl-marcador">Ver marcador</a><a href="#prgl-guia">Cómo se juega ↗</a></div>
+        <img className="prgl-hero-logo" src="/prgo-art/prgo-home-logo.png" width="320" height="162" alt="PR GO"/>
+        <p className="prgl-kicker">PUNTA ROLLERS / TEMPORADA 2027</p>
+        <h1>Conquistá<br/><em>la ciudad.</em></h1>
+        <p>Salí a rodar con tu gimnasio. Completá el recorrido y plantá tu bandera.</p>
+        <div className="prgl-links"><a href="#prgl-guia">Cómo conquistar ↘</a><a href="#prgl-marcador">Ver la contienda</a></div>
       </div>
-      <div className="prgl-orbit" aria-hidden="true"><Mark /></div>
+      <span className="prgl-hero-caption">Visualización del juego · mapa ilustrativo</span>
     </header>
     <GymBanner gym={myGym} connected={Boolean(result)} allowed={allowed} error={error} />
     <section className="prgl-status" aria-labelledby="prgl-connection">
@@ -73,6 +107,8 @@ export default function PRGoLaunch({ allowed, houses, result, error, retry, Mark
       <div role="status">{!allowed ? 'Disponible para cuentas habilitadas.' : error ? (result ? 'Mostrando la última lectura de esta sesión.' : 'No pudimos conectar. Probá de nuevo.') : (result ? 'Datos del piloto de PR GO' : 'Consultando tu cuenta…')}</div>
       {allowed && error && <button type="button" onClick={retry}>Volver a intentar</button>}
     </section>
+
+    <PRGoGuide ownerAuthId={ownerAuthId}/>
 
     <section id="prgl-marcador" className="prgl-section">
       <p className="prgl-kicker">MARCADOR / POR EQUIPOS</p><h2>El pulso de los gimnasios</h2>
@@ -102,8 +138,6 @@ export default function PRGoLaunch({ allowed, houses, result, error, retry, Mark
         </div><GymPlate house={active}/>
       </div>
     </section>
-
-    <PRGoGuide />
 
     <section className="prgl-section prgl-mine">
       <div><p className="prgl-kicker">SOLO PARA VOS</p><h2>Mi PR GO</h2>

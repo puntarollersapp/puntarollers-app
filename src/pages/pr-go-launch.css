@@ -68,3 +68,37 @@
 .prgl-gym-banner-copy strong{color:var(--prgl-banner-color);font-size:clamp(.79rem,3.3vw,.94rem);overflow-wrap:anywhere}
 .prgl-gym-banner small{flex:none;white-space:nowrap;color:#bfd0e3;font-size:.62rem;font-weight:650;letter-spacing:.025em}
 @media(max-width:22rem){.prgl-gym-banner small{display:none}}
+
+/* Launch treatment: one centered territory scene, not a stack of article cards. */
+.prgl-cinema{max-width:75rem;padding-inline:clamp(.35rem,1.55vw,1rem)}
+.prgl-cinema .prgl-hero{min-height:clamp(29rem,65vw,41rem);grid-template-columns:minmax(0,1fr);place-items:center;isolation:isolate;text-align:center;border-radius:clamp(1rem,3vw,2rem);background:#080f20;box-shadow:0 30px 100px #05092370;padding:2rem .8rem 3.15rem}
+.prgl-cinema .prgl-hero::before{z-index:0;opacity:1;mask-image:none;background:radial-gradient(ellipse at 50% 45%,#080e1eea 0%,#080e1edd 29%,#080e1e33 72%),linear-gradient(180deg,#10132699,transparent 43%,#090f19b3);background-size:auto}
+.prgl-hero-terrain{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.95}
+.prgl-hero-spur{stroke-dasharray:18 8;animation:prgl-flow 2.2s linear 5}
+.prgl-cinema .prgl-hero-copy{width:min(100%,51rem);z-index:1;display:grid;justify-items:center}
+.prgl-hero-logo{width:clamp(5.5rem,13vw,9rem);height:auto;margin-bottom:.85rem;filter:drop-shadow(0 0 1.26rem #fa007765)}
+.prgl-cinema .prgl-hero .prgl-kicker{font-size:clamp(.6rem,1.5vw,.8rem);letter-spacing:.22em;color:#dbe9ff}
+.prgl-cinema .prgl-hero h1{font-size:clamp(3rem,11.2vw,8.2rem);line-height:.81;margin:.95rem 0 1.1rem;text-shadow:0 10px 55px #020612;letter-spacing:-.093em}
+.prgl-cinema .prgl-hero h1 em{color:#dfff78;text-shadow:0 0 2rem #ddff494f,0 9px 32px #020612}
+.prgl-cinema .prgl-hero p:not(.prgl-kicker){max-width:29rem;color:#d6e5f6;font-size:clamp(.87rem,2.4vw,1.07rem);text-wrap:balance}
+.prgl-cinema .prgl-links{justify-content:center}
+.prgl-cinema .prgl-links a{min-height:2.75rem;display:inline-flex;align-items:center;border-radius:3rem;padding-inline:1rem}
+.prgl-cinema .prgl-links a:first-child{background:#dcff72;box-shadow:0 0 1.35rem #c4ff3744}
+.prgl-hero-caption{position:absolute;z-index:1;bottom:.85rem;color:#e1edfc;text-transform:uppercase;letter-spacing:.16em;font-size:.56rem}
+.prgl-cinema .prgl-gym-banner{margin-inline:auto;max-width:47rem}
+.prgl-cinema .prgl-status{border-radius:0;border:0;border-bottom:1px solid #94b4ea22;padding:.7rem 0;background:none;justify-content:center;text-align:center;gap:.3rem .7rem}
+.prgl-cinema .prgl-status [role=status]{margin-inline-start:0;font-size:.76rem}
+.prgl-cinema .prgl-status h2{font-size:.83rem;letter-spacing:0}
+.prgl-cinema .prgl-status .prgl-kicker{display:none}
+.prgl-cinema .prgl-section{background:radial-gradient(ellipse at 50% 0%,#20314875,transparent 69%),#0a1120;box-shadow:0 12px 50px #05091655;padding:clamp(1rem,3vw,2rem)}
+.prgl-cinema .prgl-section>.prgl-kicker,.prgl-cinema .prgl-section>h2,.prgl-cinema .prgl-section>p{text-align:center}
+.prgl-cinema .prgl-section>p{max-width:38rem;margin-inline:auto}
+.prgl-cinema .prgl-team-buttons{max-width:36rem;margin-inline:auto}
+.prgl-cinema .prgl-team-buttons button{justify-items:center;text-align:center;border-radius:.7rem;gap:.16rem;background:#0d192a}
+.prgl-cinema .prgl-details{max-width:43rem;margin-inline:auto;background:radial-gradient(ellipse at 75% 60%,color-mix(in srgb,var(--team) 21%,transparent),transparent 80%),#0b1320}
+.prgl-cinema .prgl-details>div{text-align:center}
+.prgl-cinema .prgl-flags{justify-content:center}
+.prgl-cinema .prgl-details ul{padding:0;list-style:none}
+.prgl-cinema .prgl-mine{text-align:center}
+@media(max-width:42rem){.prgl-cinema .prgl-hero{min-height:27rem}.prgl-hero-terrain{opacity:.73}}
+@media(max-width:22rem){.prgl-cinema .prgl-hero{min-height:25rem;padding-inline:.5rem}.prgl-cinema .prgl-links a{padding-inline:.62rem;font-size:.76rem}}

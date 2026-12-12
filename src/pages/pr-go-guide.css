@@ -43,3 +43,33 @@
 @keyframes prgg-glint{72%,100%{transform:translateX(94%) rotate(-20deg)}}
 @media(max-width:43rem){.prgg-layout{grid-template-columns:1fr}.prgg-current{min-height:0}.prgg-relic{max-width:26rem;width:100%;justify-self:center}.prgg-card-controls button{flex:none}}
 @media(max-width:24rem){.prgg-progress button span:first-child{width:2.2rem;height:2.2rem}.prgg-progress::before{top:1.08rem}}
+
+/* Centered expedition HUD with the primary illustration taken from the private catalog. */
+.prgl-cinema .prgg{background:radial-gradient(ellipse at 52% -10%,#243963 0%,transparent 55%),linear-gradient(120deg,#0d1729,#0b1020);border:1px solid #6d91c74e;box-shadow:0 20px 60px #04081966}
+.prgl-cinema .prgg header{text-align:center;max-width:36rem;margin:auto}
+.prgl-cinema .prgg header .prgl-kicker{letter-spacing:.2em;color:#b6d3fc}
+.prgl-cinema .prgg header h2{font-size:clamp(2rem,6.7vw,4rem);font-weight:900;letter-spacing:-.071em}
+.prgl-cinema .prgg-layout{align-items:center;gap:clamp(1.15rem,3.8vw,3.7rem)}
+.prgl-cinema .prgg-missions{text-align:center}
+.prgl-cinema .prgg-current{background:radial-gradient(ellipse at 50% 0%,#283d52,#0c182d 77%);border-color:#8ebcf33f;min-height:12rem;display:grid;place-items:center}
+.prgl-cinema .prgg-current h3{font-weight:890}
+.prgl-cinema .prgg-progress button[aria-pressed=true] span:first-child{box-shadow:0 0 1.4rem #cbff494c,0 0 0 .2rem #cafd3919}
+.prgl-cinema .prgg-step-actions{justify-content:center}
+.prgl-cinema .prgg-relic{text-align:center;border-color:#7fafe566;background:radial-gradient(ellipse at 50% 43%,#182b4b,#0b1526 72%)}
+.prgl-cinema .prgg-relic-caption{justify-content:center;flex-wrap:wrap;gap:.5rem}
+.prgl-cinema .prgg-relic-caption span:last-child{text-align:center;color:#9aeaf5}
+.prgl-cinema .prgg-stage{margin-block:.55rem .75rem;min-height:clamp(13rem,35vw,19rem);background:radial-gradient(ellipse at center,#52d7fa2e,transparent 65%)}
+.prgl-cinema .prgg-card{width:min(100%,17.4rem);aspect-ratio:1}
+.prgl-cinema .prgg-face{display:grid;place-items:center;background:#101e32;padding:.38rem;border:1px solid #bfeaff68}
+.prgl-cinema .prgg-original .prgg-face:has(img){background:transparent;box-shadow:none;border:none}
+.prgl-cinema .prgg-front::after{display:none}
+.prgl-cinema .prgg-face img{display:block;width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 0 1.45rem #52daff68)}
+.prgg-missing{display:grid;justify-items:center;gap:.7rem;color:#a7c8e9;font-size:.85rem;padding:.6rem}
+.prgg-missing button{border:1px solid #94b1d767;border-radius:2rem;background:#102344;color:#f2f9ff;padding:.45rem .65rem}
+.prgl-cinema .prgg-card-controls button:disabled{opacity:.55;cursor:default}
+.prgl-cinema .prgg-card-meta{display:grid;gap:.08rem;margin:.7rem 0 0}
+.prgl-cinema .prgg-card-meta strong{color:#eef7ff;font-size:.87rem}
+.prgl-cinema .prgg-card-meta span{font-size:.7rem;color:#c6e3f6}
+.prgl-cinema .prgg-tiers{justify-content:center}
+.prgl-cinema .prgg-app{justify-content:center;text-align:center;gap:.6rem 1.2rem}
+@media(max-width:43rem){.prgl-cinema .prgg-current{min-height:10rem}.prgl-cinema .prgg-layout{gap:1.2rem}}
