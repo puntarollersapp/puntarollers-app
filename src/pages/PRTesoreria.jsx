@@ -366,8 +366,8 @@ export default function PRTesoreria(){
     <div className="mx-auto max-w-6xl px-4 pt-6 space-y-6">
       {msg&&<div role="status" className={'rounded-2xl border px-4 py-3 text-sm '+(msg.startsWith('✓')?'pr-treasury-success border-emerald-400/30 bg-emerald-500/10 text-emerald-100':'border-white/10 bg-white/[.05]')}>{msg}</div>}
       <section className="pr-treasury-hero relative isolate overflow-hidden rounded-[30px] border border-violet-300/20 bg-[#11172e] p-5 shadow-[0_24px_70px_rgba(0,0,0,.35)] sm:p-8">
-        <div aria-hidden="true" className="pr-treasury-aurora"/><div aria-hidden="true" className="pr-treasury-orb"><div/><div/><div/></div>
-        <div className="relative z-10"><p className="text-[10px] font-black uppercase tracking-[.24em] text-emerald-200">PR NEXT / FINANZAS</p><h2 className="pr-treasury-title mt-2 text-4xl font-black leading-none sm:text-6xl">Tesorería PR</h2><p className="mt-3 text-base text-white/75">Cada movimiento cuenta.</p><div className="mt-6 flex flex-wrap gap-2 text-xs"><span className="rounded-full border border-white/15 bg-black/30 px-3 py-2 capitalize">{monthLabel(periodo)}</span><span className="rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-2 text-emerald-200">{lastSynced?'Sincronizado '+lastSynced.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',timeZone:PR_TIME_ZONE}):'Sin sincronizar'}</span></div>{isAdmin&&<label className="mt-4 flex max-w-[180px] flex-col gap-1 text-xs text-white/65">Período<input aria-label="Seleccionar mes" type="month" value={periodo.slice(0,7)} onChange={e=>{if(e.target.value)setPeriodo(e.target.value+'-01')}} className="rounded-xl border border-white/15 bg-black/30 px-3 py-2.5 text-sm font-semibold text-white"/></label>}</div>
+        <div aria-hidden="true" className="pr-treasury-aurora"/><div aria-hidden="true" className="pr-treasury-grid"/><div aria-hidden="true" className="pr-treasury-sweep"/>
+        <div className="relative z-10"><div className="pr-treasury-hero-layout"><div className="min-w-0"><p className="text-[10px] font-black uppercase tracking-[.21em] text-emerald-200">PR NEXT / FINANZAS</p><h2 className="pr-treasury-title mt-2 font-black leading-none">Tesorería <span>PR</span></h2><p className="mt-3 text-sm text-white/80 sm:text-base">Cada movimiento cuenta.</p></div><TreasuryHeroArt/></div><div className="mt-4 flex flex-wrap gap-2 text-xs"><span className="rounded-full border border-white/15 bg-black/30 px-3 py-2 capitalize">{monthLabel(periodo)}</span><span className="rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3 py-2 text-emerald-200">{lastSynced?'Sincronizado '+lastSynced.toLocaleTimeString('es-UY',{hour:'2-digit',minute:'2-digit',timeZone:PR_TIME_ZONE}):'Sin sincronizar'}</span></div>{isAdmin&&<label className="mt-4 flex max-w-[180px] flex-col gap-1 text-xs text-white/65">Período<input aria-label="Seleccionar mes" type="month" value={periodo.slice(0,7)} onChange={e=>{if(e.target.value)setPeriodo(e.target.value+'-01')}} className="rounded-xl border border-white/15 bg-black/30 px-3 py-2.5 text-sm font-semibold text-white"/></label>}</div>
         {isAdmin&&<div className="relative mt-5 grid grid-cols-2 gap-3 border-t border-white/10 pt-4 sm:grid-cols-4"><div><p className="text-[10px] uppercase tracking-wider text-white/45">Ingresos</p><p className="mt-1 text-xl font-black text-emerald-300 sm:text-2xl">{money(stats.ingresos)}</p></div><div><p className="text-[10px] uppercase tracking-wider text-white/45">Por cobrar <span className="normal-case tracking-normal text-white/35">(según usuarios creados)</span></p><p className="mt-1 text-xl font-black text-amber-200 sm:text-2xl">{money(stats.pending.reduce((n,d)=>n+Number(d.monto||0),0)+stats.overdue.reduce((n,d)=>n+Number(d.monto||0),0))}</p></div><div><p className="text-[10px] uppercase tracking-wider text-white/45">Pagados</p><p className="mt-1 text-xl font-black">{stats.paid.length}</p></div><div><p className="text-[10px] uppercase tracking-wider text-white/45">Pendientes</p><p className="mt-1 text-xl font-black">{stats.pending.length+stats.overdue.length}</p></div></div>}
       </section>
       {!isAdmin&&<OperationalSummary snapshot={privateTotals}/>}
@@ -446,18 +446,83 @@ function ExpenseSheet({onClose,onSave,busy,message,isAdmin,initial}){const [f,se
 function TreasuryStudentSheet({busy,onClose,onSave}){const [f,setF]=useState({nombre:'',monto:'',telefono:'',email:''});const set=(k,v)=>setF(x=>({...x,[k]:v}));return <Sheet label="Alumno solo Tesorería" onClose={onClose} busy={busy}><div className="flex items-center justify-between"><h2 className="text-2xl font-black">Alumno solo Tesorería</h2><button onClick={onClose} className="rounded-xl border border-white/10 px-3 py-2">✕</button></div><p className="mt-2 text-sm text-white/40">Se crea únicamente para llevar su mensualidad. No tendrá acceso a la plataforma.</p><div className="mt-4 grid gap-3"><Field label="Nombre"><input value={f.nombre} onChange={e=>set('nombre',e.target.value)} className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3"/></Field><Field label="Monto mensual"><input type="number" value={f.monto} onChange={e=>set('monto',e.target.value)} className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3"/></Field><Field label="Teléfono"><input value={f.telefono} onChange={e=>set('telefono',e.target.value)} className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3"/></Field><Field label="Email"><input type="email" value={f.email} onChange={e=>set('email',e.target.value)} className="w-full rounded-2xl border border-white/10 bg-black/30 px-4 py-3"/></Field><div className="grid grid-cols-2 gap-2"><button onClick={onClose} className="rounded-2xl border border-white/10 py-3 font-black">Cancelar</button><button disabled={busy} onClick={()=>onSave(f)} className="rounded-2xl bg-violet-500 py-3 font-black text-black">Crear alumno</button></div></div></Sheet>}
 
 const treasuryVisualStyles = `
-.pr-treasury-hero{background:linear-gradient(120deg,#101a35,#29204a 55%,#0b3335)}
-.pr-treasury-aurora{position:absolute;inset:-40%;background:radial-gradient(ellipse at 65% 35%,#7955d355,transparent 35%),radial-gradient(ellipse at 70% 65%,#10b98144,transparent 33%);animation:pr-treasury-drift 12s ease-in-out infinite alternate;pointer-events:none}
-.pr-treasury-orb{position:absolute;right:5%;top:10%;width:clamp(100px,25vw,220px);aspect-ratio:1;transform:rotate(-22deg);opacity:.65;pointer-events:none}
-.pr-treasury-orb div{position:absolute;inset:10%;border:2px solid #a7b7ff90;border-radius:38%;box-shadow:inset 0 0 22px #9b8bff77,0 0 20px #63e3c344;background:linear-gradient(145deg,#dedcff30,#30256544);transform:rotate(30deg)}
-.pr-treasury-orb div:nth-child(2){inset:24%;transform:rotate(65deg);border-color:#64eed5aa}.pr-treasury-orb div:nth-child(3){inset:37%;transform:rotate(100deg);background:#a3f5dd44}
-.pr-treasury-title{font-family:Georgia,serif;letter-spacing:-.055em;animation:pr-treasury-reveal .5s ease-out both;text-shadow:0 4px 32px #bbacff44}
+.pr-treasury-hero{background:radial-gradient(ellipse at 94% 5%,#25435a 0%,transparent 58%),linear-gradient(122deg,#0b1325 0%,#211c41 58%,#0a302f 100%);border-color:#d2c4ff32;box-shadow:0 20px 60px #05071080,inset 0 1px 0 #ffffff13}
+.pr-treasury-aurora{position:absolute;inset:-45%;background:radial-gradient(ellipse at 70% 35%,#7955d33b,transparent 34%),radial-gradient(ellipse at 66% 68%,#28d9b53d,transparent 33%);animation:pr-treasury-drift 10s ease-in-out infinite alternate;pointer-events:none}
+.pr-treasury-grid{position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#d9d4ff0b 1px,transparent 1px),linear-gradient(90deg,#d9d4ff0b 1px,transparent 1px);background-size:24px 24px;mask-image:linear-gradient(90deg,transparent 28%,#000)}
+.pr-treasury-sweep{position:absolute;inset:-40%;pointer-events:none;background:linear-gradient(115deg,transparent 41%,#9bf8dc0d 48%,#e2c8ff12 51%,transparent 59%);transform:translateX(-80%);animation:pr-finance-sweep 9s ease-in-out infinite}
+.pr-treasury-hero-layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(96px,31%,190px);gap:8px;align-items:center;min-height:128px}
+.pr-treasury-title{font-family:Georgia,'Times New Roman',serif;font-size:clamp(26px,7.7vw,54px);font-weight:700;letter-spacing:-.05em;line-height:1.05;animation:pr-treasury-reveal .55s ease-out both;text-shadow:0 3px 24px #c3b6ff22}
+.pr-treasury-title span{color:#e2d5ff}
+.pr-finance-art{display:block;width:100%;height:auto;overflow:visible;filter:drop-shadow(0 12px 12px #04080d44);pointer-events:none}
+.pr-finance-card-float{animation:pr-finance-float 5.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.pr-finance-coin-float{animation:pr-finance-coin 4.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.pr-finance-coin-small{animation:pr-finance-float 6s ease-in-out -2.1s infinite;transform-box:fill-box;transform-origin:center}
+.pr-finance-spark{animation:pr-finance-twinkle 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.pr-finance-spark:nth-of-type(2n){animation-delay:-1.2s}
+.pr-finance-reflection{animation:pr-finance-glint 5s ease-in-out infinite}
+@keyframes pr-finance-sweep{0%,22%{transform:translateX(-80%)}65%,100%{transform:translateX(80%)}}
+@keyframes pr-finance-float{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes pr-finance-coin{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(-9px) rotate(7deg)}}
+@keyframes pr-finance-twinkle{0%,100%{opacity:.25;transform:scale(.65)}50%{opacity:1;transform:scale(1.2)}}
+@keyframes pr-finance-glint{0%,100%{opacity:.25}50%{opacity:.95}}
+@media(min-width:640px){.pr-treasury-hero-layout{grid-template-columns:minmax(0,1fr) 190px;gap:24px;min-height:146px}}
+@media(max-width:350px){.pr-treasury-hero-layout{grid-template-columns:minmax(0,1fr) 76px;gap:5px}.pr-treasury-title{font-size:25px}}
 .pr-treasury-ring{animation:pr-treasury-reveal .6s ease-out both}
 .pr-treasury-success{animation:pr-treasury-reveal .32s ease-out both}
 @keyframes pr-treasury-drift{to{transform:translate(5%,3%) rotate(7deg)}}@keyframes pr-treasury-reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
  .pr-treasury-sheet{animation:pr-treasury-reveal .22s ease-out both}
-@media(prefers-reduced-motion:reduce){.pr-treasury-aurora,.pr-treasury-title,.pr-treasury-ring,.pr-treasury-sheet,.pr-treasury-success{animation:none!important}}
+@media(prefers-reduced-motion:reduce){.pr-treasury-aurora,.pr-treasury-title,.pr-treasury-ring,.pr-treasury-sheet,.pr-treasury-success,.pr-treasury-sweep,.pr-finance-card-float,.pr-finance-coin-float,.pr-finance-coin-small,.pr-finance-spark,.pr-finance-reflection{animation:none!important}}
 `
+
+function TreasuryHeroArt(){
+ return <svg className="pr-finance-art" viewBox="0 0 200 190" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <linearGradient id="pr-fin-card" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#668d9e"/><stop offset=".24" stopColor="#233f53"/><stop offset=".65" stopColor="#15243e"/><stop offset="1" stopColor="#1c4d4d"/></linearGradient>
+  <linearGradient id="pr-fin-rim" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#f3faff"/><stop offset=".35" stopColor="#98b8e7"/><stop offset=".7" stopColor="#65dfc8"/><stop offset="1" stopColor="#315b75"/></linearGradient>
+  <linearGradient id="pr-fin-gold" x1=".08" y1="0" x2=".95" y2="1"><stop stopColor="#fff5c9"/><stop offset=".28" stopColor="#ffe0a2"/><stop offset=".52" stopColor="#c78e37"/><stop offset=".76" stopColor="#ffdd94"/><stop offset="1" stopColor="#b6792d"/></linearGradient>
+  <linearGradient id="pr-fin-edge" x1="0" y1="0" x2="1" y2="1"><stop stopColor="#a76423"/><stop offset=".48" stopColor="#ffe4aa"/><stop offset="1" stopColor="#7b481c"/></linearGradient>
+  <radialGradient id="pr-fin-glow"><stop stopColor="#5bf6cd" stopOpacity=".28"/><stop offset="1" stopColor="#5bf6cd" stopOpacity="0"/></radialGradient>
+  <linearGradient id="pr-fin-line"><stop stopColor="#c4fff0"/><stop offset="1" stopColor="#90e7c7" stopOpacity=".12"/></linearGradient>
+ </defs>
+ <ellipse cx="103" cy="111" rx="98" ry="76" fill="url(#pr-fin-glow)"/>
+ <ellipse cx="110" cy="164" rx="66" ry="11" fill="#050c16" opacity=".42"/>
+ <g className="pr-finance-card-float"><g transform="translate(21 38) rotate(-12 70 44)">
+  <rect x="3" y="6" width="139" height="91" rx="16" fill="#0a1827" stroke="#325e70" strokeWidth="1.5"/>
+  <rect width="139" height="91" rx="16" fill="url(#pr-fin-card)" stroke="url(#pr-fin-rim)" strokeWidth="1.4"/>
+  <path d="M13 6H118Q132 6 132 20" stroke="#e4fff8" strokeOpacity=".48" strokeWidth="1.2" fill="none"/>
+  <path className="pr-finance-reflection" d="M19 7H92L48 83H16Q7 83 7 72V29Z" fill="#e9ffff" opacity=".1"/>
+  <rect x="16" y="18" width="26" height="22" rx="6" fill="#9bddcc" fillOpacity=".18" stroke="#c0ffe6" strokeOpacity=".8"/>
+  <path d="m22 29 5 5 9-11" stroke="#b4ffe7" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+  <path d="M51 23H99M51 31H83" stroke="#d3e8f5" strokeOpacity=".68" strokeWidth="3.5" strokeLinecap="round"/>
+  <path d="M17 62H37M17 72H52" stroke="#b7dae2" strokeOpacity=".6" strokeWidth="3.5" strokeLinecap="round"/>
+  <path d="M113 62c7 0 12-5 12-12M116 69c10 0 17-7 17-17" stroke="#9cfbe3" strokeWidth="1.5" strokeLinecap="round" fill="none"/>
+  <text x="16" y="53" fill="#e5f9f7" fontSize="9" fontWeight="700" letterSpacing="2" fontFamily="Arial,sans-serif">PR</text>
+ </g></g>
+ <g transform="translate(119 132)">
+  <path d="M0 9v18c0 7 15 12 32 12s32-5 32-12V9" fill="url(#pr-fin-edge)" stroke="#a97a42"/>
+  {[14,22,30].map(y=><path key={y} d={`M1 ${y}c8 14 54 14 62 0`} fill="none" stroke="#81501d" strokeOpacity=".65" strokeWidth="1.4"/>)}
+  <ellipse cx="32" cy="9" rx="32" ry="12" fill="url(#pr-fin-gold)" stroke="#ffe7b5" strokeWidth="1.3"/>
+  <ellipse cx="32" cy="9" rx="24" ry="8" fill="none" stroke="#a16f2b" strokeOpacity=".7"/>
+ </g>
+ <g className="pr-finance-coin-float"><g transform="translate(137 104) rotate(15)">
+  <circle cx="3.5" cy="4" r="36" fill="url(#pr-fin-edge)" stroke="#b88339" strokeWidth="1.4"/>
+  <circle r="36" fill="url(#pr-fin-gold)" stroke="#fff0be" strokeWidth="1.7"/>
+  <circle r="29" fill="#f5cd7c" fillOpacity=".3" stroke="#a87833" strokeWidth="1.5"/>
+  <circle r="26" fill="none" stroke="#fff3c2" strokeOpacity=".65" strokeWidth=".8"/>
+  <path d="M-21-21A29 29 0 0 1 17-24" stroke="#fff9de" strokeWidth="2.3" fill="none" strokeLinecap="round"/>
+  <text x="0" y="1.5" textAnchor="middle" dominantBaseline="central" fill="#744516" stroke="#fff1b1" strokeWidth=".45" fontFamily="Georgia,serif" fontWeight="700" fontSize="45">$</text>
+ </g></g>
+ <g className="pr-finance-coin-small"><g transform="translate(45 133) rotate(-17)">
+  <ellipse cx="3" cy="3" rx="18" ry="20" fill="url(#pr-fin-edge)"/>
+  <ellipse rx="18" ry="20" fill="url(#pr-fin-gold)" stroke="#ffedb8" strokeWidth="1.2"/>
+  <ellipse rx="13" ry="15" stroke="#ac7939" fill="none"/>
+  <text x="0" y="1" textAnchor="middle" dominantBaseline="central" fontFamily="Georgia,serif" fontWeight="700" fontSize="24" fill="#81501f">$</text>
+ </g></g>
+ <g fill="#fdf0b8"><path className="pr-finance-spark" d="M170 34l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/><path className="pr-finance-spark" d="M80 15l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><path className="pr-finance-spark" d="M18 104l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/><path className="pr-finance-spark" d="M97 155l1.7 5.3 5.3 1.7-5.3 1.7-1.7 5.3-1.7-5.3-5.3-1.7 5.3-1.7Z"/></g>
+ <g fill="#b7ffe9"><circle className="pr-finance-spark" cx="118" cy="19" r="2.5"/><circle className="pr-finance-spark" cx="185" cy="90" r="2"/><circle className="pr-finance-spark" cx="25" cy="65" r="1.9"/></g>
+ </svg>
+}
+
 function OperationalSummary({snapshot}){
   const valid=v=>v!==null&&v!==undefined&&Number.isFinite(Number(v))&&Number(v)>=0
   const hasTotal=valid(snapshot?.total)&&valid(snapshot?.otros)&&valid(snapshot?.claudio)&&valid(snapshot?.lucia)&&Math.abs(Number(snapshot.total)-Number(snapshot.claudio)-Number(snapshot.lucia)-Number(snapshot.otros))<.005
