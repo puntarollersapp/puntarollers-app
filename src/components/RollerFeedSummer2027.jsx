@@ -4,6 +4,7 @@ import {supabase} from '../lib/supabase'
 import RollerFeedOnline from './RollerFeedOnline'
 import RollerFeedNotifications from './RollerFeedNotifications'
 import RollerFeedCommunity,{ConversometroBanner} from './RollerFeedCommunity'
+import {SocialComposer} from './community/SocialComposer'
 import {SocialDaily} from './community/PRSocial2'
 import './rollerfeed-summer-2027.css'
 
@@ -41,10 +42,10 @@ function FeedArtwork(){
 }
 function BirthdayStage({birthdays,upcoming,renderBirthday}){
  const people=[...birthdays,...upcoming]
- if(!people.length)return null
  return <section className="rf27-party" aria-labelledby="rf27-party-title">
   <header className="rf27-party-head"><div><span className="rf27-eyebrow">PUNTA ROLLERS · CELEBRACIONES</span><h2 id="rf27-party-title" className="font-display">PR <i>Cumples.</i></h2></div><svg viewBox="0 0 120 72" fill="none" aria-hidden="true"><path d="M7 50C24 29 58 68 88 36S61 0 53 22s53 18 57 35" stroke="#e9a4dc" strokeWidth="7" opacity=".28"/><path d="M7 50C24 29 58 68 88 36S61 0 53 22s53 18 57 35" stroke="#f7d4ef" strokeWidth="1.2"/><path d="M22 11v17m-8-8h16M109 8v16m-8-8h16M84 55v13m-6-6h12" stroke="#f8d991" strokeWidth="1.8" strokeLinecap="round"/></svg></header>
-  <div className="rf27-party-rail" tabIndex={people.length>1?0:undefined} aria-label="Cumpleaños de hoy y próximos">{people.map(person=><Link key={person.id} to={'/app/comunidad/perfil/'+encodeURIComponent(person.userId)} data-today={person.daysUntil===0}><span className="rf27-face" aria-hidden="true">{initial(person.userName)}{person.userPhoto&&<img src={person.userPhoto} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}</span><span className="rf27-party-name"><small>{person.daysUntil===0?'HOY':person.daysUntil===1?'MAÑANA':'EN '+person.daysUntil+' DÍAS'}</small><strong>{person.userName}</strong>{person.birthdayDate&&<span>{new Date(person.birthdayDate).toLocaleDateString('es-UY',{day:'numeric',month:'short',timeZone:'UTC'})}</span>}</span><span className="rf27-ticket-arrow" aria-hidden="true">↗</span></Link>)}</div>
+  {!people.length&&<p className="rf27-party-empty">No hay cumpleaños para mostrar por ahora.</p>}
+  {people.length>0&&<div className="rf27-party-rail" tabIndex={people.length>1?0:undefined} aria-label="Cumpleaños de hoy y próximos">{people.map(person=><Link key={person.id} to={'/app/comunidad/perfil/'+encodeURIComponent(person.userId)} data-today={person.daysUntil===0}><span className="rf27-face" aria-hidden="true">{initial(person.userName)}{person.userPhoto&&<img src={person.userPhoto} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}</span><span className="rf27-party-name"><small>{person.daysUntil===0?'HOY':person.daysUntil===1?'MAÑANA':'EN '+person.daysUntil+' DÍAS'}</small><strong>{person.userName}</strong>{person.birthdayDate&&<span>{new Date(person.birthdayDate).toLocaleDateString('es-UY',{day:'numeric',month:'short',timeZone:'UTC'})}</span>}</span><span className="rf27-ticket-arrow" aria-hidden="true">↗</span></Link>)}</div>}
   {birthdays.length>0&&renderBirthday&&<details className="rf27-party-greetings"><summary>Dejar un saludo</summary>{birthdays.map(person=><div key={person.id}>{renderBirthday(person)}</div>)}</details>}
  </section>
 }
@@ -106,28 +107,64 @@ function FeedTotals(){
  return <section className="rf27-board" aria-label="Punta Rollers en números">
   <p className="rf27-board-label"><span aria-hidden="true"/> PUNTA ROLLERS EN NÚMEROS</p>
   <dl>
-   <div className="rf27-board-people"><dt>Patinadores</dt><dd className="font-display">{numbers?countFormat.format(numbers.students):'—'}</dd><small>Alumnos activos con cuenta</small></div>
+   <div className="rf27-board-people"><dt>Patinadores</dt><dd className="font-display">{numbers?countFormat.format(numbers.students):'—'}</dd><small>Cuentas de alumnos creadas</small></div>
    <div className="rf27-board-distance"><dt>Distancia acumulada</dt><dd className="font-display">{numbers?countFormat.format(Math.round(numbers.kilometers)):'—'}<em> km</em></dd><small>Desde el 25/09/2026 · Strava</small></div>
   </dl>
+  {numbers&&<DistancePostcard km={numbers.kilometers}/>}
   {unavailable&&<p className="rf27-board-stamp">No pudimos cargar los contadores.</p>}
   {numbers&&!numbers.latest&&<p className="rf27-board-stamp">Últimos datos verificados · Alumnos: {numberDate(numbers.studentsAsOf)} · Km: {numberDate(numbers.kilometersAsOf)}</p>}
  </section>
 }
+const cuscoKm=2931
+function DistancePostcard({km}){
+ const ratio=Math.min(100,Math.floor(100*km/cuscoKm))
+ return <div className="rf27-postcard">
+  <svg viewBox="0 0 110 74" aria-hidden="true" fill="none"><path d="m1 65 24-27 12 13L58 23l12 14 13-23 26 51Z" fill="#96d9c4" fillOpacity=".14" stroke="#b0f3dc" strokeWidth="1.4" strokeLinejoin="round"/><path d="M5 57Q40 12 87 8" stroke="#c6a4ff" strokeWidth="2" strokeDasharray="2 5" strokeLinecap="round"/><circle cx="5" cy="57" r="3" fill="#a7ffdf"/><circle cx="87" cy="8" r="3.5" fill="#efccfd"/></svg>
+  <div><span>POSTAL EN KILÓMETROS</span><strong>{km>=cuscoKm?'¡Llegamos a Cusco!':ratio>=90?'Ya casi llegamos a Cusco':'Rumbo a Cusco, Perú'}</strong>
+   <p>{ratio}% de Punta del Este a Cusco en línea recta · ≈ 2.931 km</p>
+   <progress value={ratio} max="100" aria-label="Distancia simbólica recorrida hacia Cusco"/>
+  </div>
+ </div>
+}
+function CreateArt(){
+ return <svg className="rf27-create-art" viewBox="0 0 200 126" aria-hidden="true" fill="none"><g transform="rotate(-17 110 60)" className="rf27-create-float"><rect x="92" y="22" width="78" height="78" rx="18" fill="#26305c" stroke="#b18afc" strokeWidth="2"/><rect x="55" y="17" width="86" height="79" rx="17" fill="#294d63" stroke="#b6ffec" strokeWidth="2"/><path d="M68 74l20-23 14 12 13-17 13 13v21H69Z" fill="#9fffe3" opacity=".68"/><circle cx="81" cy="42" r="6" fill="#ecfff7"/><path d="M147 63h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#ebd6ff"/></g><path d="M33 81v19m-9-10h18m128-79v15m-7-7h14m-18 84v15m-7-7h14" stroke="#bcffe8" strokeWidth="1.7" strokeLinecap="round"/></svg>
+}
+function LegacyCreate({onClose}){
+ const ref=useRef(null)
+ useEffect(()=>{const dialog=ref.current;dialog?.showModal();return()=>{if(dialog?.open)dialog.close()}},[])
+ function close(e){e?.preventDefault();if(ref.current?.querySelector('[data-social-uploading="true"]'))return;if(ref.current?.querySelector('textarea')?.value&&!window.confirm('¿Cerrar el editor? Se perderá el borrador.'))return;onClose()}
+ return <dialog ref={ref} className="rf27-legacy rf27-studio" aria-label="Crear publicación" onCancel={close}>
+   <header className="rf27-studio-intro"><div><span>ROLLERFEED · ESTUDIO</span><h2>Creá tu publicación.</h2></div><button type="button" aria-label="Cerrar editor" onClick={close}>×</button></header>
+   <div className="rf27-legacy-inner"><SocialComposer visualKind="post" onPublished={onClose}/></div>
+ </dialog>
+}
 export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, upcoming, renderBirthday, posts, albums, tracks, formatDistance, formatDuration}){
- function publish(){window.dispatchEvent(socialEnabled?new CustomEvent('pr-social2-open',{detail:{kind:'choose'}}):new Event('pr-social-open-composer'))}
+ const [legacy,setLegacy]=useState(false)
+ function publish(kind='choose'){
+  if(socialEnabled)window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind,feedTheme:'summer'}}))
+  else setLegacy(true)
+ }
  return <div className="pr-page rf27">
   <div className="rf27-private"><span>VISTA PRIVADA · 2027</span><Link to="/app/actividad">Volver al feed actual ↗</Link></div>
   <RollerFeedOnline summer/>
   <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>La pista sigue acá.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
   <FeedTotals/>
-  <button className="rf27-compose" onClick={publish} type="button"><span className="rf27-face" aria-hidden="true">{avatar?<img src={avatar} alt=""/>:'PR'}</span><span><strong>¿Qué onda sobre ruedas hoy?</strong><small>Publica en el RollerFeed actual</small></span><b>＋</b></button>
+  <section className="rf27-create" aria-label="Crear en RollerFeed">
+   <CreateArt/>
+   <div className="rf27-create-copy"><span className="rf27-eyebrow">EL FEED LO HACEMOS ENTRE TODOS</span><h2 className="font-display">Esto merece<br className="rf27-create-break"/> un post<i>.</i></h2><p>Una foto de la rodada, un logro o una invitación para salir a patinar.</p>
+    <div className="rf27-create-actions"><button type="button" aria-haspopup="dialog" onClick={()=>publish()}><span>{avatar?<img src={avatar} alt=""/>:'＋'}</span> Crear publicación <b aria-hidden="true">↗</b></button>{socialEnabled&&<button type="button" aria-haspopup="dialog" onClick={()=>publish('poll')}>Hacer encuesta</button>}</div>
+    <small>Al publicar, compartís en el RollerFeed de la escuela.</small>
+   </div>
+  </section>
+  {legacy&&<LegacyCreate onClose={()=>setLegacy(false)}/>}
+
   <section className="rf27-converso-feature" aria-label="Conversómetro"><ConversometroBanner/></section>
-  {birthdays.length>0&&<BirthdayStage birthdays={birthdays} upcoming={upcoming} renderBirthday={renderBirthday}/>}
+  <BirthdayStage birthdays={birthdays} upcoming={upcoming} renderBirthday={renderBirthday}/>
+  <section className="rf27-feed-intro" aria-label="Posteos de la comunidad"><div><span className="rf27-eyebrow">LO ÚLTIMO EN LA PISTA</span><h2 className="font-display">El Feed<i>.</i></h2></div><Pulse name="chat"/></section>
+  <SocialDaily featuredOnly/>
   <RollerFeedCommunity summer initialPosts={posts} albums={albums} cleanDecember/>
-  {birthdays.length===0&&<BirthdayStage birthdays={birthdays} upcoming={upcoming}/>}
   <aside className="rf27-extra">
    <DemoSignals/>
-   <SocialDaily featuredOnly/>
    <TrackRail entries={tracks} formatDistance={formatDistance} formatDuration={formatDuration}/>
    <DemoPosts/>
   </aside>
