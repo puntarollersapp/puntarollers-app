@@ -32,17 +32,31 @@ function Icon({ name }) {
     wave:'M2 14c4 0 4-4 8-4s4 4 8 4c2 0 3-1 4-2M2 19c4 0 4-4 8-4s4 4 8 4c2 0 3-1 4-2',
     wall:'M4 5h16v11H9l-5 4z M8 9h8m-8 3h6',
     spark:'M12 2l2.6 7.4L22 12l-7.4 2.6L12 22l-2.6-7.4L2 12l7.4-2.6z',
+    list:'M8 5h12M8 12h12M8 19h12M3 5l1 1 2-2m-3 8 1 1 2-2m-3 8 1 1 2-2',
   }
   return <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]}/></svg>
 }
 
-export default function ProfileSummer2027({ profile, stats, badges = [], friends = [], paymentStatus, accessory, mediaEditor, onOpenMedia }) {
+function SocialMark({ name }) {
+  if (name === 'instagram') return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.6" r="1" fill="currentColor" stroke="none"/></svg>
+  if (name === 'tiktok') return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 3h2.9c.4 2.6 1.9 4.1 4.1 4.6v2.9a8 8 0 0 1-4.1-1.6V16a5.4 5.4 0 1 1-5.4-5.4h.7v3h-.7a2.4 2.4 0 1 0 2.5 2.4z"/></svg>
+  return <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M14 22v-8h2.8l.5-3.2H14V8.7c0-.9.3-1.5 1.6-1.5H17V4.4c-.5-.1-1.4-.2-2.3-.2-2.6 0-4.4 1.6-4.4 4.5v2.1H7.5V14h2.8v8z"/></svg>
+}
+const dateFormat = new Intl.DateTimeFormat('es-UY', { day:'numeric', month:'short', timeZone:'America/Montevideo' })
+function RecentPerformance({ recent, stats }) {
+  const activities=recent.filter(row=>row.type==='activity'&&Number.isFinite(row.km)&&row.km>=0&&!Number.isNaN(new Date(row.date).getTime())).slice(0,3).reverse()
+  const peak=Math.max(1,...activities.map(row=>row.km))
+  return <section className="pr-summer27-wall pr-summer27-performance"><div className="pr-summer27-sectionTop"><h2>Rendimiento</h2><Icon name="wave"/></div>
+    <dl className="pr-summer27-stats"><div><dt>Kilómetros</dt><dd>{format.format(stats.kilometers || 0)}</dd></div><div><dt>Salidas</dt><dd>{format.format(stats.sessions || 0)}</dd></div><div><dt>Km este mes</dt><dd>{format.format(stats.monthKm || 0)}</dd></div></dl>
+    <div className="pr-summer27-graph"><h3>Últimas salidas registradas</h3>{activities.length ? <ol>{activities.map((row,i)=><li key={row.id || i}><time dateTime={row.date}>{dateFormat.format(new Date(row.date))}</time><div className="pr-summer27-barTrack" aria-hidden="true"><span style={{'--bar-size':(row.km/peak*100)+'%','--bar-order':i}}/></div><strong>{format.format(row.km)} km</strong></li>)}</ol> : <p>No hay salidas recientes para graficar.</p>}</div><Link className="pr-summer27-textlink" to="/app/evolucion">Ver mi evolución ↗</Link></section>
+}
+
+export default function ProfileSummer2027({ profile, stats, badges = [], friends = [], paymentStatus, accessory, recent = [] }) {
   const [view, setView] = useState('Muro')
   const [draft, setDraft] = useState('')
   const [feeling, setFeeling] = useState('')
   const [example, setExample] = useState(null)
   const [liked, setLiked] = useState(false)
-  const [editingPhotos, setEditingPhotos] = useState(false)
   const [composing, setComposing] = useState(false)
   const photo = useRef(null)
   const name = [profile.nombre, profile.apellido].filter(Boolean).join(' ') || 'Mi perfil'
@@ -56,28 +70,26 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
   const cover = profile.banner || ''
   return <div className="pr-summer27">
     <div className="pr-summer27-toolbar"><span><i/> VISTA PRIVADA</span><Link to="/app/perfil">Perfil actual <span aria-hidden="true">↗</span></Link></div>
-    <header className="pr-summer27-hero">
+    <header className="pr-summer27-hero"><Link className="pr-summer27-editOverlay" to="/app/perfil?vista=verano-2027&editar=1"><Icon name="edit"/>Editar perfil</Link>
       <div className="pr-summer27-cover">{cover && <img src={cover} alt="Tu portada"/>}<div className="pr-summer27-coverTint"/>
-        <div className="pr-summer27-light" aria-hidden="true"/><div className="pr-summer27-coverGrain" aria-hidden="true"/><div className="pr-summer27-sweep" aria-hidden="true"/><div className="pr-summer27-seasonStamp" aria-hidden="true"><span className="pr-summer27-stampTop">PR / SUMMER EDITION</span><strong data-season="2027">2027</strong><span className="pr-summer27-stampBottom">PUNTA ROLLERS <i/> UY</span></div>
+        <div className="pr-summer27-light" aria-hidden="true"/><div className="pr-summer27-coverGrain" aria-hidden="true"/><div className="pr-summer27-sweep" aria-hidden="true"/><div className="pr-summer27-seasonOverlay" aria-hidden="true">2027</div>
         <div className="pr-summer27-edition"><Icon name="wave"/><span>PUNTA ROLLERS<small>VERANO · PUNTA DEL ESTE</small></span></div>
         <svg className="pr-summer27-tide" viewBox="0 0 1000 230" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 208C165 150 245 264 468 175S802 53 1020 120"/><path d="M-20 222C165 164 245 278 468 189S802 67 1020 134"/><path d="M-20 195C165 137 245 251 468 162S802 40 1020 107"/></svg>
       </div>
       <div className="pr-summer27-identity">
         <div className="pr-summer27-avatarWrap"><button type="button" aria-label="Ampliar foto de perfil" disabled={!picture} className="pr-summer27-photo" onClick={() => photo.current?.showModal()}>{picture ? <img src={picture} alt=""/> : initials}</button><span className="pr-summer27-avatarShine" aria-hidden="true"/>{accessory}</div>
-        <div className="pr-summer27-person"><p className="pr-summer27-kicker">TEMPORADA 2027</p><div className="pr-summer27-name"><h1>{name}</h1>{(profile.verificado === true || profile.verified === true) && <VerifiedBadge size={27}/>}</div><p className={'pr-summer27-status'+(paymentStatus.badge==='VENCIDA'?' pr-summer27-status--late':'')}><i/>{paymentStatus.title}</p></div>
-        <div className="pr-summer27-actions"><Link className="pr-summer27-outline" to="/app/perfil?vista=verano-2027&editar=1"><Icon name="edit"/>Editar perfil</Link><button type="button" className="pr-summer27-outline" aria-expanded={editingPhotos} onClick={() => { if (!editingPhotos) onOpenMedia?.(); setEditingPhotos(!editingPhotos) }}><Icon name="camera"/>Cambiar fotos</button></div>
-        {(bio || links.length > 0) && <div className="pr-summer27-about">{bio && <p>{bio}</p>}{links.length > 0 && <nav aria-label="Mis redes sociales">{links.map(link => <a key={link.key} href={link.href} target="_blank" rel="noopener noreferrer">{link.label} <span aria-hidden="true">↗</span></a>)}</nav>}</div>}
+        <div className="pr-summer27-person"><p className="pr-summer27-kicker">TEMPORADA 2027</p><div className="pr-summer27-name"><h1>{name}</h1>{(profile.verificado === true || profile.verified === true) && <VerifiedBadge size={27}/>}</div><p className={'pr-summer27-status'+(paymentStatus.badge==='VENCIDA'?' pr-summer27-status--late':paymentStatus.badge==='REVISAR'?' pr-summer27-status--review':'')}><i/>{paymentStatus.title}</p></div>
+        {(bio || links.length > 0) && <div className="pr-summer27-about">{bio && <p>{bio}</p>}{links.length > 0 && <nav aria-label="Mis redes sociales">{links.map(link => <a className={'pr-summer27-social pr-summer27-social--'+link.key} key={link.key} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label} title={link.label}><SocialMark name={link.key}/></a>)}</nav>}</div>}
       </div>
       <dialog className="pr-summer27-portrait" ref={photo} aria-label="Foto de perfil">{picture && <img src={picture} alt={'Foto de ' + name}/>}<form method="dialog"><button className="pr-summer27-outline">Cerrar foto</button></form></dialog>
     </header>
-    {editingPhotos && <section className="pr-summer27-media" aria-label="Editar foto y portada">{mediaEditor}</section>}
     <Link to="/app/comunidad" className="pr-summer27-circle"><div><p className="pr-summer27-kicker">TU CÍRCULO</p><h2>Amigos roller</h2></div><div className="pr-summer27-faces">{friends.slice(0,5).map((friend,i) => <span className="pr-summer27-friendTile" style={{'--friend-i':i}} key={friend.id || i}><ProfileAvatar profile={friend} className="h-full w-full" rounded="rounded-[10px]" badge={false}/></span>)}{friends.length>5 && <b>+{friends.length-5}</b>}{!friends.length && <span className="pr-summer27-add" aria-hidden="true">+</span>}</div><span className="pr-summer27-circle-arrow"><Icon name="arrow"/></span></Link>
     <div className="pr-summer27-switch" role="group" aria-label="Secciones de tu perfil">{['Muro','Rendimiento'].map(item => <button type="button" key={item} aria-pressed={view === item} onClick={() => setView(item)}><Icon name={item === 'Muro' ? 'wall' : 'wave'}/>{item}</button>)}</div>
     <div className="pr-summer27-grid">
       <div className="pr-summer27-main">
         {view === 'Muro' ? <>
           <section className="pr-summer27-wall">
-            <div className="pr-summer27-sectionTop"><h2>Mi muro</h2><span>PRUEBA · SIN PUBLICAR</span></div>
+            <div className="pr-summer27-sectionTop"><h2>Mi muro</h2><span>PRUEBA · SIN PUBLICAR</span></div><p className="pr-summer27-wallIntro">Contá cómo te sentís o compartí algo de tu día. Tus publicaciones se podrán ver dentro de la comunidad de patinadores de PR.</p>
             {!composing ? <button type="button" className="pr-summer27-openComposer" onClick={() => setComposing(true)}>{picture ? <img src={picture} alt=""/> : <Icon name="wall"/>}<span>Escribí una publicación</span><b aria-hidden="true">+</b></button> :
               <form className="pr-summer27-form" onSubmit={event => {event.preventDefault(); if (!draft.trim()) return; setExample({ text: draft.trim(), feeling }); setDraft(''); setFeeling(''); setLiked(false); setComposing(false)}}>
                 <textarea autoFocus aria-label="Tu publicación" maxLength={500} rows={3} value={draft} onChange={event => setDraft(event.target.value)} placeholder="Escribí acá…"/>
@@ -85,11 +97,11 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
               </form>}
           </section>
           {example && <article className="pr-summer27-post" aria-live="polite"><p className="pr-summer27-kicker">VISTA PREVIA</p><h3>{name}</h3>{example.feeling && <p>Se siente {example.feeling}</p>}<p className="pr-summer27-postText">{example.text}</p><button type="button" className="pr-summer27-outline" aria-pressed={liked} onClick={() => setLiked(value => !value)}>{liked ? '♥ Te gusta' : '♡ Me gusta'}</button></article>}
-        </> : <section className="pr-summer27-wall"><div className="pr-summer27-sectionTop"><h2>Rendimiento</h2></div><dl className="pr-summer27-stats"><div><dt>Kilómetros</dt><dd>{format.format(stats.kilometers || 0)}</dd></div><div><dt>Salidas</dt><dd>{format.format(stats.sessions || 0)}</dd></div><div><dt>Km este mes</dt><dd>{format.format(stats.monthKm || 0)}</dd></div></dl><Link className="pr-summer27-textlink" to="/app/evolucion">Ver mi evolución ↗</Link></section>}
+        </> : <RecentPerformance recent={recent} stats={stats}/>}
       </div>
       <aside className="pr-summer27-side">
-        <section className="pr-summer27-showcase"><p className="pr-summer27-kicker"><Icon name="spark"/> COLECCIÓN PERSONAL</p><h2>Tu vitrina</h2>{badges.length > 0 && <ul>{badges.slice(0, 3).map((badge,index) => <li key={badge.id || index}>{badge.titulo || badge.nombre || 'Insignia PR'}</li>)}</ul>}<Link className="pr-summer27-textlink" to="/app/mi-pr">Ver colección en Mi PR ↗</Link></section>
-        <div className="pr-summer27-quick"><Link to="/app/tareas">Mis tareas <Icon name="arrow"/></Link><Link to="/app/actividad">RollerFeed <Icon name="arrow"/></Link></div>
+        <section className="pr-summer27-showcase"><p className="pr-summer27-kicker"><Icon name="spark"/> COLECCIÓN PERSONAL</p><h2>Tus últimas insignias</h2><p>Un vistazo a los logros que fuiste desbloqueando.</p>{badges.length > 0 && <ul>{badges.slice(0, 3).map((badge,index) => <li key={badge.id || index}>{badge.titulo || badge.nombre || 'Insignia PR'}</li>)}</ul>}<Link className="pr-summer27-textlink" to="/app/insignias">Ver todas mis insignias ↗</Link></section>
+        <div className="pr-summer27-quick"><Link to="/app/tareas"><span className="pr-summer27-quickIcon"><Icon name="list"/></span><span><strong>Mis tareas</strong><small>Deberes, entregas y correcciones</small></span><Icon name="arrow"/></Link><Link to="/app/actividad"><span className="pr-summer27-quickIcon"><Icon name="wall"/></span><span><strong>RollerFeed</strong><small>Lo que comparte la comunidad</small></span><Icon name="arrow"/></Link></div>
       </aside>
     </div>
   </div>
