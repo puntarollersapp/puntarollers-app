@@ -40,14 +40,41 @@ function FeedArtwork(){
  <circle cx="348" cy="27" r="2.5" fill="#acffe9"/><circle cx="571" cy="56" r="3" fill="#9affde"/><circle cx="260" cy="92" r="3" fill="#d6bbff"/>
  </svg>
 }
+function useHorizontalRail(count){
+ const rail=useRef(null),[position,setPosition]=useState(0)
+ function step(direction){
+  const el=rail.current
+  if(!el||!el.children.length)return
+  const next=Math.max(0,Math.min(count-1,position+direction))
+  const offset=el.children[next].offsetLeft-el.children[0].offsetLeft
+  el.scrollTo({left:offset,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+ }
+ function onScroll(event){
+  const el=event.currentTarget
+  if(!el.children.length)return
+  const origin=el.children[0].offsetLeft
+  let closest=0,delta=Infinity
+  Array.from(el.children).forEach((child,index)=>{
+   const difference=Math.abs(child.offsetLeft-origin-el.scrollLeft)
+   if(difference<delta){closest=index;delta=difference}
+  })
+  if(el.scrollLeft>0&&el.scrollLeft+el.clientWidth>=el.scrollWidth-2)closest=count-1
+  setPosition(closest)
+ }
+ return {rail,position:Math.min(position,Math.max(0,count-1)),step,onScroll}
+}
 function BirthdayStage({birthdays,upcoming,renderBirthday}){
  const people=[...birthdays,...upcoming]
- return <section className="rf27-party" aria-labelledby="rf27-party-title">
-  <header className="rf27-party-head"><div><span className="rf27-eyebrow">PUNTA ROLLERS · CELEBRACIONES</span><h2 id="rf27-party-title" className="font-display">PR <i>Cumples.</i></h2></div><svg viewBox="0 0 120 72" fill="none" aria-hidden="true"><path d="M7 50C24 29 58 68 88 36S61 0 53 22s53 18 57 35" stroke="#e9a4dc" strokeWidth="7" opacity=".28"/><path d="M7 50C24 29 58 68 88 36S61 0 53 22s53 18 57 35" stroke="#f7d4ef" strokeWidth="1.2"/><path d="M22 11v17m-8-8h16M109 8v16m-8-8h16M84 55v13m-6-6h12" stroke="#f8d991" strokeWidth="1.8" strokeLinecap="round"/></svg></header>
-  {!people.length&&<p className="rf27-party-empty">No hay cumpleaños para mostrar por ahora.</p>}
-  {people.length>0&&<div className="rf27-party-rail" tabIndex={people.length>1?0:undefined} aria-label="Cumpleaños de hoy y próximos">{people.map(person=><Link key={person.id} to={'/app/comunidad/perfil/'+encodeURIComponent(person.userId)} data-today={person.daysUntil===0}><span className="rf27-face" aria-hidden="true">{initial(person.userName)}{person.userPhoto&&<img src={person.userPhoto} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}</span><span className="rf27-party-name"><small>{person.daysUntil===0?'HOY':person.daysUntil===1?'MAÑANA':'EN '+person.daysUntil+' DÍAS'}</small><strong>{person.userName}</strong>{person.birthdayDate&&<span>{new Date(person.birthdayDate).toLocaleDateString('es-UY',{day:'numeric',month:'short',timeZone:'UTC'})}</span>}</span><span className="rf27-ticket-arrow" aria-hidden="true">↗</span></Link>)}</div>}
-  {birthdays.length>0&&renderBirthday&&<details className="rf27-party-greetings"><summary>Dejar un saludo</summary>{birthdays.map(person=><div key={person.id}>{renderBirthday(person)}</div>)}</details>}
+ const {rail,position,step,onScroll}=useHorizontalRail(people.length)
+ return <>
+ <section className="rf27-party rf27-birthday-tile" aria-labelledby="rf27-party-title">
+  <header className="rf27-party-head"><div><span className="rf27-eyebrow">CELEBRACIONES PR</span><h2 id="rf27-party-title" className="font-display">Cumples<i>.</i></h2></div></header>
+  {!people.length&&<p className="rf27-party-empty">No hay cumpleaños próximos.</p>}
+  {people.length>0&&<div className="rf27-party-rail" ref={rail} onScroll={onScroll} tabIndex={people.length>1?0:undefined} aria-label="Cumpleaños de hoy y próximos">{people.map(person=><Link key={person.id} to={'/app/comunidad/perfil/'+encodeURIComponent(person.userId)} data-today={person.daysUntil===0}><span className="rf27-face" aria-hidden="true">{initial(person.userName)}{person.userPhoto&&<img src={person.userPhoto} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}</span><span className="rf27-party-name"><small>{person.daysUntil===0?'HOY':person.daysUntil===1?'MAÑANA':'EN '+person.daysUntil+' DÍAS'}</small><strong>{person.userName}</strong>{person.birthdayDate&&<span>{new Date(person.birthdayDate).toLocaleDateString('es-UY',{day:'numeric',month:'short',timeZone:'UTC'})}</span>}</span></Link>)}</div>}
+  {people.length>1&&<div className="rf27-birthday-nav"><button type="button" aria-label="Cumpleaños anterior" disabled={position===0} onClick={()=>step(-1)}>‹</button><span aria-live="polite">{position+1}/{people.length}</span><button type="button" aria-label="Próximo cumpleaños" disabled={position===people.length-1} onClick={()=>step(1)}>›</button></div>}
  </section>
+ {birthdays.length>0&&renderBirthday&&<details className="rf27-party-greetings"><summary>Dejar un saludo</summary>{birthdays.map(person=><div key={person.id}>{renderBirthday(person)}</div>)}</details>}
+ </>
 }
 function DemoSignals(){
  const rail=useRef(null)
@@ -68,13 +95,34 @@ function DemoPosts(){
  </section>
 }
 function TrackRail({entries,renderTrack}){
- const rail=useRef(null)
- function step(dir){const el=rail.current;if(el)el.scrollBy({top:dir*el.clientHeight,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+ const {rail,position,step,onScroll}=useHorizontalRail(entries.length)
  if(!entries.length||!renderTrack)return null
- return <section className="rf27-tracks rf27-tracks-compact" aria-label="Rodadas recientes">
-   <div className="rf27-track-head"><div><span className="rf27-eyebrow">EN MOVIMIENTO</span><h2>Rodadas recientes</h2></div><div>{entries.length>1&&<><button type="button" aria-label="Rodadas anteriores" onClick={()=>step(-1)}>↑</button><button type="button" aria-label="Más rodadas" onClick={()=>step(1)}>↓</button></>}</div></div>
-   <div className="rf27-track-stack" ref={rail} tabIndex={0}>{entries.map(item=><div key={item.id}>{renderTrack(item)}</div>)}</div>
+ return <section className="rf27-tracks rf27-tracks-compact rf27-tracks-horizontal" aria-label="Rodadas recientes">
+   <div className="rf27-track-head"><div><span className="rf27-eyebrow">EN MOVIMIENTO</span><h2>Rodadas recientes</h2></div>{entries.length>1&&<div className="rf27-ride-nav"><button type="button" aria-label="Rodada anterior" disabled={position===0} onClick={()=>step(-1)}>‹</button><span aria-live="polite">{position+1}/{entries.length}</span><button type="button" aria-label="Rodada siguiente" disabled={position===entries.length-1} onClick={()=>step(1)}>›</button></div>}</div>
+   <div className="rf27-track-stack" ref={rail} onScroll={onScroll} tabIndex={0} aria-label="Carrusel horizontal de rodadas">{entries.map(item=><div key={item.id}>{renderTrack(item)}</div>)}</div>
  </section>
+}
+function FeedProgress({feed}){
+ const indicator=useRef(null)
+ useEffect(()=>{
+  let frame=0
+  function measure(){
+   frame=0
+   const box=feed.current?.getBoundingClientRect()
+   if(!box||!indicator.current)return
+   const visible=Math.min(window.innerHeight,box.height)
+   const progress=Math.min(1,Math.max(0,-box.top/Math.max(1,box.height-visible)))
+   indicator.current.style.setProperty('--rf-scroll',String(progress))
+  }
+  function schedule(){if(!frame)frame=requestAnimationFrame(measure)}
+  const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(schedule):null
+  if(feed.current)observer?.observe(feed.current)
+  window.addEventListener('scroll',schedule,{capture:true,passive:true})
+  window.addEventListener('resize',schedule)
+  schedule()
+  return()=>{observer?.disconnect();cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule,true);window.removeEventListener('resize',schedule)}
+ },[feed])
+ return <div className="rf27-feed-progress" ref={indicator} aria-hidden="true"><i/></div>
 }
 const countFormat=new Intl.NumberFormat('es-UY',{maximumFractionDigits:0,useGrouping:'always'})
 function numberDate(value){
@@ -92,7 +140,7 @@ function FeedTotals(){
     const response=await fetch('/api/rollerfeed-preview-totals',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal})
     if(!response.ok)throw new Error('No totals')
     const row=await response.json()
-    if(!Number.isSafeInteger(row?.students)||row.students<0||!Number.isFinite(row?.kilometers)||row.kilometers<0)throw new Error('Invalid totals')
+    if(!Number.isFinite(row?.kilometers)||row.kilometers<0)throw new Error('Invalid totals')
     if(!controller.signal.aborted)setNumbers(row)
    }catch{if(!controller.signal.aborted)setUnavailable(true)}
   }
@@ -102,12 +150,11 @@ function FeedTotals(){
  return <section className="rf27-board" aria-label="Punta Rollers en números">
   <p className="rf27-board-label"><span aria-hidden="true"/> PUNTA ROLLERS EN NÚMEROS</p>
   <dl>
-   <div className="rf27-board-people"><dt>Patinadores</dt><dd className="font-display">{numbers?countFormat.format(numbers.students):'—'}</dd><small>Cuentas de alumnos creadas</small></div>
    <div className="rf27-board-distance"><dt>Distancia acumulada</dt><dd className="font-display">{numbers?countFormat.format(Math.round(numbers.kilometers)):'—'}<em> km</em></dd><small>Desde el 25/09/2026 · Strava</small></div>
   </dl>
   {numbers&&<DistancePostcard km={numbers.kilometers}/>}
-  {unavailable&&<p className="rf27-board-stamp">No pudimos cargar los contadores.</p>}
-  {numbers&&!numbers.latest&&<p className="rf27-board-stamp">Últimos datos verificados · Alumnos: {numberDate(numbers.studentsAsOf)} · Km: {numberDate(numbers.kilometersAsOf)}</p>}
+  {unavailable&&<p className="rf27-board-stamp">No pudimos cargar los kilómetros.</p>}
+  {numbers&&!numbers.latest&&<p className="rf27-board-stamp">Última verificación: {numberDate(numbers.kilometersAsOf)}</p>}
  </section>
 }
 const cuscoKm=2931
@@ -135,27 +182,30 @@ function LegacyCreate({onClose}){
 }
 export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, upcoming, renderBirthday, posts, albums, tracks, renderTrack}){
  const [legacy,setLegacy]=useState(false)
+ const feed=useRef(null)
  function publish(kind='choose'){
   if(socialEnabled)window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind,feedTheme:'summer'}}))
   else setLegacy(true)
  }
- const conversometro=<section key="rf-feature-converso" className="rf27-converso-feature" aria-label="Conversómetro"><ConversometroBanner/></section>
- const cumple=<div key="rf-feature-cumples-y-rodadas" className="rf27-social-features"><BirthdayStage birthdays={birthdays} upcoming={upcoming} renderBirthday={renderBirthday}/><TrackRail entries={tracks} renderTrack={renderTrack}/></div>
- return <div className="pr-page rf27 rf27-first-post rf27-editorial">
-  <div className="rf27-private"><span>VISTA PRIVADA · 2027</span><Link to="/app/actividad">Volver al feed actual ↗</Link></div>
-  <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>La pista sigue acá.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
-  <RollerFeedOnline summer/>
-  <div className="rf27-feed-quick"><p><span aria-hidden="true"/> Publicaciones</p><button type="button" aria-haspopup="dialog" onClick={()=>publish()}><b aria-hidden="true">＋</b> Publicar</button></div>
-  <RollerFeedCommunity summer initialPosts={posts} albums={albums} cleanDecember summerInsert={conversometro} summerSecondInsert={cumple}/>
-  <SocialDaily featuredOnly/>
-  <FeedTotals/>
-  <section className="rf27-create" aria-label="Crear en RollerFeed">
+ const afterFirst=<div key="rf-feature-create-and-distance" className="rf27-quick-pair"><section className="rf27-create" aria-label="Crear en RollerFeed">
    <CreateArt/>
    <div className="rf27-create-copy"><span className="rf27-eyebrow">EL FEED LO HACEMOS ENTRE TODOS</span><h2 className="font-display">Esto merece<br className="rf27-create-break"/> un post<i>.</i></h2><p>Una foto de la rodada, un logro o una invitación para salir a patinar.</p>
     <div className="rf27-create-actions"><button type="button" aria-haspopup="dialog" onClick={()=>publish()}><span>{avatar?<img src={avatar} alt=""/>:'＋'}</span> Crear publicación <b aria-hidden="true">↗</b></button>{socialEnabled&&<button type="button" aria-haspopup="dialog" onClick={()=>publish('poll')}>Hacer encuesta</button>}</div>
     <small>Al publicar, compartís en el RollerFeed de la escuela.</small>
    </div>
-  </section>
+  </section><FeedTotals/></div>
+ const afterSecond=<div key="rf-feature-cumples-y-rodadas" className="rf27-social-features">
+  <div className="rf27-feature-pair"><BirthdayStage birthdays={birthdays} upcoming={upcoming} renderBirthday={renderBirthday}/><section className="rf27-converso-feature" aria-label="Conversómetro"><ConversometroBanner/></section></div>
+  <TrackRail entries={tracks} renderTrack={renderTrack}/>
+ </div>
+ return <div className="pr-page rf27 rf27-first-post rf27-editorial rf27-together" ref={feed}>
+  <FeedProgress feed={feed}/>
+  <div className="rf27-private"><span>VISTA PRIVADA · 2027</span><Link to="/app/actividad">Volver al feed actual ↗</Link></div>
+  <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>La pista sigue acá.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
+  <RollerFeedOnline summer/>
+  <div className="rf27-feed-quick"><p><span aria-hidden="true"/> Publicaciones</p><button type="button" aria-haspopup="dialog" onClick={()=>publish()}><b aria-hidden="true">＋</b> Publicar</button></div>
+  <RollerFeedCommunity summer initialPosts={posts} albums={albums} cleanDecember summerInsert={afterFirst} summerSecondInsert={afterSecond}/>
+  <SocialDaily featuredOnly/>
   {legacy&&<LegacyCreate onClose={()=>setLegacy(false)}/>}
 
   <aside className="rf27-extra">
