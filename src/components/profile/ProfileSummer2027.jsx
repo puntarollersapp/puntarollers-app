@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProfileAvatar from '../ProfileAvatar'
 import ProfileAccessories from '../ProfileAccessories'
-import { Card2027Panel } from '../prcard/Card2027'
+import { PilotCover, PilotFrame, PilotPanel, SummerCard, SummerHistory, SummerNotices, SummerVector, useProfilePilot } from './ProfileSummer2027Extras'
 import { getBadgeImage, normalizeBadgeTitle } from '../../lib/badges'
 import VerifiedBadge from '../VerifiedBadge'
 import './profile-summer-2027.css'
@@ -70,7 +70,7 @@ function BadgeShelf({ badges }) {
   const scroll=(direction)=>strip.current?.scrollBy({left:direction*Math.round(strip.current.clientWidth*.82),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
   return <section className="pr-summer27-showcase pr-summer27-badgeShelf">
     <div className="pr-summer27-sectionTop"><div><p className="pr-summer27-kicker"><Icon name="spark"/> COLECCIÓN PERSONAL</p><h2>Últimas insignias</h2></div>{items.length>1&&<div className="pr-summer27-badgeArrow"><button type="button" onClick={()=>scroll(-1)} aria-label="Insignias anteriores">‹</button><button type="button" onClick={()=>scroll(1)} aria-label="Siguientes insignias">›</button></div>}</div>
-    <ul ref={strip} aria-label="Carrusel de últimas insignias">{items.map(item=><li key={item.id}><div className="pr-summer27-badgeFrame">{item.image?<img src={item.image} alt="" loading="lazy"/>:<Icon name="spark"/>}</div><strong>{item.title}</strong></li>)}</ul>
+    <ul ref={strip} tabIndex={0} aria-label="Carrusel de últimas insignias">{items.map(item=><li key={item.id}><div className="pr-summer27-badgeFrame"><Icon name="spark"/>{item.image&&<img src={item.image} alt="" decoding="async" onError={event=>{event.currentTarget.hidden=true}}/>}</div><strong>{item.title}</strong></li>)}</ul>
     <Link className="pr-summer27-textlink" to="/app/mi-pr">Ver la colección en Mi PR ↗</Link>
   </section>
 }
@@ -78,24 +78,23 @@ function BadgeShelf({ badges }) {
 function JumpCards() {
   return <nav className="pr-summer27-jump" aria-label="Accesos rápidos"><Link className="pr-summer27-jump--tasks" to="/app/tareas"><span className="pr-summer27-jump-icon"><Icon name="list"/></span><span className="pr-summer27-jump-copy"><small>PR TRAINING</small><strong>Mis tareas</strong><span>Deberes, entregas y correcciones</span></span><span className="pr-summer27-jump-arrow"><Icon name="arrow"/></span></Link><Link className="pr-summer27-jump--feed" to="/app/actividad"><span className="pr-summer27-jump-icon"><Icon name="wall"/></span><span className="pr-summer27-jump-copy"><small>EN COMUNIDAD</small><strong>RollerFeed</strong><span>Lo que estamos compartiendo</span></span><span className="pr-summer27-jump-arrow"><Icon name="arrow"/></span></Link></nav>
 }
-function ProfileClub({ profile, loading, stravaConnected, stravaConnecting, stravaError, onConnectStrava, observations }) {
-  const [accessories, setAccessories]=useState(false),[privileges,setPrivileges]=useState(false)
+function ProfileClub({ profile, loading, stravaConnected, stravaConnecting, stravaError, onConnectStrava, observations, pilot }) {
   return <section className="pr-summer27-club" aria-label="Tu cuenta y beneficios">
     <div className="pr-summer27-sectionTop"><div><p className="pr-summer27-kicker">PUNTA ROLLERS</p><h2>Tu cuenta y beneficios</h2></div></div>
     <div className="pr-summer27-clubGrid">
-      <article className="pr-summer27-clubCard pr-summer27-club--accessory"><Icon name="spark"/><h3>Mis accesorios</h3><p>Equipá los que desbloqueaste para tu foto de perfil.</p><button className="pr-summer27-outline" aria-expanded={accessories} type="button" onClick={()=>setAccessories(value=>!value)}>{accessories?'Ocultar accesorios':'Personalizar accesorios'}</button>{accessories&&<ProfileAccessories profile={profile}/>}</article>
-      <article className="pr-summer27-clubCard pr-summer27-club--strava"><span className="pr-summer27-kicker">SINCRONIZACIÓN</span><h3>{loading?'Consultando Strava…':stravaConnected?'Strava sincronizado':'Conectá tu Strava'}</h3><p>{stravaConnected?'Tu cuenta está vinculada a Punta Rollers.':'Vinculá tus rodadas con Punta Rollers.'}</p>{!loading&&!stravaConnected&&<button className="pr-summer27-outline" type="button" disabled={stravaConnecting} onClick={onConnectStrava}>{stravaConnecting?'Conectando…':'Sincronizar Strava'}</button>}{stravaError&&<p role="alert">{stravaError}</p>}</article>
-      <article className="pr-summer27-clubCard pr-summer27-club--go"><Icon name="skate"/><h3>PR GO</h3><p>Consultá tu acceso al piloto, tu gimnasio y tu progreso en el juego.</p><Link className="pr-summer27-outline" to="/app/pr-go?vista=lanzamiento">Consultar acceso</Link></article>
-      <article className="pr-summer27-clubCard pr-summer27-club--card"><span className="pr-summer27-kicker">PR CARD</span><h3>Member Privileges</h3><p>Tu tarjeta y los beneficios de Punta Rollers.</p><button className="pr-summer27-outline" type="button" aria-expanded={privileges} onClick={()=>setPrivileges(value=>!value)}>{privileges?'Ocultar beneficios':'Ver mis beneficios'}</button>{privileges&&<Card2027Panel fallback={<Link className="pr-summer27-textlink" to="/app/mi-pr">Abrir mi tarjeta en Mi PR ↗</Link>}/>}</article>
-      <article className="pr-summer27-clubCard pr-summer27-club--uniform"><Icon name="shirt"/><h3>Indumentaria oficial</h3><p>Elegí tu talle y encargá tu remera o buzo de Punta Rollers.</p><Link className="pr-summer27-outline" to="/uniformes?origen=perfil">Solicitar uniforme</Link></article>
-      <article className="pr-summer27-clubCard pr-summer27-club--move"><span className="pr-summer27-kicker">EN DESARROLLO</span><h3>PR MOVE</h3><p>Nuestra futura app para registrar salidas, abierta a todos los patinadores. Mientras tanto, seguí usando Strava.</p></article>
+      <article className="pr-summer27-clubCard pr-summer27-club--strava"><div className="pr-summer27-stravaHead"><div><span className="pr-summer27-kicker">SINCRONIZACIÓN</span><h3>{loading?'Consultando Strava…':stravaConnected?'Strava sincronizado':'Strava no sincronizado'}</h3></div>{!loading&&<span className={'pr-summer27-stravaMark '+(stravaConnected?'is-ok':'is-off')} aria-hidden="true">{stravaConnected?'✓':'×'}</span>}</div><p>{stravaConnected?'Tu cuenta está vinculada a Punta Rollers.':'Vinculá tus rodadas con Punta Rollers.'}</p>{!loading&&!stravaConnected&&<button className="pr-summer27-outline" type="button" disabled={stravaConnecting} onClick={onConnectStrava}>{stravaConnecting?'Conectando…':'Sincronizar Strava'}</button>}{stravaError&&<p role="alert">{stravaError}</p>}</article>
+      <PilotPanel state={pilot}/>
+      <SummerCard profile={profile}/>
+      <article className="pr-summer27-clubCard pr-summer27-club--uniform"><div className="pr-summer27-sectionArt" aria-hidden="true"><SummerVector type="shirt"/></div><p className="pr-summer27-kicker">TU EQUIPO</p><h3>Indumentaria oficial</h3><p>Elegí tu talle y encargá tu remera o buzo de Punta Rollers.</p><Link className="pr-summer27-outline" to="/uniformes?origen=perfil">Solicitar uniforme</Link></article>
+      <article className="pr-summer27-clubCard pr-summer27-club--move"><img className="pr-summer27-moveLogo" src="/prgo-art/pr-move-official.webp" alt="Logo oficial de PR MOVE"/><span className="pr-summer27-kicker">EN DESARROLLO</span><h3>PR MOVE</h3><p>Nuestra futura app para registrar salidas, abierta a todos los patinadores. Mientras tanto, seguí usando Strava.</p></article>
     </div>
-    {observations&&<details className="pr-summer27-clubCard pr-summer27-observations"><summary>Observaciones de clase</summary>{observations}</details>}
+    {observations&&<details id="observaciones" className="pr-summer27-clubCard pr-summer27-observations"><summary><span className="pr-summer27-observationIcon"><SummerVector type="note"/></span><span><strong>Observaciones de clase</strong><small>Acá tus profes te dejan devoluciones para ayudarte a seguir mejorando.</small></span></summary>{observations}</details>}
   </section>
 }
-
-export default function ProfileSummer2027({ profile, stats, badges = [], friends = [], paymentStatus, accessory, recent = [], loading, stravaConnected, stravaConnecting, stravaError, onConnectStrava, observations, referral }) {
+export default function ProfileSummer2027({ profile, stats, badges = [], friends = [], paymentStatus, accessory, recent = [], loading, stravaConnected, stravaConnecting, stravaError, onConnectStrava, observations, referral, authId }) {
   const [view, setView] = useState('Muro')
+  const [accessories,setAccessories]=useState(false)
+  const pilot=useProfilePilot(authId)
   const [draft, setDraft] = useState('')
   const [feeling, setFeeling] = useState('')
   const [example, setExample] = useState(null)
@@ -113,10 +112,10 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
   const cover = profile.banner || ''
   return <div className="pr-summer27">
     <div className="pr-summer27-toolbar"><span><i/> VISTA PRIVADA</span><Link to="/app/perfil">Perfil actual <span aria-hidden="true">↗</span></Link></div>
-    <header className="pr-summer27-hero"><Link className="pr-summer27-editOverlay" to="/app/perfil?vista=verano-2027&editar=1"><Icon name="edit"/>Editar perfil</Link>
+    <PilotFrame authId={authId} setFrame={pilot.setFrame}/><header className="pr-summer27-hero"><Link className="pr-summer27-editOverlay" to="/app/perfil?vista=verano-2027&editar=1"><Icon name="edit"/>Editar perfil</Link>
       <div className="pr-summer27-cover">{cover && <img src={cover} alt="Tu portada"/>}<div className="pr-summer27-coverTint"/>
         <div className="pr-summer27-light" aria-hidden="true"/><div className="pr-summer27-coverGrain" aria-hidden="true"/><div className="pr-summer27-sweep" aria-hidden="true"/><div className="pr-summer27-seasonOverlay" aria-hidden="true">2027</div>
-        <div className="pr-summer27-edition"><Icon name="wave"/><span>PUNTA ROLLERS<small>VERANO · PUNTA DEL ESTE</small></span></div>
+        <div className="pr-summer27-edition"><Icon name="wave"/><span>PUNTA ROLLERS<small>VERANO · PUNTA DEL ESTE</small></span></div><PilotCover state={pilot.state}/>
         <svg className="pr-summer27-tide" viewBox="0 0 1000 230" preserveAspectRatio="none" aria-hidden="true"><path d="M-20 208C165 150 245 264 468 175S802 53 1020 120"/><path d="M-20 222C165 164 245 278 468 189S802 67 1020 134"/><path d="M-20 195C165 137 245 251 468 162S802 40 1020 107"/></svg>
       </div>
       <div className="pr-summer27-identity">
@@ -126,8 +125,9 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
       </div>
       <dialog className="pr-summer27-portrait" ref={photo} aria-label="Foto de perfil">{picture && <img src={picture} alt={'Foto de ' + name}/>}<form method="dialog"><button className="pr-summer27-outline">Cerrar foto</button></form></dialog>
     </header>
+    <section className="pr-summer27-accessoryDock" aria-label="Accesorios de perfil"><button type="button" onClick={()=>setAccessories(value=>!value)} aria-expanded={accessories}><Icon name="spark"/><span><strong>Accesorios de perfil</strong><small>Equipá un accesorio para tu foto</small></span><b aria-hidden="true">{accessories?'−':'↗'}</b></button>{accessories&&<ProfileAccessories profile={profile}/>}</section>
     <Link to="/app/comunidad" className="pr-summer27-circle"><div><p className="pr-summer27-kicker">TU CÍRCULO</p><h2>Amigos roller</h2></div><div className="pr-summer27-faces">{friends.slice(0,5).map((friend,i) => <span className="pr-summer27-friendTile" style={{'--friend-i':i}} key={friend.id || i}><ProfileAvatar profile={friend} className="h-full w-full" rounded="rounded-[10px]" badge={false}/></span>)}{friends.length>5 && <b>+{friends.length-5}</b>}{!friends.length && <span className="pr-summer27-add" aria-hidden="true">+</span>}</div><span className="pr-summer27-circle-arrow"><Icon name="arrow"/></span></Link>
-    <div className="pr-summer27-switch" role="group" aria-label="Secciones de tu perfil">{['Muro','Rendimiento'].map(item => <button type="button" key={item} aria-pressed={view === item} onClick={() => setView(item)}><Icon name={item === 'Muro' ? 'wall' : 'wave'}/>{item}</button>)}</div>
+    <div className="pr-summer27-switch" role="group" aria-label="Secciones de tu perfil">{['Muro','Rendimiento','Historial','Avisos'].map(item => <button type="button" key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item==='Avisos'?<SummerVector type="bell"/>:<Icon name={item==='Muro'?'wall':item==='Historial'?'list':'wave'}/>}{item}</button>)}</div>
     <div className="pr-summer27-grid">
       <div className="pr-summer27-main">
         {view === 'Muro' ? <>
@@ -140,12 +140,12 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
               </form>}
           </section>
           {example && <article className="pr-summer27-post" aria-live="polite"><p className="pr-summer27-kicker">VISTA PREVIA</p><h3>{name}</h3>{example.feeling && <p>Se siente {example.feeling}</p>}<p className="pr-summer27-postText">{example.text}</p><button type="button" className="pr-summer27-outline" aria-pressed={liked} onClick={() => setLiked(value => !value)}>{liked ? '♥ Te gusta' : '♡ Me gusta'}</button></article>}
-        </> : <RecentPerformance recent={recent} stats={stats}/>}
+        </> : view==='Rendimiento'?<RecentPerformance recent={recent} stats={stats}/>:view==='Historial'?<SummerHistory/>:<SummerNotices profileId={profile.id}/>}
       </div>
       <aside className="pr-summer27-side">
         <JumpCards/><BadgeShelf badges={badges}/></aside>
     </div>
-    <ProfileClub profile={profile} loading={loading} stravaConnected={stravaConnected} stravaConnecting={stravaConnecting} stravaError={stravaError} onConnectStrava={onConnectStrava} observations={observations}/>
+    <ProfileClub profile={profile} loading={loading} stravaConnected={stravaConnected} stravaConnecting={stravaConnecting} stravaError={stravaError} onConnectStrava={onConnectStrava} observations={observations} pilot={pilot.state}/>
     {referral&&<div className="pr-summer27-referral">{referral}</div>}
   </div>
 }
