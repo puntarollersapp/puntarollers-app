@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import RollerFeedNewsInteractive from './RollerFeedNewsInteractive'
+import { CURRENT_NEWS_IDS, BENEFIT_NEWS_ID } from '../lib/rollerfeedDecemberNews'
 import { useEffect, useRef, useState } from 'react'
 import '../styles/rollerfeed-news.css'
 import { supabase } from '../lib/supabase'
@@ -30,7 +31,8 @@ function FinalSeasonResults() {
   </section>
 }
 
-export default function RollerFeedSeasonal({ section = 'polls' }) {
+export default function RollerFeedSeasonal({ section:sectionProp='polls',currentOnly=false,archiveOnly=false }) {
+  const section=currentOnly?'news':sectionProp
   const [polls, setPolls] = useState([])
   const [votes, setVotes] = useState([])
   const [news, setNews] = useState([])
@@ -47,13 +49,26 @@ export default function RollerFeedSeasonal({ section = 'polls' }) {
 
   async function refresh() {
     if (section === 'news') {
-      const result = await supabase.from('pr_feed_news')
+      let query = supabase.from('pr_feed_news')
         .select('id,title,body,image_url,image_urls,link_url,link_label,event_at,created_at,kind,allow_rsvp')
         .eq('published', true)
-        .order('created_at', { ascending: false })
-        .limit(100)
+      if(currentOnly)query=query.in('id',CURRENT_NEWS_IDS)
+      else if(archiveOnly)query=query.not('id','in','('+CURRENT_NEWS_IDS.join(',')+')')
+      const result=await query.order('created_at',{ascending:false}).limit(currentOnly?CURRENT_NEWS_IDS.length:100)
       if (result.error) setError('No pudimos cargar las novedades. Probá nuevamente.')
-      else { const visible=(result.data||[]).filter(item=>!isRetiredFeedNews(item)); setHasMoreNews(visible.length>newsLimitRef.current); setNews(visible.slice(0,newsLimitRef.current)); setError('') }
+      else {
+        const visible=currentOnly?(result.data||[]).sort((a,b)=>CURRENT_NEWS_IDS.indexOf(a.id)-CURRENT_NEWS_IDS.indexOf(b.id)):(result.data||[]).filter(item=>!isRetiredFeedNews(item))
+        const selected=visible.slice(0,newsLimitRef.current)
+        if(currentOnly){
+          const benefit=selected.find(item=>item.id===BENEFIT_NEWS_ID)
+          const paths=(benefit?.image_urls||[]).filter(path=>/^cultura-slide\/(logo|powerslide-preventa)\.webp$/.test(path))
+          if(paths.length){
+            const {data}=await supabase.storage.from('pr-december-news-art').createSignedUrls(paths,180)
+            benefit.image_urls=paths.map(path=>data?.find(img=>img.path===path)?.signedUrl||'')
+          }
+        }
+        setHasMoreNews(visible.length>newsLimitRef.current);setNews(selected);setError('')
+      }
       setLoading(false)
       return
     }
@@ -90,6 +105,8 @@ export default function RollerFeedSeasonal({ section = 'polls' }) {
     const timer = window.setInterval(() => { if (document.visibilityState === 'visible') refresh() }, 60000)
     return () => { live = false; window.clearInterval(timer); listener.subscription.unsubscribe() }
   }, [])
+
+  useEffect(()=>{if(!lightbox)return;const close=e=>{if(e.key==='Escape')setLightbox(null)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[lightbox])
 
   function voterAvatars(pollId) {
     const people = avatars.filter(a => a.poll_id === pollId)
@@ -179,8 +196,8 @@ export default function RollerFeedSeasonal({ section = 'polls' }) {
         <p className="mt-2 text-[11px] text-white/50"><span className="rf-news-indicator mr-2 align-middle" aria-hidden="true" /> Noticias, anuncios y lo último de nuestra comunidad</p>
       </div>
       <div className="relative z-10 mt-4">
-      <Link to="/app/voice" className="relative isolate block overflow-hidden rounded-[26px] border border-violet-300/25 bg-gradient-to-br from-[#252040] via-[#141324] to-[#111b2a] p-5 text-center shadow-xl motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-cyan-300"><p className="text-[10px] font-black tracking-[.2em] text-cyan-300">PUNTA ROLLERS / TU ESPACIO</p><h3 className="mt-3 bg-gradient-to-r from-white via-violet-200 to-cyan-200 bg-clip-text text-5xl font-black italic tracking-tight text-transparent">FeedBack!</h3><p className="mt-3 text-lg font-black text-white">Tu opinión nos importa.<br/><span className="text-violet-300">Tu voz nos mueve.</span></p><p className="mt-3 text-xs leading-5 text-white/70">Queremos seguir creciendo contigo. Completá nuestro formulario y contanos cómo podemos mejorar tu experiencia en Punta Rollers.</p><span className="mt-4 inline-block rounded-full border border-cyan-300/30 px-4 py-2 text-xs font-bold text-cyan-200">Completar formulario →</span></Link>
-      {loading ? <p role="status" className="mt-4 rounded-2xl border border-white/10 bg-white/[.025] p-4 text-center text-xs text-white/50">Cargando novedades…</p> : error ? <div role="alert" className="mt-4 rounded-2xl border border-amber-300/20 bg-amber-300/[.06] p-4 text-center"><p className="text-xs text-amber-100/85">{error}</p><button type="button" onClick={() => { setLoading(true); refresh() }} className="mt-3 rounded-xl border border-[#BBFF1F]/35 px-4 py-2 text-xs font-bold text-[#BBFF1F]">Reintentar</button></div> : news.length ? <div className="mt-4 grid gap-3 sm:grid-cols-2">{news.map(item => <RollerFeedNewsInteractive key={item.id} item={item} uid={uid} onImage={(url,title)=>setLightbox({url,title})} />)}{hasMoreNews && <button type="button" onClick={()=>setNewsLimit(n=>n+8)} className="rounded-xl border border-white/15 bg-white/[.035] px-4 py-3 text-xs font-bold text-[#BBFF1F] sm:col-span-2">Ver más novedades ↓</button>}</div> : <p className="mt-4 rounded-2xl border border-dashed border-white/10 p-4 text-center text-xs text-white/45">Pronto vas a encontrar acá noticias, anuncios y novedades de Punta Rollers.</p>}
+      {!currentOnly&&<Link to="/app/voice" className="relative isolate block overflow-hidden rounded-[26px] border border-violet-300/25 bg-gradient-to-br from-[#252040] via-[#141324] to-[#111b2a] p-5 text-center shadow-xl motion-safe:transition-transform motion-safe:hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-cyan-300"><p className="text-[10px] font-black tracking-[.2em] text-cyan-300">PUNTA ROLLERS / TU ESPACIO</p><h3 className="mt-3 bg-gradient-to-r from-white via-violet-200 to-cyan-200 bg-clip-text text-5xl font-black italic tracking-tight text-transparent">FeedBack!</h3><p className="mt-3 text-lg font-black text-white">Tu opinión nos importa.<br/><span className="text-violet-300">Tu voz nos mueve.</span></p><p className="mt-3 text-xs leading-5 text-white/70">Queremos seguir creciendo contigo. Completá nuestro formulario y contanos cómo podemos mejorar tu experiencia en Punta Rollers.</p><span className="mt-4 inline-block rounded-full border border-cyan-300/30 px-4 py-2 text-xs font-bold text-cyan-200">Completar formulario →</span></Link>}
+      {loading ? <p role="status" className="mt-4 rounded-2xl border border-white/10 bg-white/[.025] p-4 text-center text-xs text-white/50">Cargando novedades…</p> : error ? <div role="alert" className="mt-4 rounded-2xl border border-amber-300/20 bg-amber-300/[.06] p-4 text-center"><p className="text-xs text-amber-100/85">{error}</p><button type="button" onClick={() => { setLoading(true); refresh() }} className="mt-3 rounded-xl border border-[#BBFF1F]/35 px-4 py-2 text-xs font-bold text-[#BBFF1F]">Reintentar</button></div> : news.length ? <div className={currentOnly?"mt-4 grid gap-3 rf-dc-current":"mt-4 grid gap-3 sm:grid-cols-2"}>{news.map(item => <RollerFeedNewsInteractive key={item.id} item={item} uid={uid} onImage={(url,title)=>setLightbox({url,title})} />)}{hasMoreNews && <button type="button" onClick={()=>setNewsLimit(n=>n+8)} className="rounded-xl border border-white/15 bg-white/[.035] px-4 py-3 text-xs font-bold text-[#BBFF1F] sm:col-span-2">Ver más novedades ↓</button>}</div> : <p className="mt-4 rounded-2xl border border-dashed border-white/10 p-4 text-center text-xs text-white/45">Pronto vas a encontrar acá noticias, anuncios y novedades de Punta Rollers.</p>}
       </div>
     </section>
     {lightbox && <div role="dialog" aria-modal="true" aria-label={'Imagen ampliada: '+lightbox.title} className="fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4" onClick={()=>setLightbox(null)}><button type="button" onClick={()=>setLightbox(null)} aria-label="Cerrar imagen" className="absolute right-4 top-4 rounded-xl border border-white/30 bg-black/60 px-4 py-2 text-sm text-white">Cerrar ✕</button><img src={lightbox.url} alt={lightbox.title} className="max-h-[85vh] max-w-full object-contain" onClick={e=>e.stopPropagation()} /></div>}

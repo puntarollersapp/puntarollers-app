@@ -2,9 +2,8 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
 import RollerFeedSummer2027 from '../components/RollerFeedSummer2027'
 import ProfileAccessory from '../components/ProfileAccessory'
-import {SocialDaily,SocialLaunchButton,useSocialStatus} from '../components/community/PRSocial2'
+import {SocialLaunchButton,useSocialStatus} from '../components/community/PRSocial2'
 import RollerFeedOnline from '../components/RollerFeedOnline'
-import SecretSantaNotice from '../components/SecretSantaNotice'
 import RollerFeedNotifications from '../components/RollerFeedNotifications'
 import PRWeather from '../components/PRWeather'
 import { DECEMBER_NAV_START } from '../lib/prDecemberNavigation'
@@ -1209,40 +1208,7 @@ export default function Activity() {
           </div>
         </section>
         <RollerFeedOnline/>
-        {(todaysBirthdays.length>0||upcomingBirthdays.length>0)&&<section aria-label="Celebraciones PR" className="relative space-y-3 rounded-[28px] border border-pink-300/20 bg-[#18101e] p-3 sm:p-4"><div className="flex items-center gap-3 px-1 py-1"><div className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-amber-300/25 to-pink-500/20 text-2xl" aria-hidden="true">🎂</div><div><p className="text-[9px] font-black uppercase tracking-[.22em] text-amber-200">PR · CELEBRACIONES</p><h2 className="font-display text-2xl leading-tight text-white">La vuelta al sol</h2></div></div>{todaysBirthdays.length>1&&<p className="px-1 text-[11px] font-bold text-pink-200/80">Hoy celebramos a {todaysBirthdays.length} integrantes · deslizá para ver más →</p>}{todaysBirthdays.length>0&&<div aria-label="Cumpleaños de hoy" tabIndex={todaysBirthdays.length>1?0:undefined} className={todaysBirthdays.length>1?"flex min-w-0 snap-x snap-mandatory items-start gap-3 overflow-x-auto pb-2 overscroll-x-contain":"min-w-0"}>{todaysBirthdays.map(item=><div key={item.id} className={todaysBirthdays.length>1?"w-[88%] min-w-0 shrink-0 snap-start sm:w-[70%]":"min-w-0"}><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></div>)}</div>}{upcomingBirthdays.length>0&&<div className="rounded-[22px] border border-white/10 bg-black/20 p-3"><div className="flex items-center justify-between gap-2"><h3 className="text-sm font-black text-white">Próximos cumpleaños</h3><span className="rounded-full bg-pink-400/10 px-2 py-1 text-[9px] font-bold text-pink-200">AGENDA PR</span></div><div className="mt-3 divide-y divide-white/10">{upcomingBirthdays.map(item=><div key={item.id} className="flex items-center gap-3 py-2.5"><div className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full border border-pink-300/20 bg-pink-400/10 text-sm font-black text-pink-100">{item.userPhoto?<img src={item.userPhoto} alt="" loading="lazy" className="h-full w-full object-cover"/>:getInitials(item.userName)}</div><div className="min-w-0 flex-1"><p className="truncate text-sm font-black text-white">{item.userName}</p><p className="mt-1 text-[11px] text-pink-100/65">{item.daysUntil===1?'Mañana':'En '+item.daysUntil+' días'}</p></div><div className="rounded-xl border border-amber-200/15 bg-amber-300/5 px-3 py-2 text-center text-xs font-bold text-amber-100">{new Date(item.birthdayDate).toLocaleDateString('es-UY',{day:'numeric',month:'short',timeZone:'UTC'})}</div></div>)}</div></div>}</section>}
         
-
-        {feedDecember&&<div className="rf-december-priority space-y-5">
-          <OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>
-          <PiriapolisChristmasEvent/>
-          <div className="rf-december-events"><section className="rf-season-motion rf-meetup rf-meetup-v2" aria-label="Hamburguesada PR en Parque Indígena">
-            <div className="rf-meetup-sun" aria-hidden="true"/>
-            <div className="rf-meetup-spark rf-meetup-spark-one" aria-hidden="true">✦</div>
-            <div className="rf-meetup-spark rf-meetup-spark-two" aria-hidden="true">✧</div>
-            <div className="rf-meetup-content">
-              <p className="rf-meetup-kicker"><span/> PR · SUMMER MEETUP <span/></p>
-              <div className="rf-meetup-art" aria-hidden="true">
-                <span className="rf-meetup-mini rf-meetup-mini-left">🌿</span>
-                <span className="rf-meetup-icon">🍔</span>
-                <span className="rf-meetup-mini rf-meetup-mini-right">☀️</span>
-              </div>
-              <h2 className="font-display">¡HAMBURGUESADA <span>PR!</span></h2>
-              <p className="rf-meetup-tagline">¡Un domingo diferente con la comunidad!</p>
-              <p className="rf-meetup-place"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg> Parque Indígena</p>
-              <p className="rf-meetup-description">Hamburguesas, juegos, risas y actividades al aire libre. ¡Vení a compartir un día distinto con Punta Rollers!</p>
-              <div className="rf-meetup-tags" aria-label="Actividades"><span>🍔 Hamburguesas</span><span>🎯 Juegos</span><span>🌳 Aire libre</span></div>
-              <div className="rf-meetup-date"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span><strong>DICIEMBRE 2026</strong><small>Día y horario a confirmar</small></span></div>
-              <p className="rf-meetup-end">Más que patinar, compartir. 💚</p>
-            </div>
-          </section>
-          <div className="rf-december-side"><OptionalExperienceBoundary><SecretSantaNotice showPopup={false}/></OptionalExperienceBoundary>
-          <ConversometroBanner /></div></div>
-        </div>}
-
-        {!socialVisualStatus?.enabled&&<button type="button" onClick={()=>socialVisualStatus?.enabled?window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind:'choose'}})):window.dispatchEvent(new Event('pr-social-open-composer'))} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-[#FF0055]/35 bg-[#FF0055]/[.09] px-4 py-3 text-left text-white"><span className="text-sm font-bold">¿Qué querés compartir hoy?</span><span className="shrink-0 rounded-xl bg-[#FF0055] px-3 py-2 text-xs font-black">＋ Publicar</span></button>}
-
-        <OptionalExperienceBoundary><SocialDaily/></OptionalExperienceBoundary>
-        {!feedDecember&&!socialVisualStatus?.enabled&&<OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>}
 
         <nav aria-label="Explorar RollerFeed" className={"w-full min-w-0 "+(socialVisualStatus?.enabled?"rf-quick-nav":"")}>
           <div className="grid w-full grid-cols-5 gap-1 py-1 sm:gap-2">
@@ -1272,60 +1238,6 @@ export default function Activity() {
           </div>
         </nav>
 
-        <div className="pr-feed-desktop-rail">
-        {!feedDecember&&socialVisualStatus?.enabled&&<OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>}
-        {!feedDecember&&<RollerFeedTopRanking profilesByAnyId={profilesByAnyId} profileId={profileId} />}
-
-
-
-        {loading && <RollerFeedLoading syncing={syncing} />}
-
-        {!feedDecember && myLatest && (
-          <section className="rounded-[20px] border border-[#FF0055]/20 bg-gradient-to-r from-[#FF0055]/[.09] via-white/[.025] to-transparent p-3">
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0">
-                <p className="section-label text-[#FF80A9]">
-                  Tu última actividad
-                </p>
-                <p className="text-white text-sm font-semibold mt-2 truncate">
-                  {myLatest.nombre || 'Entrenamiento'}
-                </p>
-                <p className="text-white/35 text-[10px] mt-1">
-                  {formatDistance(
-                    myLatest.distancia_metros
-                  )}{' '}
-                  ·{' '}
-                  {formatDuration(
-                    myLatest.tiempo_movimiento_segundos
-                  )}
-                </p>
-              </div>
-
-              {myLatest.strava_url ? (
-                <a
-                  href={myLatest.strava_url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="shrink-0 rounded-xl border border-[#FF0055]/25 bg-[#FF0055]/10 px-3 py-2 text-[#FF80A9] text-[10px] font-bold"
-                >
-                  Ver actividad →
-                </a>
-              ) : (
-                <span className="shrink-0 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5 text-white/30 text-[10px] font-bold">
-                  Actividad guardada
-                </span>
-              )}
-            </div>
-          </section>
-        )}
-
-
-
-        {!feedDecember&&<div id="rollerfeed-novedades" className="scroll-mt-36"><RollerFeedSeasonal section="news" /></div>}
-
-
-        </div>
-        <div className="pr-feed-desktop-main">
         <section id="rollerfeed-actividades" className="scroll-mt-36 min-w-0">
           <div className="flex items-end justify-between gap-4 mb-3">
             <div>
@@ -1411,8 +1323,76 @@ export default function Activity() {
             </div>
           )}
         </section>
+
+        <div id="rollerfeed-novedades" className="scroll-mt-36"><RollerFeedSeasonal currentOnly /></div>
+        {feedDecember&&<section aria-label="Recordatorio de la rolleada navideña"><p className="mb-2 ml-2 text-[10px] font-black tracking-[.19em] text-[#f6cb91]">RECORDATORIO · ROLLEADA NAVIDEÑA</p><PiriapolisChristmasEvent/></section>}
+
+        {feedDecember&&<div className="rf-december-priority space-y-5">
+          <OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>
+          <ConversometroBanner />
+        </div>}
+
+        {!socialVisualStatus?.enabled&&<button type="button" onClick={()=>socialVisualStatus?.enabled?window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind:'choose'}})):window.dispatchEvent(new Event('pr-social-open-composer'))} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-[#FF0055]/35 bg-[#FF0055]/[.09] px-4 py-3 text-left text-white"><span className="text-sm font-bold">¿Qué querés compartir hoy?</span><span className="shrink-0 rounded-xl bg-[#FF0055] px-3 py-2 text-xs font-black">＋ Publicar</span></button>}
+
+        {!feedDecember&&!socialVisualStatus?.enabled&&<OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>}
+
+
+        <div className="pr-feed-desktop-rail">
+        {!feedDecember&&socialVisualStatus?.enabled&&<OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>}
+        {!feedDecember&&<RollerFeedTopRanking profilesByAnyId={profilesByAnyId} profileId={profileId} />}
+
+
+
+        {loading && <RollerFeedLoading syncing={syncing} />}
+
+        {!feedDecember && myLatest && (
+          <section className="rounded-[20px] border border-[#FF0055]/20 bg-gradient-to-r from-[#FF0055]/[.09] via-white/[.025] to-transparent p-3">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <p className="section-label text-[#FF80A9]">
+                  Tu última actividad
+                </p>
+                <p className="text-white text-sm font-semibold mt-2 truncate">
+                  {myLatest.nombre || 'Entrenamiento'}
+                </p>
+                <p className="text-white/35 text-[10px] mt-1">
+                  {formatDistance(
+                    myLatest.distancia_metros
+                  )}{' '}
+                  ·{' '}
+                  {formatDuration(
+                    myLatest.tiempo_movimiento_segundos
+                  )}
+                </p>
+              </div>
+
+              {myLatest.strava_url ? (
+                <a
+                  href={myLatest.strava_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="shrink-0 rounded-xl border border-[#FF0055]/25 bg-[#FF0055]/10 px-3 py-2 text-[#FF80A9] text-[10px] font-bold"
+                >
+                  Ver actividad →
+                </a>
+              ) : (
+                <span className="shrink-0 rounded-2xl border border-white/[0.07] bg-white/[0.03] px-3 py-2.5 text-white/30 text-[10px] font-bold">
+                  Actividad guardada
+                </span>
+              )}
+            </div>
+          </section>
+        )}
+
+
+
+        {!feedDecember&&<div id="rollerfeed-archivo-general" className="scroll-mt-36"><RollerFeedSeasonal section="news" archiveOnly /></div>}
+
+
+        </div>
+        <div className="pr-feed-desktop-main">
         <RollerFeedCommunity initialPosts={socialPosts} albums={shifterAlbums} cleanDecember={feedDecember} />
-        {feedDecember&&<details id="rollerfeed-novedades" className="scroll-mt-36 rounded-2xl border border-white/10 p-3"><summary className="cursor-pointer text-xs font-bold text-white/70">Novedades y comunicados anteriores</summary><div className="mt-3"><RollerFeedSeasonal section="news" /></div></details>}
+        {feedDecember&&<details id="rollerfeed-archivo-novedades" className="scroll-mt-36 rounded-2xl border border-white/10 p-3"><summary className="cursor-pointer text-xs font-bold text-white/70">Novedades y comunicados anteriores</summary><div className="mt-3"><RollerFeedSeasonal section="news" archiveOnly /></div></details>}
 
         {feedDecember&&<RecentApprovedDuties/>}
 
