@@ -143,3 +143,27 @@
  .rf27 .rf27-hero h1{font-size:clamp(3.05rem,12vw,4rem)}
 }
 @media(max-width:350px){.rf27 .rf27-hero h1{font-size:2.85rem}.rf27 .rf27-party{padding-inline:10px}.rf27 .rf27-party-rail a{gap:7px}.rf27 .rf27-party-rail .rf27-face{width:43px;height:43px}}
+
+/* Mobile-safe artwork and a house-colour notification button. */
+.rf27 .rf27-notify{inset:13px 13px auto auto;width:44px;height:44px}
+.rf27 .rf27-notify>button{inset:0;position:absolute;background:#192a49;border:1px solid #a7fbe7a0;color:#b6ffe9;box-shadow:0 0 0 4px #81fcce18,0 6px 13px #10142e90}
+.rf27 .rf27-notify>button>span{right:-4px;top:-4px;background:#89ffdb;border-color:#182642;color:#0c242b}
+.rf27 .rf27-editorial-art{right:5%;width:77%;top:49%;mask-image:none}
+.rf27 .rf27-hero p{font-weight:650}
+.rf27-board{isolation:isolate;position:relative;border:1px solid #aab5f449;border-radius:22px;padding:11px 14px 12px;background:radial-gradient(ellipse at 80% 106%,#57438185,transparent 65%),linear-gradient(120deg,#14293a,#211c41);box-shadow:0 13px 23px #080c242f}
+.rf27-board-label{display:flex;align-items:center;gap:7px;font-size:.6rem;font-weight:900;letter-spacing:.16em;color:#c2eee6;margin:0 0 6px}
+.rf27-board-label span{width:16px;height:2px;background:#7fffd4;box-shadow:0 0 7px #7fffd4}
+.rf27-board dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px;margin:0}
+.rf27-board dl>div{display:flex;flex-direction:column;gap:2px;padding:4px 0 2px;min-width:0}
+.rf27-board .rf27-board-distance{border-left:1px solid #bcbded40;padding-left:12px}
+.rf27-board dt{font-size:.74rem;font-weight:800;color:#e7e6f8}
+.rf27-board dd{color:#adffe7;font-size:clamp(1.68rem,7vw,3rem);letter-spacing:-.065em;line-height:1;font-weight:900;font-variant-numeric:tabular-nums;margin:2px 0;text-shadow:0 0 17px #80ffd942}
+.rf27-board-distance dd{color:#ebdbff;text-shadow:0 0 17px #ba98ff48}
+.rf27-board dd em{font:800 .44em system-ui;letter-spacing:0;color:#dbc6fc}
+.rf27-board small,.rf27-board-stamp{font-size:.64rem;color:#c5cae7;line-height:1.35}
+.rf27-board-stamp{margin:7px 0 0}
+@media(max-width:540px){
+ .rf27 .rf27-hero{min-height:258px;min-width:0}
+ .rf27 .rf27-editorial-art{top:44px;right:6px;width:96%;transform:none;opacity:.91}
+ .rf27 .rf27-notify{inset:10px 12px auto auto}
+}
