@@ -429,3 +429,90 @@
 
 .rf27 .rf27-post-compact[data-format=post][data-official=false]>.rf27-post-top:first-child{height:auto;background:none}
 .rf27-editorial .rf27-side-reactions{overflow:visible;max-height:none}
+
+/* One finish for photos and their reactions: the texture stays behind the content. */
+.rf27-together .rf27-stream>.rf27-post-compact,.rf27-together .rf27-stream>.rf27-post-compact[data-lead=true]{
+ border-color:#9abbd950;
+ background:
+  radial-gradient(ellipse at 94% 36%,#6268a848,transparent 65%),
+  radial-gradient(ellipse at 3% 100%,#287c7552,transparent 57%),
+  repeating-linear-gradient(137deg,transparent 0 16px,#e6f3ff0a 16px 17px),
+  linear-gradient(151deg,#1c2a43,#18223a 59%,#182e3b);
+ box-shadow:0 12px 35px #070b1d88,inset 0 1px #d2e9ff1d;
+}
+.rf27-together .rf27-stream>.rf27-post-compact[data-official=true]{
+ background:radial-gradient(ellipse at 93% 20%,#43a99840,transparent 62%),repeating-linear-gradient(137deg,transparent 0 17px,#9cffe414 17px 18px),linear-gradient(150deg,#1c3548,#152735);
+ border-color:#91e7d965;
+}
+.rf27-together .rf27-photo-rail{outline-color:#cbf4ff55;box-shadow:0 8px 19px #090e275c,0 1px 7px #b2e9ff23}
+.rf27-together .rf27-side-reactions .pr-social-reaction{background:linear-gradient(150deg,#344663,#222b49);box-shadow:0 4px 8px #0b132748}
+.rf27-together .rf27-side-reactions .pr-social-reaction[aria-pressed=true]{background:linear-gradient(150deg,#397267,#294b5f)}
+.rf27-feed-progress{--rf-scroll:0;pointer-events:none;position:fixed;left:max(2px,env(safe-area-inset-left));top:22%;bottom:22%;width:2px;z-index:3;border-radius:20px;background:#bacded35;overflow:hidden}
+.rf27-feed-progress i{display:block;width:100%;height:100%;transform:scaleY(var(--rf-scroll));transform-origin:top;border-radius:inherit;background:linear-gradient(#93ffe4,#a69afc)}
+.rf27-quick-pair,.rf27-feature-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;min-width:0}
+.rf27-quick-pair>*,.rf27-feature-pair>*{min-width:0}
+.rf27-together .rf27-quick-pair .rf27-create{padding:12px 13px;border-radius:21px}
+.rf27-together .rf27-quick-pair .rf27-create h2{font-size:clamp(1.45rem,5.8vw,2.4rem);margin:4px 0 7px}
+.rf27-together .rf27-quick-pair .rf27-create p{font-size:.7rem;line-height:1.35;margin-bottom:7px;max-width:24ch}
+.rf27-together .rf27-quick-pair .rf27-create-art{width:30%;top:28%;right:2%;opacity:.65}
+.rf27-together .rf27-quick-pair .rf27-create-actions button{min-height:39px}
+.rf27-together .rf27-board{padding:10px 11px}
+.rf27-together .rf27-board dl{display:block}
+.rf27-together .rf27-board .rf27-board-distance{border-left:0;padding:2px 0 0}
+.rf27-together .rf27-board .rf27-board-distance dd{font-size:clamp(1.65rem,6vw,2.45rem)}
+.rf27-together .rf27-quick-pair .rf27-postcard{grid-template-columns:29px minmax(0,1fr);gap:5px;padding:5px 6px;margin-top:6px}
+.rf27-together .rf27-quick-pair .rf27-postcard strong{font-size:.71rem}
+.rf27-together .rf27-feature-pair>.rf27-birthday-tile{grid-area:1/1}
+.rf27-together .rf27-feature-pair>.rf27-converso-feature{grid-area:1/2;margin:0}
+.rf27-together .rf27-feature-pair>.rf27-party-greetings{grid-area:2/1/3/3;border:1px solid #9fe9d943;border-radius:13px;padding:3px 9px;background:#192c43}
+.rf27-together .rf27-feature-pair .rf27-birthday-tile{
+ display:flex;flex-direction:column;justify-content:space-between;gap:6px;padding:9px;
+ position:relative;border-radius:21px;border-color:#95ebd86c;
+ background:radial-gradient(ellipse at 94% 0,#547ca977,transparent 67%),repeating-linear-gradient(145deg,transparent 0 17px,#a2ffe114 17px 18px),linear-gradient(148deg,#173744,#24264a);
+ box-shadow:0 10px 22px #0b122b62;
+}
+.rf27-together .rf27-birthday-tile .rf27-eyebrow{color:#a2ffde;font-size:.5rem;letter-spacing:.12em}
+.rf27-together .rf27-birthday-tile h2{font-size:clamp(1.2rem,4.9vw,2.15rem);margin:3px 0 2px;color:#f4fff9}
+.rf27-together .rf27-birthday-tile h2 i{font:inherit;color:#85ffdf}
+.rf27-together .rf27-birthday-tile .rf27-party-rail{position:relative;gap:0;padding:0;scrollbar-width:none;max-width:100%}
+.rf27-together .rf27-birthday-tile .rf27-party-rail a{flex:0 0 100%;min-height:0;border:0;background:transparent;padding:1px;gap:5px;display:flex;align-items:flex-start;box-shadow:none}
+.rf27-together .rf27-birthday-tile .rf27-party-rail .rf27-face{width:clamp(35px,9vw,54px);height:clamp(35px,9vw,54px);border-radius:12px;border-color:#c1ffe2a0;background:#214b53;color:#c6ffee}
+.rf27-together .rf27-birthday-tile .rf27-party-name{gap:3px;min-width:0;padding-top:1px}
+.rf27-together .rf27-birthday-tile .rf27-party-name small{color:#a7ffe2;font-size:.48rem;letter-spacing:.07em}
+.rf27-together .rf27-birthday-tile .rf27-party-name strong{font-size:.73rem;line-height:1.18}
+.rf27-together .rf27-birthday-tile .rf27-party-name>span{font-size:.65rem;color:#cedbf9}
+.rf27-birthday-nav,.rf27-ride-nav{display:flex;align-items:center;gap:4px;color:#cfebf2;font-size:.62rem;font-weight:800}
+.rf27-birthday-nav button{width:34px;min-height:32px;border-radius:10px;border:1px solid #acfff53a;background:#b7f7fb13;color:#c4ffec;font-size:1rem;font-weight:850}
+.rf27-birthday-nav button:disabled,.rf27-ride-nav button:disabled{opacity:.44}
+.rf27-together .rf27-feature-pair .rf-cm-banner{min-height:148px;height:100%;box-sizing:border-box;padding:9px;border-radius:21px;gap:6px}
+.rf27-together .rf27-feature-pair .rf-cm-art{flex-basis:45px;height:62px}
+.rf27-together .rf27-feature-pair .rf-cm-bubble-a{width:28px;height:26px;font-size:15px}
+.rf27-together .rf27-feature-pair .rf-cm-bubble-b{width:22px;height:18px;top:23px;font-size:15px}
+.rf27-together .rf27-feature-pair .rf-cm-bubble-c{width:22px;height:15px;font-size:8px;right:0}
+.rf27-together .rf27-feature-pair .rf-cm-meter{height:16px;gap:3px}
+.rf27-together .rf27-feature-pair .rf-cm-meter i{width:4px}
+.rf27-together .rf27-feature-pair .rf-cm-kicker{font-size:7px;letter-spacing:.07em}
+.rf27-together .rf27-feature-pair .rf-cm-copy h3{font-size:clamp(.86rem,3.15vw,1.7rem);letter-spacing:-.035em}
+.rf27-together .rf27-feature-pair .rf-cm-desc{font-size:.66rem;line-height:1.24}
+.rf27-together .rf27-feature-pair .rf-cm-cta{font-size:.55rem;line-height:1.2;padding:4px 5px}
+.rf27-together .rf27-tracks-horizontal .rf27-track-stack,
+.rf27-together .rf27-tracks-horizontal .rf27-track-stack:has(details[open]){
+ display:flex;align-items:flex-start;gap:8px;position:relative;max-height:none;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;overscroll-behavior-y:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;
+}
+.rf27-together .rf27-tracks-horizontal .rf27-track-stack>div{flex:0 0 min(89%,520px);min-width:0;padding-bottom:4px}
+.rf27-together .rf27-tracks-horizontal .rf27-track-stack>div:only-child{flex-basis:100%}
+.rf27-together .rf27-tracks-horizontal .rf27-track-story{position:relative;isolation:isolate;overflow:hidden;background:
+ radial-gradient(ellipse at 97% 0,#7c64be78,transparent 56%),
+ radial-gradient(ellipse at 3% 100%,#23888349,transparent 60%),linear-gradient(139deg,#203650,#222646);
+}
+.rf27-together .rf27-tracks-horizontal .rf27-track-story::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.62;background:repeating-linear-gradient(143deg,transparent 0 21px,#c3ebff1a 21px 22px);mask-image:linear-gradient(100deg,transparent 19%,#000 75%)}
+.rf27-together .rf27-tracks-horizontal .rf27-track-story::after{content:"";position:absolute;z-index:-1;top:9px;right:9%;width:48%;height:70px;opacity:.41;pointer-events:none;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 174 65' fill='none'%3E%3Cpath d='M1 57H32L45 47H63L77 33H94L104 15H118L128 26H145L161 8H174' stroke='%238bffdc' stroke-width='1.5'/%3E%3Ccircle cx='77' cy='33' r='5' fill='%23bdfceb'/%3E%3Ccircle cx='161' cy='8' r='4' fill='%23e2caff'/%3E%3C/svg%3E");animation:rf27-ride-breath 6s ease-in-out infinite}
+@keyframes rf27-ride-breath{50%{opacity:.75;transform:translateY(-3px)}}
+@media(max-width:420px){
+ .rf27-quick-pair{grid-template-columns:minmax(0,1fr)}
+ .rf27-together .rf27-quick-pair .rf27-create-break{display:none}
+ .rf27-together .rf27-quick-pair .rf27-create-art{width:25%;top:37%;right:3%;opacity:.76}
+ .rf27-together .rf27-feature-pair .rf-cm-banner{align-items:stretch;flex-direction:column;gap:4px}
+ .rf27-together .rf27-feature-pair .rf-cm-art{width:44px;flex:none;height:45px}
+ .rf27-together .rf27-feature-pair .rf-cm-meter{position:absolute;right:-22px;bottom:2px;height:12px}
+}
