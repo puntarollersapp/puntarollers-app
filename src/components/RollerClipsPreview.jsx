@@ -3,6 +3,7 @@ import {useSearchParams} from 'react-router-dom'
 import {supabase,supabaseUrl,supabaseAnonKey} from '../lib/supabase'
 import './roller-clips-preview.css'
 import {orderRollerClips} from '../lib/rollerClipsOrder'
+import {isRollerClipsPhone} from '../lib/rollerClipsDevice'
 
 const BUCKET='pr-roller-clips-preview'
 const CLIPS='pr_roller_clips_preview'
@@ -114,6 +115,7 @@ function ClipUpload({onStored,onCancel,busy,setBusy}){
   </fieldset>
   <label className="rc-caption-field">Título o descripción<input value={caption} maxLength={180} onChange={e=>setCaption(e.target.value)} placeholder="Ej.: Mi primer giro" disabled={busy} required/></label>
   <label className="rc-caption-field">Enlace del clip (opcional)<input type="url" inputMode="url" value={url} maxLength={500} onChange={e=>setUrl(e.target.value)} placeholder="https://…" disabled={busy}/><small>Si agregás un enlace, aparece un botón «Ir al enlace» en el clip.</small></label>
+  <div className="rc-upload-dock">
   {status&&<div className="rc-upload-meter">
    <div role="status"><strong>{status}</strong><span>{status.startsWith('Subiendo')&&progress!==null?progress+' %':'ROLLER CLIPS'}</span></div>
    <div className="rc-upload-track" role="progressbar" aria-label={status} aria-valuenow={status.startsWith('Subiendo')?progress??undefined:undefined}><i data-wait={!status.startsWith('Subiendo')||progress===null} style={{width:progress===null?'0%':progress+'%'}}/></div>
@@ -121,6 +123,7 @@ function ClipUpload({onStored,onCancel,busy,setBusy}){
   <button className="rc-primary" type="submit" disabled={busy||!file||!caption.trim()}>{busy?'Guardando clip…':'Guardar video privado'}</button>
   <button className="rc-link" type="button" onClick={onCancel} disabled={busy}>Volver a los clips</button>
   {error&&<p role="alert" className="rc-error">{error}</p>}
+  </div>
  </form>
 }
 function ClipThread({clip,open,name}){
@@ -248,7 +251,10 @@ export function RollerClipsButton({upload=false}){
  function open(){const next=new URLSearchParams(params);next.set('clips',upload?'upload':'1');setParams(next,{replace:true,preventScrollReset:true})}
  return <button type="button" className={upload?'rc-head-upload':'rc-tab-entry'} aria-haspopup="dialog" onClick={open}><Spark type={upload?'plus':'play'}/><span>{upload?'Publicá tu Roller Clip':'Roller Clips'}</span></button>
 }
-export default function RollerClipsPreview({surface='feed', name='Claudio'}){
+export default function RollerClipsPreview(props){
+ return isRollerClipsPhone()?<PhoneRollerClips {...props}/>:null
+}
+function PhoneRollerClips({surface='feed', name='Claudio'}){
  const [params,setParams]=useSearchParams()
  const open=surface==='feed'?['1','upload'].includes(params.get('clips')):undefined
  const [profileOpen,setProfileOpen]=useState(false)
