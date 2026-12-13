@@ -140,3 +140,13 @@
 .rc-upload-dock .rc-primary{min-height:44px}
 .rc-upload:has(input:not([type=file]):focus) .rc-upload-dock{position:static}
 @media(max-width:350px){.rc-top h2{font-size:1.35rem}.rc-top .rc-top-upload{padding-inline:7px}}
+
+.rc-consent{display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:10px;background:#183341;color:#d7fff4;font-size:.8rem;line-height:1.35}
+.rc-consent input{margin:1px 0 0;width:17px;height:17px;accent-color:#9cffdf;flex:none}
+.rc-gallery-shared{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 90% 0,#4b3d78b3,transparent 62%),linear-gradient(144deg,#18394b,#0d1832 75%);border-color:#8dffdf58;box-shadow:0 10px 36px #06142380}
+.rc-gallery-shared h2{font-size:clamp(1.9rem,8vw,3rem);color:#eafff7;text-shadow:0 0 22px #9effe647}
+.rc-gallery-shared .rc-gallery-grid button{border-color:#9affdc58;background:linear-gradient(160deg,#155d64,#191d42)}
+.rc-gallery-shared .rc-gallery-create{display:inline-flex;align-items:center;gap:5px;margin:4px 0 10px;min-height:44px}
+.rc-private-gallery{margin-top:12px}.rc-private-gallery summary{padding:10px;color:#d1e3ec;font-size:.82rem}
+.rc-community-launch{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-block:8px;padding:9px;border-radius:16px;border:1px solid #82ffe15a;background:linear-gradient(120deg,#143347,#261d4c)}
+.rc-community-title{flex-basis:100%;color:#9affdf;font-size:.65rem;letter-spacing:.14em;font-weight:800}

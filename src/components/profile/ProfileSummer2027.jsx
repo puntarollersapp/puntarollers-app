@@ -146,7 +146,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
     </header>
     <ProfileAccessories profile={profile} compact/>
     <Link to="/app/comunidad" className="pr-summer27-circle"><div><p className="pr-summer27-kicker">TU CÍRCULO</p><h2>Amigos roller</h2></div><div className="pr-summer27-faces">{friends.slice(0,5).map((friend,i) => <span className="pr-summer27-friendTile" style={{'--friend-i':i}} key={friend.id || i}><ProfileAvatar profile={friend} className="h-full w-full" rounded="rounded-[10px]" badge={false}/></span>)}{friends.length>5 && <b>+{friends.length-5}</b>}{!friends.length && <span className="pr-summer27-add" aria-hidden="true">+</span>}</div><span className="pr-summer27-circle-arrow"><Icon name="arrow"/></span></Link>
-    {view!=='Muro'&&view!=='Avisos'&&wheelNotice}<div className="pr-summer27-switch" role="group" aria-label="Secciones de tu perfil">{['Muro',...(clipsOnPhone?['Videos']:[]),'Rendimiento','Historial','Avisos'].map(item => <button type="button" key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item==='Avisos'?<SummerVector type="bell"/>:<Icon name={item==='Muro'?'wall':item==='Historial'?'list':'wave'}/>}{item}</button>)}</div>
+    {view!=='Muro'&&view!=='Avisos'&&wheelNotice}<div className="pr-summer27-switch" role="group" aria-label="Secciones de tu perfil">{['Muro',...(clipsOnPhone?['RClips']:[]),'Rendimiento','Historial','Avisos'].map(item => <button type="button" key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item==='Avisos'?<SummerVector type="bell"/>:<Icon name={item==='Muro'?'wall':item==='Historial'?'list':'wave'}/>}{item}</button>)}</div>
     <div className="pr-summer27-grid">
       <div className="pr-summer27-main">
         {view === 'Muro' ? <>
@@ -160,7 +160,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
           </section>
           {example && <article className="pr-summer27-post" aria-live="polite"><p className="pr-summer27-kicker">VISTA PREVIA</p><h3>{name}</h3>{example.feeling && <p>Se siente {example.feeling}</p>}<p className="pr-summer27-postText">{example.text}</p><button type="button" className="pr-summer27-outline" aria-pressed={liked} onClick={() => setLiked(value => !value)}>{liked ? '♥ Te gusta' : '♡ Me gusta'}</button></article>}
           <WheelWorkshop workshop={workshop} blockRef={workshopBlock}/>
-        </> : view==='Videos'&&clipsOnPhone?<RollerClipsPreview surface="profile" name={name}/>:view==='Rendimiento'?<RecentPerformance recent={recent} stats={stats}/>:view==='Historial'?<SummerHistory/>:<>{wheelNotice}<SummerNotices profileId={profile.id}/></>}
+        </> : view==='RClips'&&clipsOnPhone?<><RollerClipsPreview surface="profile" shared target={profile.id} official={profile.id==='admin-claudio'}/>{profile.id==='admin-claudio'&&<details className="rc-private-gallery"><summary>Mis clips de prueba · solo yo</summary><RollerClipsPreview surface="profile" name={name}/></details>}</>:view==='Rendimiento'?<RecentPerformance recent={recent} stats={stats}/>:view==='Historial'?<SummerHistory/>:<>{wheelNotice}<SummerNotices profileId={profile.id}/></>}
       </div>
       <aside className="pr-summer27-side">
         <JumpCards/><BadgeShelf badges={badges}/></aside>

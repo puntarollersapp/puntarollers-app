@@ -1,3 +1,5 @@
+import RollerClipsPreview,{RollerClipsButton} from '../components/RollerClipsPreview'
+import {isRollerClipsPhone} from '../lib/rollerClipsDevice'
 import { Link, useSearchParams } from 'react-router-dom'
 import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
 import RollerFeedSummer2027 from '../components/RollerFeedSummer2027'
@@ -774,7 +776,7 @@ export default function Activity() {
         .select('*')
         .order('created_at', { ascending: true })
         .limit(2000),
-      supabase.rpc('community_social_feed'),
+      supabase.rpc('pr_rclips_rollerfeed'),
       supabase.rpc('community_my_albums'),
     ])
     if (!albumResponse.error) setShifterAlbums(Array.isArray(albumResponse.data) ? albumResponse.data : [])
@@ -1177,7 +1179,7 @@ export default function Activity() {
   if (summerView) {
     const own = findProfile(profilesByAnyId, profileId)
     const tracks = feedItems.filter(item => item.type === 'Entrenamiento').slice(0, 12)
-    return <AppLayout title="RollerFeed 2027"><RollerFeedSummer2027 socialEnabled={socialVisualStatus?.enabled} avatar={getProfilePhoto(own || {})} birthdays={todaysBirthdays} upcoming={upcomingBirthdays} renderBirthday={item=><><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></>} posts={socialPosts} albums={shifterAlbums} tracks={tracks} renderTrack={item=><SummerTrackCard item={item} commentSlot={<RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/>} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/>} formatDistance={formatDistance} formatDuration={formatDuration}/>{reactionModalItem&&<ReactionsModal item={reactionModalItem} reactions={getItemReactions(reactionModalItem)} profilesByAnyId={profilesByAnyId} onClose={()=>setReactionModalItem(null)}/>}</AppLayout>
+    return <AppLayout title="RollerFeed 2027"><RollerFeedSummer2027 officialClips={summerOwner} socialEnabled={socialVisualStatus?.enabled} avatar={getProfilePhoto(own || {})} birthdays={todaysBirthdays} upcoming={upcomingBirthdays} renderBirthday={item=><><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></>} posts={socialPosts} albums={shifterAlbums} tracks={tracks} renderTrack={item=><SummerTrackCard item={item} commentSlot={<RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/>} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/>} formatDistance={formatDistance} formatDuration={formatDuration}/>{reactionModalItem&&<ReactionsModal item={reactionModalItem} reactions={getItemReactions(reactionModalItem)} profilesByAnyId={profilesByAnyId} onClose={()=>setReactionModalItem(null)}/>}</AppLayout>
   }
 
   const emptyState =
@@ -1411,6 +1413,7 @@ export default function Activity() {
             </div>
           )}
         </section>
+        {isRollerClipsPhone()&&user?.id&&<div className="rc-community-launch"><RollerClipsPreview shared official={summerOwner}/><span className="rc-community-title">VIDEOS DE LA COMUNIDAD</span><RollerClipsButton shared/><RollerClipsButton shared upload/></div>}
         <RollerFeedCommunity initialPosts={socialPosts} albums={shifterAlbums} cleanDecember={feedDecember} />
         {feedDecember&&<details id="rollerfeed-novedades" className="scroll-mt-36 rounded-2xl border border-white/10 p-3"><summary className="cursor-pointer text-xs font-bold text-white/70">Novedades y comunicados anteriores</summary><div className="mt-3"><RollerFeedSeasonal section="news" /></div></details>}
 

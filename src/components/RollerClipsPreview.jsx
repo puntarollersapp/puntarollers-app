@@ -6,6 +6,7 @@ import {orderRollerClips} from '../lib/rollerClipsOrder'
 import {isRollerClipsPhone} from '../lib/rollerClipsDevice'
 
 const BUCKET='pr-roller-clips-preview'
+const SOCIAL_BUCKET='pr-social-videos'
 const CLIPS='pr_roller_clips_preview'
 const COMMENTS='pr_roller_clips_preview_comments'
 const MAX=25*1024*1024
@@ -22,8 +23,8 @@ function ClipArtwork(){
 const fontChoices=[['impact','Impacto'],['editorial','Editorial'],['sport','Deportiva'],['mono','Digital']]
 const overlayLocations=[['top','Arriba'],['center','Centro'],['bottom','Abajo']]
 const overlayColors=[['white','Blanco'],['mint','Aguamarina'],['gold','Dorado']]
-function AuthorMark({brand,profile}){
- return <span className="rc-author-mark">{brand==='punta_rollers'&&<img src="/logo.png" alt=""/>}<span>{brand==='punta_rollers'?'Punta Rollers':profile}</span><svg viewBox="0 0 20 20" role="img" aria-label="Cuenta verificada" width="15" height="15"><path d="M10 0l2.6 2.1 3.3.3 1.1 3.1 2.4 2 .6 3.3-2.5 2.4-.6 3.3-3.1.9L10 20l-2.6-2.2-3.3-.3-1.1-3.1L.6 12.4 0 9.1l2.5-2.4.6-3.3 3.1-.9z" fill="#8ef9dc"/><path d="m5.8 10.2 2.6 2.5 5.4-5.5" fill="none" stroke="#173b45" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg></span>
+function AuthorMark({brand,profile,verified=true}){
+ return <span className="rc-author-mark">{brand==='punta_rollers'&&<img src="/logo.png" alt=""/>}<span>{brand==='punta_rollers'?'Punta Rollers':profile}</span>{verified&&<svg viewBox="0 0 20 20" role="img" aria-label="Cuenta verificada" width="15" height="15"><path d="M10 0l2.6 2.1 3.3.3 1.1 3.1 2.4 2 .6 3.3-2.5 2.4-.6 3.3-3.1.9L10 20l-2.6-2.2-3.3-.3-1.1-3.1L.6 12.4 0 9.1l2.5-2.4.6-3.3 3.1-.9z" fill="#8ef9dc"/><path d="m5.8 10.2 2.6 2.5 5.4-5.5" fill="none" stroke="#173b45" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>}</span>
 }
 function ClipOverlay({text,font,location,color}){
  return text?<div className="rc-overlay-text" data-font={font} data-location={location} data-color={color}>{text}</div>:null
@@ -36,10 +37,10 @@ function clipLink(value){
   return url.protocol==='https:'&&!url.username&&!url.password&&/^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(url.hostname)&&url.href.length<=500?url:null
  }catch{return null}
 }
-function sendClipBytes(path,file,token,onProgress){
+function sendClipBytes(bucket,path,file,token,onProgress){
  return new Promise((resolve,reject)=>{
   const xhr=new XMLHttpRequest()
-  xhr.open('POST',supabaseUrl+'/storage/v1/object/'+BUCKET+'/'+path.split('/').map(encodeURIComponent).join('/'))
+  xhr.open('POST',supabaseUrl+'/storage/v1/object/'+bucket+'/'+path.split('/').map(encodeURIComponent).join('/'))
   xhr.setRequestHeader('apikey',supabaseAnonKey)
   xhr.setRequestHeader('Authorization','Bearer '+token)
   xhr.setRequestHeader('Content-Type',file.type)
@@ -58,9 +59,9 @@ function sendClipBytes(path,file,token,onProgress){
   xhr.send(file)
  })
 }
-function ClipUpload({onStored,onCancel,busy,setBusy}){
+function ClipUpload({onStored,onCancel,busy,setBusy,shared=false,official=false}){
  const [file,setFile]=useState(null),[caption,setCaption]=useState(''),[preview,setPreview]=useState(''),[status,setStatus]=useState(''),[error,setError]=useState('')
- const [brand,setBrand]=useState('claudio'),[overlay,setOverlay]=useState(''),[font,setFont]=useState('impact'),[location,setLocation]=useState('center'),[color,setColor]=useState('white')
+ const [brand,setBrand]=useState(shared?'profile':'claudio'),[consent,setConsent]=useState(false),[overlay,setOverlay]=useState(''),[font,setFont]=useState('impact'),[location,setLocation]=useState('center'),[color,setColor]=useState('white')
  const [url,setUrl]=useState(''),[progress,setProgress]=useState(null)
  const request=useRef(null),lock=useRef(false)
  useEffect(()=>{
@@ -76,14 +77,16 @@ function ClipUpload({onStored,onCancel,busy,setBusy}){
  }
  async function submit(event){
   event.preventDefault()
-  if(!file||!caption.trim()||lock.current)return
+  if(!file||!caption.trim()||lock.current||(shared&&!consent))return
   const link=clipLink(url)
   if(url.trim()&&!link){setError('Pegá un enlace válido que empiece con https://.');return}
   lock.current=true;setBusy(true);setError('');setProgress(null)
   try{
    const {data:auth,error:sessionError}=await supabase.auth.getSession()
-   const user=auth?.session?.user?.id
-   if(sessionError||!user||!auth.session.access_token)throw Error('No active session')
+   if(sessionError||!auth?.session?.user?.id||!auth.session.access_token)throw Error('No active session')
+   const who=shared?await supabase.rpc('pr_current_profile_id'):{data:auth.session.user.id}
+   const user=who.data
+   if(who.error||!user)throw Error('No active profile')
    if(!request.current){
     const id=crypto.randomUUID()
     request.current={id,path:user+'/'+id+(file.type==='video/mp4'?'.mp4':'.webm'),uploaded:false}
@@ -92,11 +95,16 @@ function ClipUpload({onStored,onCancel,busy,setBusy}){
    if(!item.path.startsWith(user+'/'))throw Error('Account changed')
    if(!item.uploaded){
     setStatus('Subiendo video…')
-    await sendClipBytes(item.path,file,auth.session.access_token,setProgress)
+    await sendClipBytes(shared?SOCIAL_BUCKET:BUCKET,item.path,file,auth.session.access_token,setProgress)
     setProgress(100)
     item.uploaded=true
    }
-   setStatus('Guardando en tus videos…')
+   setStatus(shared?'Publicando en RClips…':'Guardando en tus videos…')
+   if(shared){
+    const {data,error}=await supabase.rpc('pr_rclips_publish',{p_request:item.id,p_caption:caption.trim(),p_object:item.path,p_brand:brand,p_overlay:overlay.trim(),p_font:font,p_location:location,p_color:color,p_url:link?.href??null})
+    if(error||!data)throw error||Error('Clip not confirmed')
+    onStored(data);return
+   }
    let response=await supabase.from(CLIPS).insert({id:item.id,caption:caption.trim(),media_path:item.path,author_brand:brand,overlay_text:overlay.trim(),overlay_font:font,overlay_location:location,overlay_color:color,clip_url:link?.href??null}).select(FIELDS).single()
    if(response.error){const saved=await supabase.from(CLIPS).select(FIELDS).eq('id',item.id).maybeSingle();if(saved.data?.media_path===item.path)response=saved}
    if(response.error||!response.data)throw response.error||Error('Clip not confirmed')
@@ -105,9 +113,9 @@ function ClipUpload({onStored,onCancel,busy,setBusy}){
   finally{lock.current=false;setBusy(false)}
  }
  return <form className="rc-upload" onSubmit={submit}>
-  <div><p className="rc-kicker">ESTUDIO ROLLER CLIPS</p><h2>Subí tu clip.</h2><p>La carga solo queda en tu prueba privada. No se publica en RollerFeed.</p></div>
+  <div><p className="rc-kicker">{shared?"ESTUDIO RCLIPS":"ESTUDIO ROLLER CLIPS"}</p><h2>Subí tu clip.</h2><p>{shared?'Se verá en RClips y en tu perfil. Las cuentas habilitadas de Punta Rollers pueden verlo, aunque no sean tus amigos.':'La carga solo queda en tu prueba privada. No se publica en RollerFeed.'}</p></div>
   <label className="rc-file"><input type="file" accept="video/mp4,video/webm" onChange={choose} disabled={busy}/><Spark type="plus"/><span>{file?file.name:'Elegir un video'}<small>MP4 o WebM · hasta 25 MB</small></span></label>
-  <label className="rc-caption-field">Firmar como<select value={brand} onChange={e=>setBrand(e.target.value)} disabled={busy}><option value="claudio">Claudio ✓</option><option value="punta_rollers">Punta Rollers ✓</option></select></label>
+  {(!shared||official)&&<label className="rc-caption-field">Firmar como<select value={brand} onChange={e=>setBrand(e.target.value)} disabled={busy}><option value={shared?'profile':'claudio'}>Claudio ✓</option><option value="punta_rollers">Punta Rollers ✓</option></select></label>}
   {preview&&<div className="rc-edit-preview"><video controls playsInline preload="metadata" src={preview} className="rc-upload-preview"/><ClipOverlay text={overlay} font={font} location={location} color={color}/></div>}
   <fieldset className="rc-overlay-editor"><legend>Texto sobre el video</legend>
    <input aria-label="Texto sobre el video" value={overlay} maxLength={110} placeholder="Ej.: Día de pista" onChange={e=>setOverlay(e.target.value)} disabled={busy}/>
@@ -115,30 +123,40 @@ function ClipUpload({onStored,onCancel,busy,setBusy}){
   </fieldset>
   <label className="rc-caption-field">Título o descripción<input value={caption} maxLength={180} onChange={e=>setCaption(e.target.value)} placeholder="Ej.: Mi primer giro" disabled={busy} required/></label>
   <label className="rc-caption-field">Enlace del clip (opcional)<input type="url" inputMode="url" value={url} maxLength={500} onChange={e=>setUrl(e.target.value)} placeholder="https://…" disabled={busy}/><small>Si agregás un enlace, aparece un botón «Ir al enlace» en el clip.</small></label>
+  {shared&&<label className="rc-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={busy}/>Tengo permiso para compartir este video con la comunidad.</label>}
   <div className="rc-upload-dock">
   {status&&<div className="rc-upload-meter">
    <div role="status"><strong>{status}</strong><span>{status.startsWith('Subiendo')&&progress!==null?progress+' %':'ROLLER CLIPS'}</span></div>
    <div className="rc-upload-track" role="progressbar" aria-label={status} aria-valuenow={status.startsWith('Subiendo')?progress??undefined:undefined}><i data-wait={!status.startsWith('Subiendo')||progress===null} style={{width:progress===null?'0%':progress+'%'}}/></div>
   </div>}
-  <button className="rc-primary" type="submit" disabled={busy||!file||!caption.trim()}>{busy?'Guardando clip…':'Guardar video privado'}</button>
+  <button className="rc-primary" type="submit" disabled={busy||!file||!caption.trim()||(shared&&!consent)}>{busy?'Guardando clip…':shared?'Publicar para Punta Rollers':'Guardar video privado'}</button>
   <button className="rc-link" type="button" onClick={onCancel} disabled={busy}>Volver a los clips</button>
   {error&&<p role="alert" className="rc-error">{error}</p>}
   </div>
  </form>
 }
-function ClipThread({clip,open,name}){
+function ClipThread({clip,open,name,shared}){
  const [rows,setRows]=useState([]),[draft,setDraft]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('')
  useEffect(()=>{
   if(!open)return
   let alive=true
-  supabase.from(COMMENTS).select('id,body,created_at').eq('clip_id',clip.id).order('created_at',{ascending:false}).limit(50).then(result=>{if(!alive)return;if(result.error)setError('No pudimos cargar los comentarios.');else{setRows(result.data||[]);setError('')}})
+  const query=shared?supabase.rpc('pr_rclips_comments',{p_clip:clip.id}):supabase.from(COMMENTS).select('id,body,created_at').eq('clip_id',clip.id).order('created_at',{ascending:false}).limit(50)
+  query.then(result=>{if(!alive)return;if(result.error)setError('No pudimos cargar los comentarios.');else{setRows(result.data||[]);setError('')}})
   return()=>{alive=false}
- },[clip.id,open])
+ },[clip.id,open,shared])
  async function send(event){
   event.preventDefault()
   if(!draft.trim()||busy)return
   setBusy(true);setError('')
   try{
+   if(shared){
+    const {error}=await supabase.rpc('pr_rclips_interact',{p_clip:clip.id,p_action:'comment',p_value:draft.trim()})
+    if(error)throw error
+    const result=await supabase.rpc('pr_rclips_comments',{p_clip:clip.id})
+    setDraft('')
+    if(result.error)throw result.error
+    setRows(result.data||[]);return
+   }
    const {data,error:failure}=await supabase.from(COMMENTS).insert({clip_id:clip.id,body:draft.trim()}).select('id,body,created_at').single()
    if(failure||!data)throw failure||Error()
    setRows(list=>[data,...list]);setDraft('')
@@ -147,12 +165,12 @@ function ClipThread({clip,open,name}){
  }
  if(!open)return null
  return <div className="rc-thread">
-   <div className="rc-thread-list">{rows.length?rows.map(row=><p key={row.id}><strong>{name}</strong>{row.body}</p>):<p>Todavía no hay comentarios.</p>}</div>
+   <div className="rc-thread-list">{rows.length?rows.map(row=><p key={row.id}><strong>{shared?row.nombre||'Patinador':name}</strong>{row.body}</p>):<p>Todavía no hay comentarios.</p>}</div>
    <form onSubmit={send}><input aria-label="Escribí tu comentario" placeholder="Escribí tu comentario…" value={draft} maxLength={800} onChange={e=>setDraft(e.target.value)} disabled={busy}/><button type="submit" disabled={busy||!draft.trim()}>Enviar</button></form>
    {error&&<p role="alert" className="rc-error">{error}</p>}
  </div>
 }
-function ClipSlide({clip,active,name,onPatch,sound,setSound}){
+function ClipSlide({clip,active,name,onPatch,sound,setSound,shared}){
  const [play,setPlay]=useState({src:null,error:false}),[retry,setRetry]=useState(0),[thread,setThread]=useState(false),[pulse,setPulse]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const animation=useRef(null),player=useRef(null),seenLock=useRef(false)
  const [playing,setPlaying]=useState(false),[cover,setCover]=useState(true),[saving,setSaving]=useState(false)
@@ -161,17 +179,17 @@ function ClipSlide({clip,active,name,onPatch,sound,setSound}){
   if(!active){player.current?.pause();setThread(false);setPlaying(false);return}
   let alive=true
   setPlay({src:null,error:false})
-  supabase.storage.from(BUCKET).createSignedUrl(clip.media_path,180).then(({data,error})=>{if(alive)setPlay({src:data?.signedUrl||null,error:Boolean(error||!data?.signedUrl)})}).catch(()=>{if(alive)setPlay({src:null,error:true})})
+  supabase.storage.from(shared?SOCIAL_BUCKET:BUCKET).createSignedUrl(clip.media_path,180).then(({data,error})=>{if(alive)setPlay({src:data?.signedUrl||null,error:Boolean(error||!data?.signedUrl)})}).catch(()=>{if(alive)setPlay({src:null,error:true})})
   return()=>{alive=false}
- },[active,clip.media_path,retry])
+ },[active,clip.media_path,retry,shared])
  async function react(key){
   if(busy)return
   setBusy(true);setError('')
   try{
    const next=clip.reaction===key?null:key
-   const {data,error}=await supabase.from(CLIPS).update({reaction:next}).eq('id',clip.id).select('id,reaction').single()
+   const {data,error}=await (shared?supabase.rpc('pr_rclips_interact',{p_clip:clip.id,p_action:'react',p_value:key}):supabase.from(CLIPS).update({reaction:next}).eq('id',clip.id).select('id,reaction').single())
    if(error||!data)throw error||Error()
-   onPatch(clip.id,{reaction:data.reaction})
+   onPatch(clip.id,shared?{reaction:data.reaction,counts:data.counts,like_count:data.like_count}:{reaction:data.reaction})
    if(next){setPulse(key);clearTimeout(animation.current);animation.current=setTimeout(()=>setPulse(null),650)}
   }catch{setError('No se pudo guardar la reacción.')}
   finally{setBusy(false)}
@@ -208,7 +226,7 @@ function ClipSlide({clip,active,name,onPatch,sound,setSound}){
   if(played<Math.min(3,video.duration*.72))return
   seenLock.current=true
   try{
-   const {data,error}=await supabase.from(CLIPS).update({seen_at:new Date().toISOString()}).eq('id',clip.id).select('id,seen_at').single()
+   const {data,error}=await (shared?supabase.rpc('pr_rclips_interact',{p_clip:clip.id,p_action:'seen'}):supabase.from(CLIPS).update({seen_at:new Date().toISOString()}).eq('id',clip.id).select('id,seen_at').single())
    if(!error&&data)onPatch(clip.id,{seen_at:data.seen_at})
   }catch{/* viewing never blocks playback */}
  }
@@ -216,7 +234,7 @@ function ClipSlide({clip,active,name,onPatch,sound,setSound}){
   if(saving)return
   setSaving(true);setError('')
   try{
-   const {data,error}=await supabase.from(CLIPS).update({saved_at:clip.saved_at?null:new Date().toISOString()}).eq('id',clip.id).select('id,saved_at').single()
+   const {data,error}=await (shared?supabase.rpc('pr_rclips_interact',{p_clip:clip.id,p_action:clip.saved_at?'unsave':'save'}):supabase.from(CLIPS).update({saved_at:clip.saved_at?null:new Date().toISOString()}).eq('id',clip.id).select('id,saved_at').single())
    if(error||!data)throw error||Error()
    onPatch(clip.id,{saved_at:data.saved_at})
   }catch{setError('No se pudo cambiar el guardado.')}
@@ -231,67 +249,70 @@ function ClipSlide({clip,active,name,onPatch,sound,setSound}){
     {play.src&&!playing&&<button type="button" className="rc-manual-play" aria-label="Reproducir video" onClick={togglePlay}><Spark/></button>}
     <div className="rc-reactions" aria-label="Reaccionar al clip">
      {choices.map(([key,emoji,label])=>{
-      const count=Number(clip.reaction===key)
-      return <button type="button" key={key} aria-label={label} aria-description={count+' reacciones'} aria-pressed={Boolean(count)} disabled={busy} onClick={()=>react(key)}><span aria-hidden="true">{emoji}</span><small aria-hidden="true">{count}</small>{pulse===key&&<i aria-hidden="true">✦</i>}</button>
+      const count=shared?Number(clip.counts?.[key]??0):Number(clip.reaction===key)
+      return <button type="button" key={key} aria-label={label} aria-description={count+' reacciones'} aria-pressed={clip.reaction===key} disabled={busy} onClick={()=>react(key)}><span aria-hidden="true">{emoji}</span><small aria-hidden="true">{count}</small>{pulse===key&&<i aria-hidden="true">✦</i>}</button>
      })}
      <button type="button" aria-label={clip.saved_at?'Quitar de Guardados':'Guardar clip'} aria-pressed={Boolean(clip.saved_at)} disabled={saving} onClick={toggleSaved}><Spark type="bookmark"/></button>
-     <span className="rc-count-status" role="status">{clip.reaction?'1 reacción':'0 reacciones'}</span>
+     <span className="rc-count-status" role="status">{shared?Object.values(clip.counts||{}).reduce((count,n)=>count+Number(n||0),0)+' reacciones':clip.reaction?'1 reacción':'0 reacciones'}</span>
     </div>
-    <div className="rc-video-caption"><AuthorMark brand={clip.author_brand} profile={name}/><h3>{clip.caption}</h3>{clipLink(clip.clip_url)&&<a className="rc-exit-link" href={clipLink(clip.clip_url).href} target="_blank" rel="noopener noreferrer" title={clipLink(clip.clip_url).hostname}>Ir al enlace <span aria-hidden="true">↗</span></a>}{error&&<p role="alert" className="rc-error">{error}</p>}</div>
+    <div className="rc-video-caption"><AuthorMark brand={clip.author_brand} profile={shared?clip.author_name||"Patinador":name} verified={!shared||Boolean(clip.verified)}/><h3>{clip.caption}</h3>{clipLink(clip.clip_url)&&<a className="rc-exit-link" href={clipLink(clip.clip_url).href} target="_blank" rel="noopener noreferrer" title={clipLink(clip.clip_url).hostname}>Ir al enlace <span aria-hidden="true">↗</span></a>}{error&&<p role="alert" className="rc-error">{error}</p>}</div>
     {play.src&&<div className="rc-playbar"><button type="button" aria-label={playing?'Pausar':'Reproducir'} onClick={togglePlay}><Spark type={playing?'pause':'play'}/></button><button type="button" aria-label={sound?'Silenciar':'Activar audio'} onClick={toggleSound}><Spark type={sound?'sound':'mute'}/></button><button type="button" aria-label={cover?'Mostrar encuadre original':'Llenar pantalla sin deformar'} onClick={()=>setCover(v=>!v)}><Spark type="fit"/></button></div>}
     <button type="button" className="rc-comment-toggle" aria-expanded={thread} onClick={()=>setThread(v=>!v)}><Spark type="comment"/>{thread?'Cerrar comentarios':'Comentarios · Escribí el tuyo'}</button>
-    <ClipThread clip={clip} open={thread} name={name}/>
+    <ClipThread clip={clip} open={thread} name={name} shared={shared}/>
    </>}
   </div>
  </article>
 }
 
-export function RollerClipsButton({upload=false}){
+export function RollerClipsButton({upload=false,shared=false}){
  const [params,setParams]=useSearchParams()
- function open(){const next=new URLSearchParams(params);next.set('clips',upload?'upload':'1');setParams(next,{replace:true,preventScrollReset:true})}
- return <button type="button" className={upload?'rc-head-upload':'rc-tab-entry'} aria-haspopup="dialog" onClick={open}><Spark type={upload?'plus':'play'}/><span>{upload?'Publicá tu Roller Clip':'Roller Clips'}</span></button>
+ function open(){const next=new URLSearchParams(params);next.delete(shared?'clips':'rclips');next.set(shared?'rclips':'clips',upload?'upload':'1');setParams(next,{replace:true,preventScrollReset:true})}
+ return <button type="button" className={upload?'rc-head-upload':'rc-tab-entry'} aria-haspopup="dialog" onClick={open}><Spark type={upload?'plus':'play'}/><span>{upload?(shared?'Publicá tu RClip':'Publicá tu Roller Clip'):shared?'RClips':'Roller Clips'}</span></button>
 }
 export default function RollerClipsPreview(props){
  return isRollerClipsPhone()?<PhoneRollerClips {...props}/>:null
 }
-function PhoneRollerClips({surface='feed', name='Claudio'}){
+function PhoneRollerClips({surface='feed', name='Claudio',shared=false,target=null,official=false,canUpload=true}){
+ const param=shared?'rclips':'clips'
  const [params,setParams]=useSearchParams()
- const open=surface==='feed'?['1','upload'].includes(params.get('clips')):undefined
+ const open=surface==='feed'?['1','upload'].includes(params.get(param))&&(shared||!params.has('rclips')):undefined
  const [profileOpen,setProfileOpen]=useState(false)
  const visible=surface==='feed'?open:profileOpen
  const [uploadLocal,setUpload]=useState(false),[busy,setBusy]=useState(false),[items,setItems]=useState([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState('')
- const upload=uploadLocal||(surface==='feed'&&params.get('clips')==='upload')
+ const upload=uploadLocal||(surface==='feed'&&params.get(param)==='upload')
  const [selected,setSelected]=useState(0),[savedOnly,setSavedOnly]=useState(false),[sound,setSound]=useState(false)
  const activeItems=savedOnly?items.filter(item=>item.saved_at):items
  const dialog=useRef(null),rail=useRef(null),closeButton=useRef(null),resume=useRef(0)
  const refresh=useCallback(async(signal)=>{
   setLoading(true);setError('')
   try{
-   let query=supabase.from(CLIPS).select(FIELDS).order('created_at',{ascending:false}).limit(60)
+   let query=shared?supabase.rpc('pr_rclips_list',{p_target:target}):supabase.from(CLIPS).select(FIELDS).order('created_at',{ascending:false}).limit(60)
    if(signal)query=query.abortSignal(signal)
    const result=await query
    if(signal?.aborted)return
    if(result.error)throw result.error
    setItems(surface==='feed'?orderRollerClips(result.data||[],crypto.randomUUID()):result.data||[])
-  }catch{if(!signal?.aborted)setError('No pudimos cargar los clips privados.')}
+  }catch{if(!signal?.aborted)setError(shared?'No pudimos cargar RClips.':'No pudimos cargar los clips privados.')}
   finally{if(!signal?.aborted)setLoading(false)}
- },[surface])
+ },[surface,shared,target])
  useEffect(()=>{
   if(!visible&&surface!=='profile')return
+  const updated=()=>{if(surface==='profile')void refresh()}
   const controller=new AbortController()
   void refresh(controller.signal)
-  return()=>controller.abort()
- },[surface,visible,refresh])
+  if(shared)window.addEventListener('pr-rclip-published',updated)
+  return()=>{controller.abort();if(shared)window.removeEventListener('pr-rclip-published',updated)}
+ },[surface,visible,refresh,shared])
  function show(index=0){
   resume.current=index
   setSelected(index);setNotice('');setSavedOnly(false)
-  if(surface==='feed'){const next=new URLSearchParams(params);next.set('clips','1');setParams(next,{replace:true,preventScrollReset:true})}
+  if(surface==='feed'){const next=new URLSearchParams(params);next.set(param,'1');setParams(next,{replace:true,preventScrollReset:true})}
   else setProfileOpen(true)
  }
  function hide(){
   if(busy)return
   setUpload(false);setSavedOnly(false);setSound(false)
-  if(surface==='feed'){resume.current=0;setSelected(0);const next=new URLSearchParams(params);next.delete('clips');setParams(next,{replace:true,preventScrollReset:true})}
+  if(surface==='feed'){resume.current=0;setSelected(0);const next=new URLSearchParams(params);next.delete(param);setParams(next,{replace:true,preventScrollReset:true})}
   else setProfileOpen(false)
  }
  useEffect(()=>{
@@ -321,25 +342,27 @@ function PhoneRollerClips({surface='feed', name='Claudio'}){
  }
  function closeUpload(){
   setUpload(false)
-  if(surface==='feed'&&params.get('clips')==='upload'){const next=new URLSearchParams(params);next.set('clips','1');setParams(next,{replace:true,preventScrollReset:true})}
+  if(surface==='feed'&&params.get(param)==='upload'){const next=new URLSearchParams(params);next.set(param,'1');setParams(next,{replace:true,preventScrollReset:true})}
  }
  function stored(item){
   resume.current=0;if(rail.current)rail.current.scrollTop=0
   setItems(list=>[item,...list.filter(row=>row.id!==item.id)])
-  setSelected(0);setSavedOnly(false);closeUpload();setNotice('Carga realizada. Tu video ya está guardado en Videos del perfil.')
+  setSelected(0);setSavedOnly(false);closeUpload();setNotice(shared?'Tu RClip ya está publicado y aparece en tu perfil.':'Carga realizada. Tu video ya está guardado en Videos del perfil.');if(shared)window.dispatchEvent(new Event('pr-rclip-published'))
  }
  return <>
-  {surface==='feed'?null:<section className="rc-gallery" aria-label="Videos de tu perfil">
-    <header><div><p className="rc-kicker">ROLLER CLIPS · PRIVADO</p><h2>Videos</h2></div><button type="button" className="rc-primary" onClick={()=>show()}><Spark/> Abrir visor</button></header>
-    {loading?<p role="status">Cargando tus videos…</p>:error?<p role="alert">{error} <button className="rc-link" onClick={()=>refresh()}>Reintentar</button></p>:items.length?<div className="rc-gallery-grid">{items.map((item,index)=><button type="button" key={item.id} aria-label={'Abrir clip: '+item.caption} onClick={()=>show(index)}><ClipArtwork/><Spark/><strong>{item.caption}</strong><AuthorMark brand={item.author_brand} profile={name}/></button>)}</div>:<p>Todavía no guardaste videos. Los que subas en Roller Clips aparecen acá.</p>}
+  {surface==='feed'?null:<section className={shared?"rc-gallery rc-gallery-shared":"rc-gallery"} aria-label={shared?"RClips del perfil":"Videos de tu perfil"}>
+    <header><div><p className="rc-kicker">{shared?'LA COMUNIDAD EN VIDEO':'ROLLER CLIPS · PRIVADO'}</p><h2>{shared?'RClips':'Videos'}</h2></div>{items.length>0&&<button type="button" className="rc-primary" onClick={()=>show()}><Spark/> Abrir visor</button>}</header>
+   {shared&&<p className="rc-gallery-copy">{canUpload?'Tus videos publicados en la comunidad también aparecen acá.':'Videos compartidos con la comunidad de Punta Rollers.'}</p>}
+   {shared&&canUpload&&<button type="button" className="rc-primary rc-gallery-create" onClick={()=>{show();setUpload(true)}}><Spark type="plus"/> Publicá tu RClip</button>}
+    {loading?<p role="status">Cargando tus videos…</p>:error?<p role="alert">{error} <button className="rc-link" onClick={()=>refresh()}>Reintentar</button></p>:items.length?<div className="rc-gallery-grid">{items.map((item,index)=><button type="button" key={item.id} aria-label={'Abrir clip: '+item.caption} onClick={()=>show(index)}><ClipArtwork/><Spark/><strong>{item.caption}</strong><AuthorMark brand={item.author_brand} profile={shared?item.author_name||"Patinador":name} verified={!shared||Boolean(item.verified)}/></button>)}</div>:<p>{shared?"Todavía no hay RClips publicados.":"Todavía no guardaste videos. Los que subas en Roller Clips aparecen acá."}</p>}
   </section>}
-  {visible&&<dialog ref={dialog} aria-label="Roller Clips · Vista privada" className="rc-dialog" onCancel={e=>{e.preventDefault();hide()}} onKeyDown={e=>{if(!upload&&!['INPUT','TEXTAREA','VIDEO'].includes(e.target.tagName)&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}}}>
-   <header className="rc-top"><button type="button" ref={closeButton} aria-label="Cerrar Roller Clips" onClick={hide} disabled={busy}><Spark type="close"/></button><div><p className="rc-kicker">VISTA PRIVADA</p><h2>Roller Clips<span>.</span></h2></div>{!upload&&<><button type="button" className="rc-top-saved" aria-label={savedOnly?'Ver todos los clips':'Ver Guardados'} aria-pressed={savedOnly} onClick={()=>{resume.current=0;setSelected(0);setSavedOnly(v=>!v)}}><Spark type="bookmark"/></button><button type="button" className="rc-top-upload" onClick={()=>setUpload(true)}><Spark type="plus"/> Subir</button></>}</header>
+  {visible&&<dialog ref={dialog} aria-label={shared?"RClips · Punta Rollers":"Roller Clips · Vista privada"} className="rc-dialog" onCancel={e=>{e.preventDefault();hide()}} onKeyDown={e=>{if(!upload&&!['INPUT','TEXTAREA','VIDEO'].includes(e.target.tagName)&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}}}>
+   <header className="rc-top"><button type="button" ref={closeButton} aria-label="Cerrar Roller Clips" onClick={hide} disabled={busy}><Spark type="close"/></button><div><p className="rc-kicker">{shared?"COMUNIDAD PUNTA ROLLERS":"VISTA PRIVADA"}</p><h2>{shared?"RClips":"Roller Clips"}<span>.</span></h2></div>{!upload&&<><button type="button" className="rc-top-saved" aria-label={savedOnly?'Ver todos los clips':'Ver Guardados'} aria-pressed={savedOnly} onClick={()=>{resume.current=0;setSelected(0);setSavedOnly(v=>!v)}}><Spark type="bookmark"/></button>{canUpload&&<button type="button" className="rc-top-upload" onClick={()=>setUpload(true)}><Spark type="plus"/> Subir</button>}</>}</header>
    {notice&&<p className="rc-notice" role="status">{notice}<button type="button" onClick={()=>setNotice('')} aria-label="Cerrar aviso"><Spark type="close"/></button></p>}
-   {upload?<ClipUpload onStored={stored} onCancel={closeUpload} busy={busy} setBusy={setBusy}/>:loading?<div className="rc-empty" role="status">Buscando tus clips…</div>:error?<div className="rc-empty"><p role="alert">{error}</p><button className="rc-primary" type="button" onClick={()=>refresh()}>Reintentar</button></div>:activeItems.length?<>
-    <div className="rc-viewer" ref={rail} tabIndex={0} aria-label="Carrusel vertical de videos" onScroll={syncPosition}>{activeItems.map((clip,index)=><ClipSlide key={clip.id} clip={clip} active={index===selected} name={name} sound={sound} setSound={setSound} onPatch={(id,patch)=>setItems(list=>list.map(row=>row.id===id?{...row,...patch}:row))}/>)}</div>
+   {upload?<ClipUpload onStored={stored} onCancel={closeUpload} busy={busy} setBusy={setBusy} shared={shared} official={official}/>:loading?<div className="rc-empty" role="status">Buscando tus clips…</div>:error?<div className="rc-empty"><p role="alert">{error}</p><button className="rc-primary" type="button" onClick={()=>refresh()}>Reintentar</button></div>:activeItems.length?<>
+    <div className="rc-viewer" ref={rail} tabIndex={0} aria-label="Carrusel vertical de videos" onScroll={syncPosition}>{activeItems.map((clip,index)=><ClipSlide key={clip.id} clip={clip} active={index===selected} name={name} sound={sound} setSound={setSound} shared={shared} onPatch={(id,patch)=>setItems(list=>list.map(row=>row.id===id?{...row,...patch}:row))}/>)}</div>
     {activeItems.length>1&&<nav className="rc-pager" aria-label="Cambiar de video"><button type="button" aria-label="Clip anterior" onClick={()=>step(-1)} disabled={selected===0}><Spark type="up"/></button><span aria-live="polite">{selected+1}/{activeItems.length}</span><button type="button" aria-label="Clip siguiente" onClick={()=>step(1)} disabled={selected>=activeItems.length-1}><Spark type="down"/></button></nav>}
-   </>:savedOnly?<div className="rc-empty"><Spark type="bookmark"/><h3>Todavía no guardaste clips.</h3><button type="button" className="rc-primary" onClick={()=>{resume.current=0;setSelected(0);setSavedOnly(false)}}>Ver todos</button></div>:<div className="rc-empty"><ClipArtwork/><h3>Tu primer clip empieza acá.</h3><p>Probá un video propio. Queda guardado solo para vos.</p><button type="button" className="rc-primary" onClick={()=>setUpload(true)}><Spark type="plus"/> Subí tu clip</button></div>}
+   </>:savedOnly?<div className="rc-empty"><Spark type="bookmark"/><h3>Todavía no guardaste clips.</h3><button type="button" className="rc-primary" onClick={()=>{resume.current=0;setSelected(0);setSavedOnly(false)}}>Ver todos</button></div>:<div className="rc-empty"><ClipArtwork/><h3>Tu primer clip empieza acá.</h3><p>{shared?"Los videos publicados para Punta Rollers aparecen acá.":"Probá un video propio. Queda guardado solo para vos."}</p>{canUpload&&<button type="button" className="rc-primary" onClick={()=>setUpload(true)}><Spark type="plus"/> Subí tu clip</button>}</div>}
   </dialog>}
  </>
 }
