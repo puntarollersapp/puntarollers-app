@@ -1177,7 +1177,7 @@ export default function Activity() {
   if (summerView) {
     const own = findProfile(profilesByAnyId, profileId)
     const tracks = feedItems.filter(item => item.type === 'Entrenamiento').slice(0, 12)
-    return <AppLayout title="RollerFeed 2027"><RollerFeedSummer2027 socialEnabled={socialVisualStatus?.enabled} avatar={getProfilePhoto(own || {})} birthdays={todaysBirthdays} upcoming={upcomingBirthdays} renderBirthday={item=><><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></>} posts={socialPosts} albums={shifterAlbums} tracks={tracks} formatDistance={formatDistance} formatDuration={formatDuration}/>{reactionModalItem&&<ReactionsModal item={reactionModalItem} reactions={getItemReactions(reactionModalItem)} profilesByAnyId={profilesByAnyId} onClose={()=>setReactionModalItem(null)}/>}</AppLayout>
+    return <AppLayout title="RollerFeed 2027"><RollerFeedSummer2027 socialEnabled={socialVisualStatus?.enabled} avatar={getProfilePhoto(own || {})} birthdays={todaysBirthdays} upcoming={upcomingBirthdays} renderBirthday={item=><><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></>} posts={socialPosts} albums={shifterAlbums} tracks={tracks} renderTrack={item=><SummerTrackCard item={item} commentSlot={<RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/>} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/>} formatDistance={formatDistance} formatDuration={formatDuration}/>{reactionModalItem&&<ReactionsModal item={reactionModalItem} reactions={getItemReactions(reactionModalItem)} profilesByAnyId={profilesByAnyId} onClose={()=>setReactionModalItem(null)}/>}</AppLayout>
   }
 
   const emptyState =
@@ -1692,6 +1692,19 @@ function MobileTrainingCarousel({children,enabled,pausedExternally,resetKey}){
   return <div ref={host} className="rf-training-carousel"><div className="rf-training-carousel-toolbar flex items-center justify-between gap-2 pb-2"><span className="text-[11px] text-white/55">Deslizá para ver más entrenamientos</span><div className="flex items-center gap-1">{total>1&&<><button type="button" className="rf-carousel-control" aria-label="Anterior" onClick={()=>{lastTouch.current=Date.now();go(-1)}}>‹</button><button type="button" className="rf-carousel-control" aria-label={paused?'Reanudar carrusel':'Pausar carrusel'} aria-pressed={paused} onClick={()=>setPaused(v=>!v)}>{paused?'▶':'Ⅱ'}</button><button type="button" className="rf-carousel-control" aria-label="Siguiente" onClick={()=>{lastTouch.current=Date.now();go(1)}}>›</button></>}</div></div><div ref={rail} className="rf-training-rail" onScroll={()=>setIndex(current())} onPointerDown={()=>{lastTouch.current=Date.now()}} onTouchStart={()=>{lastTouch.current=Date.now()}} onKeyDown={()=>{lastTouch.current=Date.now()}}>{children}</div>{total>1&&<div className="rf-training-carousel-progress mt-2 flex items-center justify-center gap-2"><div className="h-1 w-20 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full bg-[#FF3979] transition-all" style={{width:((index+1)/total*100)+'%'}}/></div><span className="text-[10px] tabular-nums text-white/55">{index+1} / {total}</span></div>}</div>
 }
 
+function SummerTrackCard({item,commentSlot,reactions,profilesByAnyId,currentProfileId,savingReactionKey,onReact,onOpenReactions}){
+  return <article className="rf27-track-story" aria-label={item.title}>
+    <div className="rf27-track-body">
+      <div className="rf27-track-byline"><ProfileAvatar profileId={item.userId||item.alumno_id||item.profile_id} photo={item.userPhoto} name={item.userName} verified={item.verified}/><div><strong>{item.userName}</strong><small>{formatRelativeDate(item.date)} · {item.source==='strava'?'Strava':'Punta Rollers'}</small></div></div>
+      <h3>{item.title}</h3>
+      <div className="rf27-track-stats"><span><b>{formatDistance(item.distanceMeters)}</b>Distancia</span><span><b>{formatDuration(item.durationSeconds)}</b>Tiempo</span><span><b>{formatSpeed(item.averageSpeed)}</b>Velocidad</span></div>
+      {item.stravaUrl&&<a href={item.stravaUrl} target="_blank" rel="noreferrer" className="rf27-textLink">Ver en Strava ↗</a>}
+      <details className="rf27-post-comments"><summary><span aria-hidden="true">⌁</span>Comentarios<span aria-hidden="true">⌄</span></summary><div className="rf27-conversation">{commentSlot}</div></details>
+    </div>
+    <aside className="rf27-side-reactions" aria-label="Reaccionar a la rodada"><ReactionPanel rail item={item} reactions={reactions} profilesByAnyId={profilesByAnyId} currentProfileId={currentProfileId} savingReactionKey={savingReactionKey} onReact={onReact} onOpenReactions={onOpenReactions}/></aside>
+  </article>
+}
+
 function TrainingCard({
   item, commentSlot, reactions, profilesByAnyId, currentProfileId,
   savingReactionKey, onReact, onOpenReactions,
@@ -1930,6 +1943,7 @@ function ReactionPanel({
   onReact,
   onOpenReactions,
   action = null,
+  rail = false,
 }) {
   const [reactionBurst,setReactionBurst]=useState(null)
   const reactionTimer=useRef(null)
@@ -1965,7 +1979,7 @@ function ReactionPanel({
           : `${names[0]}, ${names[1]} y ${names.length - 2} más`
 
   return (
-    <div className="mt-4 border-t border-white/[0.07] pt-4">
+    <div className={rail?"rf27-track-reactions":"mt-4 border-t border-white/[0.07] pt-4"}>
       <div className="flex items-center justify-between gap-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {REACTION_OPTIONS.map((option) => {
@@ -1980,8 +1994,9 @@ function ReactionPanel({
                 disabled={Boolean(savingReactionKey)}
                 onClick={() => {if(!selected){setReactionBurst({key:option.key,nonce:Date.now()});clearTimeout(reactionTimer.current);reactionTimer.current=setTimeout(()=>setReactionBurst(null),850)}onReact(item,option.key)}}
                 aria-label={option.label}
+                aria-pressed={rail?selected:undefined}
                 title={option.label}
-                className={`relative min-w-[42px] rounded-full border px-2 py-1.5 text-[11px] font-bold transition active:scale-95 disabled:opacity-60 ${
+                className={(rail?"pr-social-reaction ":"")+`relative min-w-[42px] rounded-full border px-2 py-1.5 text-[11px] font-bold transition active:scale-95 disabled:opacity-60 ${
                   selected
                     ? 'border-orange-300/45 bg-orange-400/20 text-white'
                     : 'border-white/[0.08] bg-white/[0.035] text-white/58'
@@ -2001,7 +2016,8 @@ function ReactionPanel({
         <button
           type="button"
           onClick={onOpenReactions}
-          className="mt-3 flex w-full items-center gap-2 text-left"
+          aria-label={rail?"Ver quiénes reaccionaron a la rodada":undefined}
+          className={rail?"rf27-track-who":"mt-3 flex w-full items-center gap-2 text-left"}
         >
           <span className="flex -space-x-2">
             {reactorProfiles.slice(0, 3).map((profile, index) => {

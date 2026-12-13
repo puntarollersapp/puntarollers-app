@@ -67,18 +67,13 @@ function DemoPosts(){
   <article className="rf27-invite"><div><span className="rf27-demo">EJEMPLO · INVITACIÓN</span><h3>¿Nos juntamos a rodar?</h3></div><button type="button" aria-pressed={joined} onClick={()=>setJoined(v=>!v)}>{joined?'✓ Me sumé':'Me sumo'}</button></article>
  </section>
 }
-function TrackRail({entries,formatDistance,formatDuration}){
+function TrackRail({entries,renderTrack}){
  const rail=useRef(null)
  function step(dir){const el=rail.current;if(el)el.scrollBy({top:dir*el.clientHeight,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
- if(!entries.length)return null
- return <section className="rf27-tracks" aria-label="Entrenamientos recientes">
-   <div className="rf27-track-head"><div><span className="rf27-eyebrow">EN MOVIMIENTO</span><h2>Rodadas recientes</h2></div><div>{entries.length>2&&<><button type="button" aria-label="Rodadas anteriores" onClick={()=>step(-1)}>↑</button><button type="button" aria-label="Más rodadas" onClick={()=>step(1)}>↓</button></>}</div></div>
-   <div className="rf27-track-rail" ref={rail} tabIndex={0}>{entries.map(item=><article key={item.id}>
-    <span className="rf27-face" aria-hidden="true">{item.userPhoto?<img src={item.userPhoto} loading="lazy" alt=""/>:initial(item.userName)}</span>
-    <div><strong>{item.userName}</strong><small>{item.title}</small></div>
-    <div className="rf27-track-metric"><strong>{formatDistance(item.distanceMeters)}</strong><small>{formatDuration(item.durationSeconds)} · {item.source==='strava'?'Strava':'PR'}</small></div>
-   </article>)}</div>
-   <Link className="rf27-textLink" to="/app/actividad#rollerfeed-actividades">Ver entrenamientos y sus comentarios ↗</Link>
+ if(!entries.length||!renderTrack)return null
+ return <section className="rf27-tracks rf27-tracks-compact" aria-label="Rodadas recientes">
+   <div className="rf27-track-head"><div><span className="rf27-eyebrow">EN MOVIMIENTO</span><h2>Rodadas recientes</h2></div><div>{entries.length>1&&<><button type="button" aria-label="Rodadas anteriores" onClick={()=>step(-1)}>↑</button><button type="button" aria-label="Más rodadas" onClick={()=>step(1)}>↓</button></>}</div></div>
+   <div className="rf27-track-stack" ref={rail} tabIndex={0}>{entries.map(item=><div key={item.id}>{renderTrack(item)}</div>)}</div>
  </section>
 }
 const countFormat=new Intl.NumberFormat('es-UY',{maximumFractionDigits:0,useGrouping:'always'})
@@ -138,14 +133,14 @@ function LegacyCreate({onClose}){
    <div className="rf27-legacy-inner"><SocialComposer visualKind="post" onPublished={onClose}/></div>
  </dialog>
 }
-export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, upcoming, renderBirthday, posts, albums, tracks, formatDistance, formatDuration}){
+export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, upcoming, renderBirthday, posts, albums, tracks, renderTrack}){
  const [legacy,setLegacy]=useState(false)
  function publish(kind='choose'){
   if(socialEnabled)window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind,feedTheme:'summer'}}))
   else setLegacy(true)
  }
  const conversometro=<section key="rf-feature-converso" className="rf27-converso-feature" aria-label="Conversómetro"><ConversometroBanner/></section>
- const cumple=<BirthdayStage key="rf-feature-cumples" birthdays={birthdays} upcoming={upcoming} renderBirthday={renderBirthday}/>
+ const cumple=<div key="rf-feature-cumples-y-rodadas" className="rf27-social-features"><BirthdayStage birthdays={birthdays} upcoming={upcoming} renderBirthday={renderBirthday}/><TrackRail entries={tracks} renderTrack={renderTrack}/></div>
  return <div className="pr-page rf27 rf27-first-post rf27-editorial">
   <div className="rf27-private"><span>VISTA PRIVADA · 2027</span><Link to="/app/actividad">Volver al feed actual ↗</Link></div>
   <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>La pista sigue acá.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
@@ -165,7 +160,6 @@ export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, 
 
   <aside className="rf27-extra">
    <DemoSignals/>
-   <TrackRail entries={tracks} formatDistance={formatDistance} formatDuration={formatDuration}/>
    <DemoPosts/>
   </aside>
  </div>
