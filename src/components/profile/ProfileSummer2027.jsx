@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import ProfileAvatar from '../ProfileAvatar'
 import ProfileAccessories from '../ProfileAccessories'
@@ -98,7 +98,18 @@ function ProfileClub({ profile, loading, stravaConnected, stravaConnecting, stra
 export default function ProfileSummer2027({ profile, stats, badges = [], friends = [], paymentStatus, accessory, recent = [], loading, stravaConnected, stravaConnecting, stravaError, onConnectStrava, observations, referral, authId }) {
   const [view, setView] = useState('Muro')
   const workshop=useWheelWorkshop(profile.id)
-  const wheelNotice=workshop.due?<button className="pr-wheelReminder" type="button" onClick={()=>setView('Taller')}>Te toca revisar tus ruedas <span aria-hidden="true">↗</span></button>:null
+  const workshopBlock = useRef(null)
+  const [workshopJump, setWorkshopJump] = useState(0)
+  useEffect(() => {
+    if (!workshopJump) return
+    const block = workshopBlock.current
+    if (!block) return
+    block.open = true
+    block.querySelector('summary')?.focus({ preventScroll: true })
+    block.scrollIntoView({ block: 'start' })
+    setWorkshopJump(0)
+  }, [workshopJump])
+  const wheelNotice=workshop.due?<button className="pr-wheelReminder" type="button" onClick={()=>{setView('Muro');setWorkshopJump(value=>value+1)}}>Te toca revisar tus ruedas <span aria-hidden="true">↗</span></button>:null
   const [accessories,setAccessories]=useState(false)
   const pilot=useProfilePilot(authId)
   const [draft, setDraft] = useState('')
@@ -133,7 +144,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
     </header>
     <section className="pr-summer27-accessoryDock" aria-label="Accesorios de perfil"><button type="button" onClick={()=>setAccessories(value=>!value)} aria-expanded={accessories}><Icon name="spark"/><span><strong>Accesorios de perfil</strong><small>Equipá un accesorio para tu foto</small></span><b aria-hidden="true">{accessories?'−':'↗'}</b></button>{accessories&&<ProfileAccessories profile={profile}/>}</section>
     <Link to="/app/comunidad" className="pr-summer27-circle"><div><p className="pr-summer27-kicker">TU CÍRCULO</p><h2>Amigos roller</h2></div><div className="pr-summer27-faces">{friends.slice(0,5).map((friend,i) => <span className="pr-summer27-friendTile" style={{'--friend-i':i}} key={friend.id || i}><ProfileAvatar profile={friend} className="h-full w-full" rounded="rounded-[10px]" badge={false}/></span>)}{friends.length>5 && <b>+{friends.length-5}</b>}{!friends.length && <span className="pr-summer27-add" aria-hidden="true">+</span>}</div><span className="pr-summer27-circle-arrow"><Icon name="arrow"/></span></Link>
-    {view!=='Avisos'&&view!=='Taller'&&wheelNotice}<div className="pr-summer27-switch" role="group" aria-label="Secciones de tu perfil">{['Muro','Taller','Rendimiento','Historial','Avisos'].map(item => <button type="button" key={item} className={item==='Taller'?'pr-summer27-workshopTab':undefined} aria-pressed={view === item} onClick={() => setView(item)}>{item==='Avisos'?<SummerVector type="bell"/>:item==='Taller'?<svg className="pr-summer27-workshopWheel" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path strokeLinecap="round" d="M12 4v5m0 6v5M4 12h5m6 0h5"/></svg>:<Icon name={item==='Muro'?'wall':item==='Historial'?'list':'wave'}/>}{item}</button>)}</div>
+    {view!=='Muro'&&view!=='Avisos'&&wheelNotice}<div className="pr-summer27-switch" role="group" aria-label="Secciones de tu perfil">{['Muro','Rendimiento','Historial','Avisos'].map(item => <button type="button" key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item==='Avisos'?<SummerVector type="bell"/>:<Icon name={item==='Muro'?'wall':item==='Historial'?'list':'wave'}/>}{item}</button>)}</div>
     <div className="pr-summer27-grid">
       <div className="pr-summer27-main">
         {view === 'Muro' ? <>
@@ -146,7 +157,8 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
               </form>}
           </section>
           {example && <article className="pr-summer27-post" aria-live="polite"><p className="pr-summer27-kicker">VISTA PREVIA</p><h3>{name}</h3>{example.feeling && <p>Se siente {example.feeling}</p>}<p className="pr-summer27-postText">{example.text}</p><button type="button" className="pr-summer27-outline" aria-pressed={liked} onClick={() => setLiked(value => !value)}>{liked ? '♥ Te gusta' : '♡ Me gusta'}</button></article>}
-        </> : view==='Rendimiento'?<RecentPerformance recent={recent} stats={stats}/>:view==='Historial'?<SummerHistory/>:view==='Taller'?<WheelWorkshop workshop={workshop}/>:<>{wheelNotice}<SummerNotices profileId={profile.id}/></>}
+          <WheelWorkshop workshop={workshop} blockRef={workshopBlock}/>
+        </> : view==='Rendimiento'?<RecentPerformance recent={recent} stats={stats}/>:view==='Historial'?<SummerHistory/>:<>{wheelNotice}<SummerNotices profileId={profile.id}/></>}
       </div>
       <aside className="pr-summer27-side">
         <JumpCards/><BadgeShelf badges={badges}/></aside>

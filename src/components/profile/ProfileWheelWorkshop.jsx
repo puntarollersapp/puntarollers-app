@@ -89,7 +89,7 @@ function RotationDiagram({ current }){
   </svg>
 }
 
-export function WheelWorkshop({ workshop }){
+export function WheelWorkshop({ workshop, blockRef }){
   const [mode,setMode]=useState('')
   const [pair,setPair]=useState(0)
   const [logDay,setLogDay]=useState(workshop.current)
@@ -104,8 +104,18 @@ export function WheelWorkshop({ workshop }){
     if(clear&&answer==='saved')setPlanDay('')
     setMessage(answer==='saved'?(clear?'Aviso quitado.':'Fecha de revisión guardada.'):answer==='invalid'?'Elegí hoy o una fecha futura.':'No se pudo guardar en este navegador.')
   }
-  return <section className="pr-wheel" aria-label="Taller PR · Rotar ruedas">
-    <header className="pr-wheelHero"><div className="pr-wheelHero-copy"><p className="pr-wheelKicker">PUNTA ROLLERS / TALLER PR</p><h2>Rotar<br/><em>ruedas.</em></h2><p>Revisá el desgaste, rotá cuando corresponda y llevá tu historial.</p></div><WheelArt/></header>
+  return <details className="pr-wheel pr-wheelFeature" ref={blockRef}>
+    <summary className="pr-wheelHero">
+      <span className="pr-wheelHero-copy">
+        <span className="pr-wheelKicker">TALLER PR</span>
+        <span className="pr-wheelFeature-title">Rotar <em>ruedas.</em></span>
+        <span className="pr-wheelFeature-intro">Guía visual, historial y avisos para cuidar tus patines.</span>
+        {workshop.due&&<span className="pr-wheelFeature-due">Te toca revisar tus ruedas</span>}
+        <span className="pr-wheelFeature-cta"><span className="pr-wheelFeature-open">Abrir taller</span><span className="pr-wheelFeature-close">Cerrar taller</span> <span aria-hidden="true">↓</span></span>
+      </span>
+      <WheelArt/>
+    </summary>
+    <div className="pr-wheelFeature-body">
     <section className="pr-wheelPanel"><p className="pr-wheelKicker">GUÍA VISUAL PUNTA ROLLERS</p><h3>¿Qué ruedas usás?</h3><p>Elegí el montaje antes de mover ninguna rueda.</p>
       <div className="pr-wheelModes" role="group" aria-label="Configuración del patín">{modes.map(([key,label])=><button type="button" key={key} aria-pressed={mode===key} onClick={()=>{setMode(key);setPair(0)}}>{label}</button>)}</div>
       {mode==='four'?<><p className="pr-wheelNote">Ejemplo de rotación cruzada con cuatro ruedas del mismo diámetro en montaje plano. Usá estas flechas solo si coinciden con el manual de tu modelo.</p><RotationDiagram current={pair}/><div className="pr-wheelModes" role="group" aria-label="Intercambio de ruedas">{pairs.map(([from,to],i)=><button type="button" key={from} aria-pressed={pair===i} onClick={()=>setPair(i)} aria-label={'Izquierda '+from+' con derecha '+to}>{from} ↔ {to}</button>)}</div><p aria-live="polite">Intercambiá la <strong>{pairs[pair][0]} del patín izquierdo</strong> con la <strong>{pairs[pair][1]} del derecho</strong>. Al montarlas, dejá hacia afuera la cara que antes miraba hacia adentro.</p></>:mode?<p className="pr-wheelNote">En este montaje no uses las flechas de cuatro ruedas. Confirmá el orden con el manual de tu modelo o consultale a tu profe antes de intercambiarlas.</p>:null}
@@ -121,5 +131,6 @@ export function WheelWorkshop({ workshop }){
       <p className="pr-wheelNote">El aviso aparece en tu Perfil y en Avisos al entrar desde este navegador. No envía SMS ni notificaciones fuera de la página.</p>
     </section>
     <p role="status" aria-live="polite" className="pr-wheelResult">{message}</p>
-  </section>
+    </div>
+  </details>
 }

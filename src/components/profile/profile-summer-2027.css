@@ -132,24 +132,21 @@
 @keyframes pr-summer27-cardInSpace{0%,100%{transform:translateY(1px) rotate(-5deg) rotateX(11deg) rotateY(-13deg)}50%{transform:translateY(-6px) rotate(-2deg) rotateX(1deg) rotateY(11deg)}}
 @media(prefers-reduced-motion:reduce){.pr-summer27-cardStage .pr-summer27-floatingCard,.pr-summer27-cardFace::after{animation:none!important}.pr-summer27-cardStage .pr-summer27-floatingCard{transform:rotate(-3deg)}}
 
-/* Taller PR: a small animated accent in the private profile navigation. */
-.pr-summer27-switch .pr-summer27-workshopTab{
-  align-self:center; min-height:44px; position:relative; isolation:isolate;
-  border-bottom:0; border-radius:10px; color:#a6ffe9;
-}
-.pr-summer27-switch .pr-summer27-workshopTab::before{
-  content:""; position:absolute; inset:4px 0; z-index:-1; pointer-events:none;
-  border:1px solid #7fffd457; border-radius:inherit;
-  background:linear-gradient(140deg,#7fffd425,#9400d32e);
-  box-shadow:0 0 12px #7fffd420,inset 0 1px #c8ffef27;
-}
-.pr-summer27-switch .pr-summer27-workshopTab:is(:hover,[aria-pressed=true])::before{
-  border-color:#7fffd4b0; box-shadow:0 0 13px #7fffd445,inset 0 1px #c8ffef40;
-}
-.pr-summer27-switch .pr-summer27-workshopTab:focus-visible{outline:2px solid #a6ffe9;outline-offset:2px}
-.pr-summer27-switch .pr-summer27-workshopWheel{
-  transform-origin:center; color:#7fffd4;
-  filter:drop-shadow(0 0 4px #7fffd480); animation:pr-summer27-wheelTab 2.5s ease-out 3 both;
-}
-@keyframes pr-summer27-wheelTab{0%{transform:rotate(0)}70%,100%{transform:rotate(90deg)}}
-@media(prefers-reduced-motion:reduce){.pr-summer27-switch .pr-summer27-workshopWheel{animation:none}}
+/* Taller PR: standalone card below the wall. */
+.pr-wheelFeature{display:block;scroll-margin-top:92px}
+.pr-wheelFeature summary{list-style:none;cursor:pointer;min-height:240px;align-content:center}
+.pr-wheelFeature summary::-webkit-details-marker{display:none}
+.pr-wheelFeature summary:is(:hover,:focus-visible){border-color:#a6ffe9;box-shadow:0 15px 40px #040827a1,0 0 26px #7fffd433}
+.pr-wheelFeature summary:focus-visible{outline:2px solid #a6ffe9;outline-offset:3px}
+.pr-wheelFeature .pr-wheelHero-copy{display:grid;justify-items:start;gap:7px;min-width:0}
+.pr-wheelFeature .pr-wheelHero-art{width:clamp(215px,61%,540px)}
+.pr-wheelFeature-title{display:block;font-size:clamp(2rem,6vw,4.15rem);font-weight:950;letter-spacing:-.075em;line-height:.96;text-wrap:balance;text-shadow:0 3px 8px #080a25}
+.pr-wheelFeature-title em{color:var(--wMint)}
+.pr-wheelFeature-intro{max-width:23ch;color:#e4f8f9;font-size:.83rem;line-height:1.36}
+.pr-wheelFeature-cta,.pr-wheelFeature-due{display:inline-flex;align-items:center;gap:6px;border:1px solid #7fffd47a;border-radius:999px;padding:7px 10px;background:#12243e;color:#b6ffed;font-weight:850;font-size:.72rem}
+.pr-wheelFeature-due{border-color:#ffd58882;color:#ffe6b0;background:#352c49}
+.pr-wheelFeature-close,.pr-wheelFeature[open] .pr-wheelFeature-open{display:none}
+.pr-wheelFeature[open] .pr-wheelFeature-close{display:inline}
+.pr-wheelFeature[open] .pr-wheelFeature-cta>[aria-hidden]{transform:rotate(180deg)}
+.pr-wheelFeature-body{display:grid;gap:12px;margin-top:12px}
+@media(max-width:430px){.pr-wheelFeature summary{min-height:215px}.pr-wheelFeature .pr-wheelHero-copy{max-width:67%}.pr-wheelFeature .pr-wheelHero-art{right:-16px;bottom:0;width:60%}}
