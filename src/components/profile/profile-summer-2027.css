@@ -107,7 +107,7 @@
 .pr-summer27-jump a>*{z-index:auto;opacity:1;visibility:visible;filter:none;animation:none;transform:none}
 .pr-summer27-jump a:hover{border-color:#a7ffeac4;box-shadow:0 10px 23px #07092382,0 0 16px #7fffd422}
 .pr-summer27-connections{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;width:100%;max-width:508px;justify-self:start}
-.pr-summer27-connections .pr-summer27-clubCard{box-sizing:border-box;display:flex;min-width:0;aspect-ratio:1;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:clamp(9px,3vw,16px);gap:4px}
+.pr-summer27-connections .pr-summer27-clubCard{box-sizing:border-box;display:flex;min-width:0;width:100%;max-width:100%;aspect-ratio:1;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:clamp(9px,3vw,16px);gap:4px}
 .pr-summer27-connections .pr-summer27-clubCard h3{font-size:clamp(.91rem,4vw,1.23rem);line-height:1.11;overflow-wrap:normal;margin:2px 0}
 .pr-summer27-connections .pr-summer27-clubCard>p{font-size:clamp(.71rem,2.95vw,.85rem);line-height:1.27;margin:0}
 .pr-summer27-connections .pr-summer27-clubCard>.pr-summer27-outline{min-height:44px;margin-top:auto;padding-inline:8px;font-size:clamp(.66rem,2.8vw,.8rem);line-height:1.09;text-align:center}
