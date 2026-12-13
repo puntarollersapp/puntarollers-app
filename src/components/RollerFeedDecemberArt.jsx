@@ -72,7 +72,7 @@ export function PowerSlideFlyerCarousel({images,onImage}){
       }}>
         {images.map((url,index)=><button type="button" key={index} className="rf-dc-gallery-slide" onClick={()=>onImage(url,`Flyer oficial de Cultura Slide y Powerslide · ${index+1}`)} aria-label={`Ampliar flyer ${index+1} de ${images.length}`}>
           <img src={url} alt={index===0?'Beneficio para alumnos de Punta Rollers':'Últimos días de preventa: termina el 20 de diciembre'} loading="lazy"/>
-          <span aria-hidden="true">⌕ Ampliar</span>
+          <span aria-hidden="true">⌕ Tocá para ampliar</span>
         </button>)}
       </div>
       {images.length>1&&<><button type="button" className="rf-dc-gallery-back" aria-label="Flyer anterior" onClick={()=>step(-1)} disabled={!current}>‹</button><button type="button" className="rf-dc-gallery-next" aria-label="Flyer siguiente" onClick={()=>step(1)} disabled={current===images.length-1}>›</button></>}
