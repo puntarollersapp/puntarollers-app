@@ -190,3 +190,12 @@
 .rc-manual-play[data-audio-blocked=true]>svg{width:16px;height:16px;flex:none}
 .rc-private-entry{margin-top:4px}
 @media(max-height:520px){.rc-reactions{top:7px;transform:none}}
+
+.rc-studio-overlay-menu:not([open]){gap:0}
+.rc-studio-overlay-menu summary{display:flex;justify-content:space-between;align-items:center;gap:12px;color:#edfff9;cursor:pointer;list-style:none;padding:4px 0}
+.rc-studio-overlay-menu summary::-webkit-details-marker{display:none}
+.rc-studio-overlay-menu summary span{display:grid;gap:3px}
+.rc-studio-overlay-menu summary small,.rc-size-note{color:#bbdfe3}
+.rc-studio-overlay-menu[open] summary svg{rotate:180deg}
+.rc-studio-overlay-fields{display:grid;gap:10px}
+.rc-studio .rc-size-note{margin:0;border-radius:10px;padding:7px 9px;background:#1c485457}
