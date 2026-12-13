@@ -1,1 +1,31 @@
 .rf-news-shell{position:relative;isolation:isolate;overflow:hidden}.rf-news-glow{position:absolute;inset:-35%;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,rgba(187,255,31,.065),transparent 45%);animation:rf-news-breathe 7s ease-in-out infinite alternate}.rf-news-signal{position:relative;display:grid;place-items:center;width:45px;height:45px;margin-inline:auto;color:#BBFF1F}.rf-news-signal svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.rf-news-signal::before,.rf-news-signal::after{content:"";position:absolute;inset:2px;border:1px solid rgba(187,255,31,.4);border-radius:50%;opacity:0;animation:rf-news-ring 4s ease-out infinite}.rf-news-signal::after{animation-delay:2s}.rf-news-line{height:1px;width:80px;margin:9px auto 0;background:linear-gradient(90deg,transparent,rgba(187,255,31,.65),transparent);transform-origin:center;animation:rf-news-line 5s ease-in-out infinite}.rf-news-indicator{display:inline-block;width:5px;height:5px;border-radius:50%;background:#BBFF1F;box-shadow:0 0 8px rgba(187,255,31,.35);animation:rf-news-blink 4s ease-in-out infinite}@keyframes rf-news-ring{0%{opacity:.65;transform:scale(.5)}70%,100%{opacity:0;transform:scale(1.7)}}@keyframes rf-news-breathe{from{transform:translateY(-2%) scale(.95)}to{transform:translateY(3%) scale(1.08)}}@keyframes rf-news-line{0%,100%{opacity:.4;transform:scaleX(.55)}50%{opacity:1;transform:scaleX(1)}}@keyframes rf-news-blink{0%,85%,100%{opacity:.45}90%{opacity:1}}@media(prefers-reduced-motion:reduce){.rf-news-glow,.rf-news-signal::before,.rf-news-signal::after,.rf-news-line,.rf-news-indicator{animation:none!important}.rf-news-signal::before,.rf-news-signal::after{opacity:.18;transform:none}}
+/* December notices on the current feed. 2027 has its own isolated styling. */
+.rf-dc-current{grid-template-columns:minmax(0,1fr)}
+.rf-dc-card{background:linear-gradient(145deg,#191323,#10111c);box-shadow:0 7px 24px #0005}
+.rf-dc-card h3{font-size:1.23rem;line-height:1.18;letter-spacing:-.025em}
+.rf-dc-card p.whitespace-pre-line{font-size:.84rem}
+.rf-dc-stage{position:relative;isolation:isolate;display:flex;min-height:135px;align-items:center;overflow:hidden;padding:16px 15px;border-bottom:1px solid #fff2}
+.rf-dc-class{background:radial-gradient(ellipse at 83% 12%,#962951,transparent 72%),linear-gradient(110deg,#4e1530,#281b42)}
+.rf-dc-stage-label{position:relative;z-index:1}.rf-dc-stage-label small,.rf-dc-benefit small{display:block;color:#ffdda8;font-weight:900;font-size:.63rem;letter-spacing:.12em}
+.rf-dc-stage-label strong,.rf-dc-benefit strong{display:block;color:#fff5e7;font-size:clamp(1.65rem,7vw,2.65rem);letter-spacing:-.06em;line-height:1;font-weight:950;margin-top:5px;text-shadow:0 3px 22px #1d1322}
+.rf-dc-vector{position:absolute;right:-7px;top:50%;width:min(58%,250px);transform:translateY(-50%);overflow:visible}
+.rf-dc-stage-svg,.rf-dc-float{animation:rf-dc-float 5s ease-in-out infinite}
+.rf-dc-spark{animation:rf-dc-twinkle 3.5s ease-in-out infinite}
+@keyframes rf-dc-float{50%{translate:0 -5px}}@keyframes rf-dc-twinkle{50%{opacity:.5}}
+.rf-dc-go{min-height:139px;display:grid;place-items:center;text-align:center;align-content:center;gap:8px;background:radial-gradient(ellipse at 50% 20%,#284367,#10182b 79%)}
+.rf-dc-go>.rf-dc-map{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.rf-dc-go>img{width:min(62%,254px);height:74px;object-fit:contain;filter:drop-shadow(0 4px 14px #0009)}
+.rf-dc-go>span{font-weight:850;letter-spacing:.1em;font-size:.61rem;color:#c8ffff}
+.rf-dc-route{animation:rf-dc-route 7s linear infinite}@keyframes rf-dc-route{to{stroke-dashoffset:-42px}}
+.rf-dc-benefit{justify-content:space-between;background:radial-gradient(ellipse at 95% 0,#245d4a,transparent 66%),linear-gradient(120deg,#122322,#1e2539)}
+.rf-dc-benefit small{color:#adffd3}.rf-dc-benefit span{font-size:.67rem;font-weight:800;color:#dcffec}
+.rf-dc-benefit svg{width:min(34%,125px);max-height:106px;flex:none}
+.rf-dc-coupon{display:flex;flex-wrap:wrap;gap:6px 9px;align-items:end;margin-top:12px;padding:8px 9px;border:1px solid #bfffac55;border-radius:12px;background:#123d295a}
+.rf-dc-coupon label{display:grid;flex:1;min-width:115px;gap:3px;color:#caffba;font-size:.63rem;font-weight:800}
+.rf-dc-coupon input{min-width:0;width:100%;font:750 .85rem ui-monospace,monospace;color:#eaffdf;background:#0e231c;border:1px solid #b1ff9a4f;border-radius:7px;padding:6px}
+.rf-dc-coupon button{background:#caffad;color:#102014;border-radius:7px;padding:7px 9px;font-size:.72rem;font-weight:850;min-height:34px}
+.rf-dc-coupon p{flex-basis:100%;font-size:.65rem;color:#d1ffe7;margin:0}
+.rf-dc-react{transition:transform .18s ease,background .18s ease}.rf-dc-react:active:not(:disabled){transform:scale(.88)}
+@media(prefers-reduced-motion:reduce){.rf-dc-float,.rf-dc-stage-svg,.rf-dc-spark,.rf-dc-route{animation:none}.rf-dc-react{transition:none}}
+.rf-dc-benefit .rf-dc-merchant{display:block;max-width:130px;height:25px;object-fit:contain;object-position:left center;border-radius:5px;margin-top:7px}
+.rf-dc-flyer button img{max-height:210px;object-fit:contain;background:#0e101b}

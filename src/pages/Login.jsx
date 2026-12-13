@@ -5,9 +5,9 @@ import { useAuth } from '../lib/auth'
 import { transitionDestination } from '../lib/prTransition'
 import { isRollerweenActive } from '../lib/rollerween'
 
-// Students always begin at their own profile, regardless of an incoming deep link.
+// Students always begin at RollerFeed, regardless of an incoming deep link.
 function loginDestination(user, requested) {
-  if (user?.role === 'alumno') return '/app/perfil'
+  if (user?.role === 'alumno') return '/app/actividad'
   return transitionDestination(user, requested)
 }
 
@@ -22,7 +22,7 @@ export default function Login() {
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const next = params.get('next')
-  const destination = next?.startsWith('/') && !next.startsWith('//') && !next.includes('\\\\') ? next : '/app/perfil'
+  const destination = next?.startsWith('/') && !next.startsWith('//') && !next.includes('\\\\') ? next : '/app/actividad'
   const rollerween = isRollerweenActive()
 
   useEffect(() => {

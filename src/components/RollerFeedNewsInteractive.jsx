@@ -1,7 +1,11 @@
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
+import RollerFeedDecemberArt,{decemberNewsType,splitNewsCoupon,NewsCoupon} from './RollerFeedDecemberArt'
 
 export default function NewsInteractive({ item, uid, onImage }) {
+  const decor=decemberNewsType(item.id)
+  const {text:body,code}=splitNewsCoupon(item.body,decor)
+  const [classRsvp,setClassRsvp]=useState(null)
   const [options,setOptions]=useState([])
   const [responses,setResponses]=useState([])
   const [attendeeAvatars,setAttendeeAvatars]=useState([])
@@ -12,6 +16,25 @@ export default function NewsInteractive({ item, uid, onImage }) {
   const [draft,setDraft]=useState('')
   const [error,setError]=useState('')
   useEffect(()=>{
+    if(decor!=='class'||!uid)return
+    let active=true
+    supabase.rpc('pr_feed_dec16_rsvp',{p_attending:null,p_show_avatar:null}).then(({data,error})=>{
+      if(!active)return
+      if(error)setError('No se pudo consultar la asistencia.')
+      else setClassRsvp(data)
+    })
+    return()=>{active=false}
+  },[item.id,decor,uid])
+  async function respondClass(attending,showAvatar=null) {
+    if(!uid||busy)return
+    setBusy(true);setError('')
+    const {data,error}=await supabase.rpc('pr_feed_dec16_rsvp',{p_attending:attending,p_show_avatar:showAvatar})
+    if(error)setError('No se pudo guardar tu respuesta. Probá nuevamente.')
+    else setClassRsvp(data)
+    setBusy(false)
+  }
+  useEffect(()=>{
+    if(decor==='class')return
     if(item.kind!=='poll' && !(item.kind==='event' && item.allow_rsvp)) return
     let alive=true
     Promise.all([
@@ -20,7 +43,7 @@ export default function NewsInteractive({ item, uid, onImage }) {
       item.kind==='event' && item.allow_rsvp ? supabase.rpc('pr_feed_news_attendee_avatars',{p_news_id:item.id}) : Promise.resolve({data:[]})
     ]).then(([a,b,c])=>{if(alive){setOptions(a.data||[]);setResponses(b.data||[]);setAttendeeAvatars(c.data||[]);if(a.error||b.error)setError('No se pudieron cargar las participaciones.')}})
     return()=>{alive=false}
-  },[item.id,item.kind,item.allow_rsvp])
+  },[item.id,item.kind,item.allow_rsvp,decor])
   async function refreshSocial(){
     const [a,b,p]=await Promise.all([
       supabase.from('pr_feed_news_reactions').select('user_id,emoji').eq('news_id',item.id),
@@ -74,17 +97,38 @@ export default function NewsInteractive({ item, uid, onImage }) {
     }
     setBusy(false)
   }
-  return <article className="overflow-hidden rounded-[22px] border border-white/10 bg-white/[.035]">
-    {(item.image_urls?.length?item.image_urls:(item.image_url?[item.image_url]:[])).length>0&&<div className="flex snap-x gap-2 overflow-x-auto bg-black/30 p-2">{(item.image_urls?.length?item.image_urls:[item.image_url]).map((url,i)=><button key={i} type="button" onClick={()=>onImage(url,item.title+' · '+(i+1))} className={((item.image_urls?.length ? item.image_urls : (item.image_url ? [item.image_url] : [])).length === 1) ? "relative mx-auto block w-full max-w-full shrink-0 snap-center text-center" : "relative min-w-[80%] shrink-0 snap-center sm:min-w-[55%]"}><img src={url} alt={item.title+' · imagen '+(i+1)} loading="lazy" className="mx-auto h-auto max-h-[440px] w-full rounded-xl object-contain"/><span className="absolute bottom-2 right-2 rounded-full border border-white/20 bg-black/75 px-2.5 py-1.5 text-[10px] font-bold text-white shadow-lg">⌕ Tocá para ampliar</span></button>)}</div>}
+  const rawImages=item.image_urls?.length?item.image_urls:(item.image_url?[item.image_url]:[])
+  const logo=decor==='benefit'&&rawImages.length>=2?rawImages[0]:''
+  const images=(decor==='benefit'&&rawImages.length>=2?rawImages.slice(1):rawImages).filter(Boolean)
+  return <article data-news-id={item.id} className={'overflow-hidden rounded-[22px] border border-white/10 bg-white/[.035]'+(decor?' rf-dc-card':'')}>
+    {decor&&<RollerFeedDecemberArt type={decor} logo={logo}/>}
+    {images.length>0&&<div className={'flex snap-x gap-2 overflow-x-auto bg-black/30 p-2'+(decor==='benefit'?' rf-dc-flyer':'')}>{images.map((url,i)=><button key={i} type="button" onClick={()=>onImage(url,item.title+' · '+(i+1))} className={images.length===1?"relative mx-auto block w-full max-w-full shrink-0 snap-center text-center":"relative min-w-[80%] shrink-0 snap-center sm:min-w-[55%]"}><img src={url} alt={item.title+' · imagen '+(i+1)} loading="lazy" className="mx-auto h-auto max-h-[440px] w-full rounded-xl object-contain"/><span className="absolute bottom-2 right-2 rounded-full border border-white/20 bg-black/75 px-2.5 py-1.5 text-[10px] font-bold text-white shadow-lg">⌕ Tocá para ampliar</span></button>)}</div>}
     <div className="p-4">
-      <p className="text-[9px] font-black uppercase tracking-[.15em] text-[#BBFF1F]">{item.kind==='poll'?'Votación':item.kind==='event'?'Evento':'Novedad'}</p>
+      <p className="text-[9px] font-black uppercase tracking-[.15em] text-[#BBFF1F]">{decor?'Punta Rollers Oficial':item.kind==='poll'?'Votación':item.kind==='event'?'Evento':'Novedad'}</p>
       <h3 className="mt-1 font-bold text-white">{item.title}</h3>
-      {item.body && <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-white/65">{item.body}</p>}
+      {body && <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-white/75">{body}</p>}
+      {uid&&code&&<NewsCoupon code={code}/>}
       {item.link_url && /^https:\/\/[^\s]+$/i.test(item.link_url) && <a href={item.link_url} target="_blank" rel="noopener noreferrer" className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#BBFF1F]/50 bg-[#BBFF1F] px-4 py-3 text-center text-sm font-black text-black shadow-[0_0_20px_rgba(187,255,31,.12)]">{item.link_label||'Abrir enlace'} <span aria-hidden="true">↗</span></a>}
-      {item.event_at && <p className="mt-3 text-[11px] font-bold text-[#BBFF1F]">{new Date(item.event_at).toLocaleString('es-UY',{dateStyle:'long',timeStyle:'short'})}</p>}
-      {item.kind==='event' && item.allow_rsvp && <div className="mt-4"><button disabled={!uid||busy} onClick={()=>respond(null)} aria-pressed={Boolean(own)} className={`rounded-xl border px-4 py-2 text-xs font-bold disabled:opacity-40 ${own?'border-[#BBFF1F] bg-[#BBFF1F] text-black':'border-[#BBFF1F]/35 text-[#BBFF1F]'}`}>{own?'✓ Asistiré · cancelar':'Asistir'}</button><p className="mt-2 text-xs text-white/50">{responses.length} {responses.length===1?'persona confirmó':'personas confirmaron'} asistencia</p>{attendeeAvatars.length>0 && <div className="mt-2 flex items-center gap-2" aria-label="Asistentes con foto de perfil visible"><div className="flex -space-x-2">{attendeeAvatars.map((person,index)=><img key={index} src={person.photo_url} alt={person.display_name||'Asistente'} title={person.display_name||'Asistente'} loading="lazy" className="h-8 w-8 rounded-full border-2 border-[#0D0303] bg-white/10 object-cover" />)}</div><span className="text-[10px] text-white/45">Asistentes</span></div>}</div>}
+      {item.event_at && <p className="mt-3 text-[11px] font-bold text-[#BBFF1F]">{new Date(item.event_at).toLocaleString('es-UY',{dateStyle:'long',timeStyle:'short',timeZone:'America/Montevideo'})}</p>}
+      {decor==='class'&&item.allow_rsvp&&<div className="rf-dc-attendance mt-4">
+        {!classRsvp&&uid&&<p role="status" className="text-xs text-white/65">Consultando confirmaciones…</p>}
+        {classRsvp&&<>
+          {classRsvp.open?<button type="button" disabled={!uid||busy} onClick={()=>respondClass(!classRsvp.attending)} aria-pressed={Boolean(classRsvp.attending)} className="rounded-xl border border-[#ffc068] bg-[#1b1420] px-4 py-2.5 text-sm font-black text-[#ffdb9d] disabled:opacity-50">{classRsvp.attending?'✓ Asistiré · cancelar':'Asistir'}</button>:<p className="text-xs font-bold text-white/70">Confirmaciones cerradas</p>}
+          <p className="mt-2 text-xs text-white/70" aria-live="polite">{classRsvp.count} {classRsvp.count===1?'persona confirmó':'personas confirmaron'} asistencia</p>
+          {classRsvp.attending&&classRsvp.can_share_avatar&&<label className="mt-2 flex items-center gap-2 text-xs text-white/75">
+            <input type="checkbox" checked={Boolean(classRsvp.event_avatar_visible)} onChange={e=>respondClass(null,e.target.checked)} disabled={busy||(!classRsvp.open&&!classRsvp.event_avatar_visible)} />
+            Mostrar mi foto a la comunidad para este evento
+          </label>}
+          {classRsvp.people?.length>0&&<details className="mt-3">
+            <summary className="cursor-pointer list-none" aria-label="Ver asistentes que eligieron mostrar su foto"><span className="flex -space-x-2">{classRsvp.people.map((who,i)=><img key={i} src={who.photo_url} alt={who.display_name||'Asistente'} title={who.display_name||'Asistente'} loading="lazy" className="h-9 w-9 rounded-xl border-2 border-[#302032] object-cover"/>)}</span><span className="text-[10px] text-white/65">Ver asistentes</span></summary>
+            <ul className="mt-2 grid grid-cols-2 gap-2">{classRsvp.people.map((who,i)=><li key={i} className="text-xs text-white/75">{who.display_name||'Asistente'}</li>)}</ul>
+          </details>}
+          <p className="mt-2 text-[11px] text-white/55">Solo aparecen las fotos autorizadas para este evento.</p>
+        </>}
+      </div>}
+      {decor!=='class' && item.kind==='event' && item.allow_rsvp && <div className="mt-4"><button disabled={!uid||busy} onClick={()=>respond(null)} aria-pressed={Boolean(own)} className={`rounded-xl border px-4 py-2 text-xs font-bold disabled:opacity-40 ${own?'border-[#BBFF1F] bg-[#BBFF1F] text-black':'border-[#BBFF1F]/35 text-[#BBFF1F]'}`}>{own?'✓ Asistiré · cancelar':'Asistir'}</button><p className="mt-2 text-xs text-white/50">{responses.length} {responses.length===1?'persona confirmó':'personas confirmaron'} asistencia</p>{attendeeAvatars.length>0 && <div className="mt-2 flex items-center gap-2" aria-label="Asistentes con foto de perfil visible"><div className="flex -space-x-2">{attendeeAvatars.map((person,index)=><img key={index} src={person.photo_url} alt={person.display_name||'Asistente'} title={person.display_name||'Asistente'} loading="lazy" className="h-8 w-8 rounded-full border-2 border-[#0D0303] bg-white/10 object-cover" />)}</div><span className="text-[10px] text-white/45">Asistentes</span></div>}</div>}
       {item.kind==='poll' && <div className="mt-4 space-y-2">{options.map(o=>{const count=responses.filter(r=>r.option_id===o.id).length;return <button key={o.id} type="button" disabled={!uid||busy} onClick={()=>respond(o.id)} className={`w-full rounded-xl border p-3 text-left text-xs disabled:opacity-50 ${own?.option_id===o.id?'border-[#BBFF1F] bg-[#BBFF1F]/10 text-[#BBFF1F]':'border-white/15 bg-black/25 text-white/75'}`}><span className="flex justify-between gap-2"><span>{o.label}</span><span>{count} votos</span></span><span className="mt-2 block h-1 overflow-hidden rounded-full bg-white/10"><span className="block h-full rounded-full bg-[#BBFF1F]/70" style={{width:`${responses.length?count/responses.length*100:0}%`}}/></span></button>})}<p className="text-[11px] text-white/45">{responses.length} votos · {own?'Tu voto quedó registrado':'Elegí una opción para votar'}</p></div>}
-      <div className="mt-4 border-t border-white/10 pt-3"><div className="flex flex-wrap gap-2">{['❤️','👏','🔥','😍','🙌'].map(emoji=><button key={emoji} type="button" disabled={!uid||busy} onClick={()=>react(emoji)} aria-pressed={reactions.some(r=>r.user_id===uid&&r.emoji===emoji)} className={'rounded-full border px-3 py-2 text-xs disabled:opacity-40 '+(reactions.some(r=>r.user_id===uid&&r.emoji===emoji)?'border-[#FF0055] bg-[#FF0055]/20':'border-white/15')}>{emoji} {reactions.filter(r=>r.emoji===emoji).length}</button>)}</div>
+      <div className="mt-4 border-t border-white/10 pt-3"><div className="flex flex-wrap gap-2">{['❤️','👏','🔥','😍','🙌'].map(emoji=><button key={emoji} type="button" disabled={!uid||busy} onClick={()=>react(emoji)} aria-pressed={reactions.some(r=>r.user_id===uid&&r.emoji===emoji)} className={'rf-dc-react rounded-full border px-3 py-2 text-xs disabled:opacity-40 '+(reactions.some(r=>r.user_id===uid&&r.emoji===emoji)?'border-[#FF0055] bg-[#FF0055]/20':'border-white/15')}>{emoji} {reactions.filter(r=>r.emoji===emoji).length}</button>)}</div>
       <p className="mt-4 text-xs font-bold text-white/80">Comentarios ({comments.length})</p>
       <div className="mt-2 max-h-72 space-y-3 overflow-y-auto">{comments.map(comment=>{const person=people.find(p=>p.comment_id===comment.id);return <div key={comment.id} className="flex gap-2">{person?.photo_url?<img src={person.photo_url} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover"/>:<div className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/10 text-xs">👤</div>}<div className="min-w-0 flex-1"><p className="text-[11px] font-bold text-white">{person?.display_name||'Alumno'}</p><p className="whitespace-pre-wrap break-words text-xs text-white/65">{comment.body}</p></div>{uid===comment.user_id&&<button type="button" disabled={busy} onClick={()=>deleteComment(comment)} className="text-[10px] text-red-300">Eliminar</button>}</div>})}</div>
       {uid&&<form onSubmit={sendComment} className="mt-3 flex gap-2"><input maxLength={1000} value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Escribí un comentario…" aria-label="Comentario" className="min-w-0 flex-1 rounded-xl border border-white/15 bg-black/30 px-3 py-2 text-xs text-white"/><button disabled={busy||!draft.trim()} className="rounded-xl bg-[#FF0055] px-3 py-2 text-xs font-bold text-white disabled:opacity-40">Enviar</button></form>}

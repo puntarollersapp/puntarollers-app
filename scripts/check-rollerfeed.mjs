@@ -27,3 +27,16 @@ assert.match(activity,/summerOwner\s*&&\s*summerParams\.get\('vista'\)\s*===\s*'
 assert.match(read('src/components/RollerFeedSummer2027.jsx'),/clipsOnPhone&&<><RollerClipsPreview/)
 assert.match(read('src/components/profile/ProfileSummer2027.jsx'),/view==='RClips'&&clipsOnPhone/)
 console.log('RClips 2027 preview isolation checks passed.')
+
+// Keep December changes scoped to the classic feed and keep member assets private.
+const december = read('src/components/RollerFeedSeasonal.jsx')
+const entry = read('src/pages/Login.jsx')
+assert.match(activity,/RollerFeedSeasonal currentOnly/)
+assert.match(activity,/Recordatorio de la rolleada navideña[^\n]+PiriapolisChristmasEvent/)
+assert.doesNotMatch(activity,/aria-label="Celebraciones PR"|aria-label="Hamburguesada PR en Parque Indígena"|<SecretSantaNotice|<SocialDaily/)
+assert.ok(activity.indexOf('<section id="rollerfeed-actividades"')<activity.indexOf('<RollerFeedCommunity initialPosts='))
+assert.match(activity,/if\s*\(summerView\)/)
+assert.match(entry,/if \(user\?\.role === 'alumno'\) return '\/app\/actividad'/)
+assert.match(december,/from\('pr-december-news-art'\)\.createSignedUrls/)
+assert.doesNotMatch(december,/PUNTAROLLERS10/)
+console.log('Current RollerFeed December layout, entry and isolated newsletter checks passed.')
