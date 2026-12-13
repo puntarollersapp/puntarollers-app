@@ -1177,7 +1177,7 @@ export default function Activity() {
   if (summerView) {
     const own = findProfile(profilesByAnyId, profileId)
     const tracks = feedItems.filter(item => item.type === 'Entrenamiento').slice(0, 12)
-    return <AppLayout title="RollerFeed 2027"><RollerFeedSummer2027 socialEnabled={socialVisualStatus?.enabled} avatar={getProfilePhoto(own || {})} birthdays={todaysBirthdays} upcoming={upcomingBirthdays} posts={socialPosts} albums={shifterAlbums} tracks={tracks} formatDistance={formatDistance} formatDuration={formatDuration}/></AppLayout>
+    return <AppLayout title="RollerFeed 2027"><RollerFeedSummer2027 socialEnabled={socialVisualStatus?.enabled} avatar={getProfilePhoto(own || {})} birthdays={todaysBirthdays} upcoming={upcomingBirthdays} renderBirthday={item=><><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={undefined}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></>} posts={socialPosts} albums={shifterAlbums} tracks={tracks} formatDistance={formatDistance} formatDuration={formatDuration}/></AppLayout>
   }
 
   const emptyState =
@@ -1997,7 +1997,7 @@ function ReactionPanel({
         {action}
       </div>
 
-      {reactions.length > 0 && (
+      {reactions.length > 0 && onOpenReactions && (
         <button
           type="button"
           onClick={onOpenReactions}
