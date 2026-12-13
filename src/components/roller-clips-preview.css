@@ -179,3 +179,14 @@
 .rc-studio .rc-studio-audience{border-top:1px solid #b5ffe332;padding-top:7px;margin:0;display:grid;gap:2px}.rc-studio-audience strong{color:#a9ffe4}
 .rc-studio .rc-upload-dock{flex:none;margin-inline:-2px}
 @media(prefers-reduced-motion:reduce){.rc-studio-hero>.rc-art{animation:none}}
+
+/* The intro must never shrink when the rest of the studio exceeds the viewport. */
+.rc-dialog{position:fixed;inset:0;margin:0;background:#101627;overscroll-behavior:none}
+.rc-upload{overscroll-behavior:none}
+.rc-studio-hero{flex:0 0 auto;min-block-size:112px}
+.rc-studio .rc-upload-dock{background:#101627;box-shadow:0 -10px 16px #101627dc}
+.rc-reactions{top:clamp(25px,10%,72px);transform:none}
+.rc-manual-play[data-audio-blocked=true]{width:max-content;max-width:68%;height:auto;min-height:44px;display:inline-flex;gap:6px;align-items:center;padding:8px 12px;border-radius:999px;font-size:.75rem;font-weight:850}
+.rc-manual-play[data-audio-blocked=true]>svg{width:16px;height:16px;flex:none}
+.rc-private-entry{margin-top:4px}
+@media(max-height:520px){.rc-reactions{top:7px;transform:none}}
