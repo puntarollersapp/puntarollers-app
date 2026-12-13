@@ -18,3 +18,12 @@ for(const [name,source] of [['community feed',social],['comments',comments],['ac
 assert.ok(social.includes('interactionProfiles[c.profile_id]'),'Comments must resolve member identity')
 assert.ok(social.includes('Ver nombres de quienes reaccionaron'),'Reactions must offer a list of participants')
 console.log('RollerFeed identity wiring checks passed. Live permissions still require integration tests.')
+
+// RClips is part of the owner-only 2027 preview, not the running feed or profiles.
+for (const legacySurface of [activity,read('src/pages/Profile2026.jsx'),read('src/pages/FriendProfile.jsx')]) {
+  assert.doesNotMatch(legacySurface,/RollerClipsPreview|RollerClipsButton|rc-community-launch/,'Do not mount RClips on the current platform')
+}
+assert.match(activity,/summerOwner\s*&&\s*summerParams\.get\('vista'\)\s*===\s*'verano-2027'/)
+assert.match(read('src/components/RollerFeedSummer2027.jsx'),/clipsOnPhone&&<><RollerClipsPreview/)
+assert.match(read('src/components/profile/ProfileSummer2027.jsx'),/view==='RClips'&&clipsOnPhone/)
+console.log('RClips 2027 preview isolation checks passed.')
