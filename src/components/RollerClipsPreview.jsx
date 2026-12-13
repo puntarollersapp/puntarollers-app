@@ -108,7 +108,9 @@ function ClipUpload({onStored,onCancel,busy,setBusy,shared=false,official=false,
    let payload=prepared.current||file
    if(!prepared.current&&needsRClipPreparation(file)){
     setStatus('Preparando el video…')
-    payload=await prepareRClip(file,{onProgress:setProgress})
+    payload=await prepareRClip(file,{onProgress:setProgress,onAttempt:attempt=>{
+     if(attempt>1)setStatus('Preparando una versión más liviana…')
+    }})
     prepared.current=payload
    }
    const {data:auth,error:sessionError}=await supabase.auth.getSession()
