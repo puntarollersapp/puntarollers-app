@@ -285,7 +285,7 @@ export default function RollerClipsPreview({surface='feed', name='Claudio'}){
  function hide(){
   if(busy)return
   setUpload(false);setSavedOnly(false);setSound(false)
-  if(surface==='feed'){const next=new URLSearchParams(params);next.delete('clips');setParams(next,{replace:true,preventScrollReset:true})}
+  if(surface==='feed'){resume.current=0;setSelected(0);const next=new URLSearchParams(params);next.delete('clips');setParams(next,{replace:true,preventScrollReset:true})}
   else setProfileOpen(false)
  }
  useEffect(()=>{
