@@ -182,7 +182,7 @@ function LegacyCreate({onClose}){
    <div className="rf27-legacy-inner"><SocialComposer visualKind="post" onPublished={onClose}/></div>
  </dialog>
 }
-export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, upcoming, renderBirthday, posts, albums, tracks, renderTrack}){
+export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, upcoming, renderBirthday, posts, albums, tracks, renderTrack,officialClips=false}){
  const [legacy,setLegacy]=useState(false)
  const clipsOnPhone=isRollerClipsPhone()
  const feed=useRef(null)
@@ -206,9 +206,9 @@ export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, 
   <div className="rf27-private"><span>VISTA PRIVADA · 2027</span><Link to="/app/actividad">Volver al feed actual ↗</Link></div>
   <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>La pista sigue acá.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
   <RollerFeedOnline summer/>
-  {clipsOnPhone&&<RollerClipsPreview/>}
-  <div className={clipsOnPhone?"rf27-feed-quick rf27-clips-quick":"rf27-feed-quick"}><p><span aria-hidden="true"/> Publicaciones</p><div className="rf27-clips-actions">{clipsOnPhone&&<RollerClipsButton upload/>}<button type="button" aria-haspopup="dialog" onClick={()=>publish()}><b aria-hidden="true">＋</b> Publicar</button></div></div>
-  <RollerFeedCommunity summer initialPosts={posts} albums={albums} cleanDecember summerInsert={afterFirst} summerSecondInsert={afterSecond} summerClipsAction={clipsOnPhone?<RollerClipsButton/>:null}/>
+  {clipsOnPhone&&<><RollerClipsPreview/><RollerClipsPreview shared official={officialClips}/></>}
+  <div className={clipsOnPhone?"rf27-feed-quick rf27-clips-quick":"rf27-feed-quick"}><p><span aria-hidden="true"/> Publicaciones</p><div className="rf27-clips-actions">{clipsOnPhone&&<RollerClipsButton shared upload/>}<button type="button" aria-haspopup="dialog" onClick={()=>publish()}><b aria-hidden="true">＋</b> Publicar</button></div></div>
+  <RollerFeedCommunity summer initialPosts={posts} albums={albums} cleanDecember summerInsert={afterFirst} summerSecondInsert={afterSecond} summerClipsAction={clipsOnPhone?<RollerClipsButton shared/>:null}/>
   <SocialDaily featuredOnly/>
   {legacy&&<LegacyCreate onClose={()=>setLegacy(false)}/>}
 
