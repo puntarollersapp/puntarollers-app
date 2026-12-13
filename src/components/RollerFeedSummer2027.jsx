@@ -1,5 +1,6 @@
-import {useRef,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {Link} from 'react-router-dom'
+import {supabase} from '../lib/supabase'
 import RollerFeedOnline from './RollerFeedOnline'
 import RollerFeedNotifications from './RollerFeedNotifications'
 import RollerFeedCommunity,{ConversometroBanner} from './RollerFeedCommunity'
@@ -79,12 +80,46 @@ function TrackRail({entries,formatDistance,formatDuration}){
    <Link className="rf27-textLink" to="/app/actividad#rollerfeed-actividades">Ver entrenamientos y sus comentarios ↗</Link>
  </section>
 }
+const countFormat=new Intl.NumberFormat('es-UY',{maximumFractionDigits:0,useGrouping:'always'})
+function numberDate(value){
+ return /^\d{4}-\d{2}-\d{2}$/.test(value||'')?value.split('-').reverse().join('/'):''
+}
+function FeedTotals(){
+ const [numbers,setNumbers]=useState(null)
+ const [unavailable,setUnavailable]=useState(false)
+ useEffect(()=>{
+  const controller=new AbortController()
+  async function load(){
+   try{
+    const {data}=await supabase.auth.getSession(),token=data.session?.access_token
+    if(!token)throw new Error('No session')
+    const response=await fetch('/api/rollerfeed-preview-totals',{headers:{Authorization:'Bearer '+token},cache:'no-store',signal:controller.signal})
+    if(!response.ok)throw new Error('No totals')
+    const row=await response.json()
+    if(!Number.isSafeInteger(row?.students)||row.students<0||!Number.isFinite(row?.kilometers)||row.kilometers<0)throw new Error('Invalid totals')
+    if(!controller.signal.aborted)setNumbers(row)
+   }catch{if(!controller.signal.aborted)setUnavailable(true)}
+  }
+  void load()
+  return ()=>controller.abort()
+ },[])
+ return <section className="rf27-board" aria-label="Punta Rollers en números">
+  <p className="rf27-board-label"><span aria-hidden="true"/> PUNTA ROLLERS EN NÚMEROS</p>
+  <dl>
+   <div className="rf27-board-people"><dt>Patinadores</dt><dd className="font-display">{numbers?countFormat.format(numbers.students):'—'}</dd><small>Alumnos activos con cuenta</small></div>
+   <div className="rf27-board-distance"><dt>Distancia acumulada</dt><dd className="font-display">{numbers?countFormat.format(Math.round(numbers.kilometers)):'—'}<em> km</em></dd><small>Desde el 25/09/2026 · Strava</small></div>
+  </dl>
+  {unavailable&&<p className="rf27-board-stamp">No pudimos cargar los contadores.</p>}
+  {numbers&&!numbers.latest&&<p className="rf27-board-stamp">Últimos datos verificados · Alumnos: {numberDate(numbers.studentsAsOf)} · Km: {numberDate(numbers.kilometersAsOf)}</p>}
+ </section>
+}
 export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, upcoming, renderBirthday, posts, albums, tracks, formatDistance, formatDuration}){
  function publish(){window.dispatchEvent(socialEnabled?new CustomEvent('pr-social2-open',{detail:{kind:'choose'}}):new Event('pr-social-open-composer'))}
  return <div className="pr-page rf27">
   <div className="rf27-private"><span>VISTA PRIVADA · 2027</span><Link to="/app/actividad">Volver al feed actual ↗</Link></div>
   <RollerFeedOnline summer/>
-  <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>Tu gente. Tus avances.<br/>Todo lo que pasa sobre ruedas.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
+  <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>La pista sigue acá.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
+  <FeedTotals/>
   <button className="rf27-compose" onClick={publish} type="button"><span className="rf27-face" aria-hidden="true">{avatar?<img src={avatar} alt=""/>:'PR'}</span><span><strong>¿Qué onda sobre ruedas hoy?</strong><small>Publica en el RollerFeed actual</small></span><b>＋</b></button>
   <section className="rf27-converso-feature" aria-label="Conversómetro"><ConversometroBanner/></section>
   {birthdays.length>0&&<BirthdayStage birthdays={birthdays} upcoming={upcoming} renderBirthday={renderBirthday}/>}
