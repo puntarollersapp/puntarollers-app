@@ -1,4 +1,4 @@
-.rf27{--mint:#7fffd4;--paper:#f4fbff;--muted:#c3cdec;max-width:840px;margin-inline:auto;display:grid;gap:12px;min-width:0;color:var(--paper);padding-bottom:26px}
+.rf27{--mint:#7fffd4;--paper:#f4fbff;--muted:#c3cdec;max-width:840px;margin-inline:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0;color:var(--paper);padding-bottom:26px}
 .rf27 :is(a,button,[tabindex]):focus-visible{outline:2px solid var(--mint);outline-offset:3px}
 .rf27-private{display:flex;gap:6px;align-items:center;justify-content:space-between;color:var(--muted);font-size:.68rem;font-weight:750}
 .rf27-private>span,.rf27-eyebrow{color:var(--mint);letter-spacing:.13em;font-size:.65rem;font-weight:900}
@@ -53,3 +53,5 @@
 .rf27 .rf27-postCard [aria-pressed=true]{animation:rf27-react .32s ease-out}
 @keyframes rf27-react{45%{filter:drop-shadow(0 0 7px #7fffd4);transform:scale(1.06)}}
 @media(prefers-reduced-motion:reduce){.rf27 *{animation:none!important;scroll-behavior:auto!important}}
+
+.rf27 > *{min-width:0}
