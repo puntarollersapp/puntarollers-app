@@ -282,10 +282,10 @@ function ClipSlide({clip,active,author,onPatch,sound,setSound,shared}){
  async function markSeen(event){
   if(!active||clip.seen_at||seenLock.current)return
   const video=event.currentTarget
-  if(!Number.isFinite(video.duration)||video.duration<=0)return
+  const threshold=Number.isFinite(video.duration)&&video.duration>0?Math.min(3,video.duration*.72):3
   let played=0
   for(let i=0;i<video.played.length;i++)played+=video.played.end(i)-video.played.start(i)
-  if(played<Math.min(3,video.duration*.72))return
+  if(played<threshold)return
   seenLock.current=true
   try{
    const {data,error}=await (shared?supabase.rpc('pr_rclips_interact',{p_clip:clip.id,p_action:'seen'}):supabase.from(CLIPS).update({seen_at:new Date().toISOString()}).eq('id',clip.id).select('id,seen_at').single())

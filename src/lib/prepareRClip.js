@@ -3,7 +3,7 @@ export const RCLIP_SOURCE_MAX = 200 * 1024 * 1024
 
 export class RClipPreparationError extends Error {}
 
-const formats = ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm']
+const formats = ['video/mp4;codecs=avc1.42001f,mp4a.40.2', 'video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4']
 const fallback = 'Este navegador no pudo optimizar el video. Probá en Chrome actualizado o exportalo en MP4 a 720p y volvé a elegirlo.'
 export const needsRClipPreparation = file => file.size > RCLIP_STORED_MAX || !['video/mp4', 'video/webm'].includes(file.type)
 
