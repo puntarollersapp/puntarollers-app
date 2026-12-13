@@ -1,6 +1,7 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
-import RollerFeedDecemberArt,{decemberNewsType,splitNewsCoupon,NewsCoupon} from './RollerFeedDecemberArt'
+import RollerFeedDecemberArt,{decemberNewsType,splitNewsCoupon,NewsCoupon,PowerSlideFlyerCarousel} from './RollerFeedDecemberArt'
 
 export default function NewsInteractive({ item, uid, onImage }) {
   const decor=decemberNewsType(item.id)
@@ -98,17 +99,22 @@ export default function NewsInteractive({ item, uid, onImage }) {
     setBusy(false)
   }
   const rawImages=item.image_urls?.length?item.image_urls:(item.image_url?[item.image_url]:[])
-  const logo=decor==='benefit'&&rawImages.length>=2?rawImages[0]:''
-  const images=(decor==='benefit'&&rawImages.length>=2?rawImages.slice(1):rawImages).filter(Boolean)
-  return <article data-news-id={item.id} className={'overflow-hidden rounded-[22px] border border-white/10 bg-white/[.035]'+(decor?' rf-dc-card':'')}>
+  const logo=decor==='benefit'?item.image_url:''
+  const images=(decor==='benefit'?(item.image_urls||[]):rawImages).filter(Boolean)
+  return <article data-news-id={item.id} className={'overflow-hidden rounded-[22px] border border-white/10 bg-white/[.035]'+(decor?' rf-dc-card rf-dc-card--'+decor:'')}>
     {decor&&<RollerFeedDecemberArt type={decor} logo={logo}/>}
-    {images.length>0&&<div className={'flex snap-x gap-2 overflow-x-auto bg-black/30 p-2'+(decor==='benefit'?' rf-dc-flyer':'')}>{images.map((url,i)=><button key={i} type="button" onClick={()=>onImage(url,item.title+' · '+(i+1))} className={images.length===1?"relative mx-auto block w-full max-w-full shrink-0 snap-center text-center":"relative min-w-[80%] shrink-0 snap-center sm:min-w-[55%]"}><img src={url} alt={item.title+' · imagen '+(i+1)} loading="lazy" className="mx-auto h-auto max-h-[440px] w-full rounded-xl object-contain"/><span className="absolute bottom-2 right-2 rounded-full border border-white/20 bg-black/75 px-2.5 py-1.5 text-[10px] font-bold text-white shadow-lg">⌕ Tocá para ampliar</span></button>)}</div>}
+    {decor!=='benefit'&&images.length>0&&<div className="flex snap-x gap-2 overflow-x-auto bg-black/30 p-2">{images.map((url,i)=><button key={i} type="button" onClick={()=>onImage(url,item.title+' · '+(i+1))} className={images.length===1?"relative mx-auto block w-full max-w-full shrink-0 snap-center text-center":"relative min-w-[80%] shrink-0 snap-center sm:min-w-[55%]"}><img src={url} alt={item.title+' · imagen '+(i+1)} loading="lazy" className="mx-auto h-auto max-h-[440px] w-full rounded-xl object-contain"/><span className="absolute bottom-2 right-2 rounded-full border border-white/20 bg-black/75 px-2.5 py-1.5 text-[10px] font-bold text-white shadow-lg">⌕ Tocá para ampliar</span></button>)}</div>}
     <div className="p-4">
       <p className="text-[9px] font-black uppercase tracking-[.15em] text-[#BBFF1F]">{decor?'Punta Rollers Oficial':item.kind==='poll'?'Votación':item.kind==='event'?'Evento':'Novedad'}</p>
       <h3 className="mt-1 font-bold text-white">{item.title}</h3>
-      {body && <p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-white/75">{body}</p>}
+      {decor==='go'?<>
+        <p className="mt-2 text-sm leading-relaxed text-white/80">Diciembre es la última vuelta del TopRanking. En enero se termina el <strong>podio individual de alumnos por kilómetros</strong> y el sistema de premios ligado a ese podio. Tus salidas y kilómetros se siguen registrando.</p>
+        <p className="mt-3 text-sm leading-relaxed text-white/70">No es un adiós: es un cambio de pista. Lo próximo es <strong>PR GO</strong>, nuestra app para conquistar zonas en patines y jugar en equipo. ¡Preparate!</p>
+        <Link to="/ranking-semanal" className="rf-dc-ranking-link"><span>Ver el TopRanking actual</span><span aria-hidden="true">↗</span></Link>
+      </>:body&&<p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-white/75">{body}</p>}
       {uid&&code&&<NewsCoupon code={code}/>}
       {item.link_url && /^https:\/\/[^\s]+$/i.test(item.link_url) && <a href={item.link_url} target="_blank" rel="noopener noreferrer" className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-[#BBFF1F]/50 bg-[#BBFF1F] px-4 py-3 text-center text-sm font-black text-black shadow-[0_0_20px_rgba(187,255,31,.12)]">{item.link_label||'Abrir enlace'} <span aria-hidden="true">↗</span></a>}
+      {decor==='benefit'&&images.length>0&&<PowerSlideFlyerCarousel images={images} onImage={onImage}/>}
       {item.event_at && <p className="mt-3 text-[11px] font-bold text-[#BBFF1F]">{new Date(item.event_at).toLocaleString('es-UY',{dateStyle:'long',timeStyle:'short',timeZone:'America/Montevideo'})}</p>}
       {decor==='class'&&item.allow_rsvp&&<div className="rf-dc-attendance mt-4">
         {!classRsvp&&uid&&<p role="status" className="text-xs text-white/65">Consultando confirmaciones…</p>}
