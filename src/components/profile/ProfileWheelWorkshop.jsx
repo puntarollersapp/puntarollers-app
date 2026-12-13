@@ -108,7 +108,7 @@ export function WheelWorkshop({ workshop, blockRef }){
     <summary className="pr-wheelHero">
       <span className="pr-wheelHero-copy">
         <span className="pr-wheelKicker">TALLER PR</span>
-        <span className="pr-wheelFeature-title">Rotar <em>ruedas.</em></span>
+        <span className="pr-wheelFeature-title">¡Rotar tus <em>ruedas!</em></span>
         <span className="pr-wheelFeature-intro">Guía visual, historial y avisos para cuidar tus patines.</span>
         {workshop.due&&<span className="pr-wheelFeature-due">Te toca revisar tus ruedas</span>}
         <span className="pr-wheelFeature-cta"><span className="pr-wheelFeature-open">Abrir taller</span><span className="pr-wheelFeature-close">Cerrar taller</span> <span aria-hidden="true">↓</span></span>

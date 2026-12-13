@@ -110,7 +110,6 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
     setWorkshopJump(0)
   }, [workshopJump])
   const wheelNotice=workshop.due?<button className="pr-wheelReminder" type="button" onClick={()=>{setView('Muro');setWorkshopJump(value=>value+1)}}>Te toca revisar tus ruedas <span aria-hidden="true">↗</span></button>:null
-  const [accessories,setAccessories]=useState(false)
   const pilot=useProfilePilot(authId)
   const [draft, setDraft] = useState('')
   const [feeling, setFeeling] = useState('')
@@ -142,7 +141,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
       </div>
       <dialog className="pr-summer27-portrait" ref={photo} aria-label="Foto de perfil">{picture && <img src={picture} alt={'Foto de ' + name}/>}<form method="dialog"><button className="pr-summer27-outline">Cerrar foto</button></form></dialog>
     </header>
-    <section className="pr-summer27-accessoryDock" aria-label="Accesorios de perfil"><button type="button" onClick={()=>setAccessories(value=>!value)} aria-expanded={accessories}><Icon name="spark"/><span><strong>Accesorios de perfil</strong><small>Equipá un accesorio para tu foto</small></span><b aria-hidden="true">{accessories?'−':'↗'}</b></button>{accessories&&<ProfileAccessories profile={profile}/>}</section>
+    <ProfileAccessories profile={profile} compact/>
     <Link to="/app/comunidad" className="pr-summer27-circle"><div><p className="pr-summer27-kicker">TU CÍRCULO</p><h2>Amigos roller</h2></div><div className="pr-summer27-faces">{friends.slice(0,5).map((friend,i) => <span className="pr-summer27-friendTile" style={{'--friend-i':i}} key={friend.id || i}><ProfileAvatar profile={friend} className="h-full w-full" rounded="rounded-[10px]" badge={false}/></span>)}{friends.length>5 && <b>+{friends.length-5}</b>}{!friends.length && <span className="pr-summer27-add" aria-hidden="true">+</span>}</div><span className="pr-summer27-circle-arrow"><Icon name="arrow"/></span></Link>
     {view!=='Muro'&&view!=='Avisos'&&wheelNotice}<div className="pr-summer27-switch" role="group" aria-label="Secciones de tu perfil">{['Muro','Rendimiento','Historial','Avisos'].map(item => <button type="button" key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item==='Avisos'?<SummerVector type="bell"/>:<Icon name={item==='Muro'?'wall':item==='Historial'?'list':'wave'}/>}{item}</button>)}</div>
     <div className="pr-summer27-grid">
