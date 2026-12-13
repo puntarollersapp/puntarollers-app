@@ -3,14 +3,14 @@ import { ownerPreviewStatus } from './la-vuelta-preview.js'
 const origin = 'https://ycgxnzeaihuwlwfwalom.supabase.co'
 const from = '2026-09-25'
 const dateUY = (stamp = new Date()) => new Intl.DateTimeFormat('sv-SE', {timeZone:'America/Montevideo',year:'numeric',month:'2-digit',day:'2-digit'}).format(stamp)
-const snapshot = {students:67,kilometers:2815.406,asOf:'2026-12-13'}
+const snapshot = {students:73,kilometers:2815.406,asOf:'2026-12-13'}
 
 export async function queryNumbers({authorization,apiKey,request=fetch,today=dateUY()}){
  const headers={apikey:apiKey,Authorization:authorization}
  const options={headers,cache:'no-store',redirect:'error'}
  const [studentData,kmData]=await Promise.allSettled([
   (async()=>{
-   const result=await request(origin+'/rest/v1/profiles?select=id&role=eq.alumno&estado=eq.Activo&auth_user_id=not.is.null',{...options,method:'HEAD',headers:{...headers,Prefer:'count=exact',Range:'0-0'},signal:AbortSignal.timeout(4500)})
+   const result=await request(origin+'/rest/v1/profiles?select=id&role=eq.alumno&auth_user_id=not.is.null',{...options,method:'HEAD',headers:{...headers,Prefer:'count=exact',Range:'0-0'},signal:AbortSignal.timeout(4500)})
    const total=result.headers.get('content-range')?.match(/\/(\d+)$/)?.[1]
    return result.ok&&total!==undefined?Number(total):null
   })(),
