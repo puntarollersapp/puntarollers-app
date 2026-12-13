@@ -146,11 +146,11 @@ export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, 
  }
  const conversometro=<section key="rf-feature-converso" className="rf27-converso-feature" aria-label="Conversómetro"><ConversometroBanner/></section>
  const cumple=<BirthdayStage key="rf-feature-cumples" birthdays={birthdays} upcoming={upcoming} renderBirthday={renderBirthday}/>
- return <div className="pr-page rf27 rf27-first-post">
+ return <div className="pr-page rf27 rf27-first-post rf27-editorial">
   <div className="rf27-private"><span>VISTA PRIVADA · 2027</span><Link to="/app/actividad">Volver al feed actual ↗</Link></div>
-  <RollerFeedOnline summer/>
   <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>La pista sigue acá.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
-  <div className="rf27-feed-quick"><p><span aria-hidden="true"/> Publicaciones <small>· Lo último en la pista</small></p><button type="button" aria-haspopup="dialog" onClick={()=>publish()}><b aria-hidden="true">＋</b> Publicar</button></div>
+  <RollerFeedOnline summer/>
+  <div className="rf27-feed-quick"><p><span aria-hidden="true"/> Publicaciones</p><button type="button" aria-haspopup="dialog" onClick={()=>publish()}><b aria-hidden="true">＋</b> Publicar</button></div>
   <RollerFeedCommunity summer initialPosts={posts} albums={albums} cleanDecember summerInsert={conversometro} summerSecondInsert={cumple}/>
   <SocialDaily featuredOnly/>
   <FeedTotals/>
