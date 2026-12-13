@@ -89,3 +89,5 @@
 .rf-dc-gallery-back{left:7px}.rf-dc-gallery-next{right:7px}
 .rf-dc-gallery-back:disabled,.rf-dc-gallery-next:disabled{opacity:.28}
 .rf-dc-gallery button:focus-visible{outline:2px solid #a8e8ff;outline-offset:-2px}
+
+.rf-dc-go-visual img{object-position:center 18%}
