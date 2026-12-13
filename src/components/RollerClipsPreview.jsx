@@ -1,6 +1,6 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
 import {useSearchParams} from 'react-router-dom'
-import {supabase} from '../lib/supabase'
+import {supabase,supabaseUrl,supabaseAnonKey} from '../lib/supabase'
 import './roller-clips-preview.css'
 import {orderRollerClips} from '../lib/rollerClipsOrder'
 
@@ -8,7 +8,7 @@ const BUCKET='pr-roller-clips-preview'
 const CLIPS='pr_roller_clips_preview'
 const COMMENTS='pr_roller_clips_preview_comments'
 const MAX=25*1024*1024
-const FIELDS='id,caption,media_path,reaction,created_at,author_brand,overlay_text,overlay_font,overlay_location,overlay_color,saved_at,seen_at'
+const FIELDS='id,caption,media_path,reaction,created_at,author_brand,overlay_text,overlay_font,overlay_location,overlay_color,saved_at,seen_at,clip_url'
 const choices=[['heart','❤️','Me encanta'],['fire','🔥','Fuego'],['skate','🛼','Sobre ruedas'],['clap','👏','Aplausos']]
 const reduced=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches
 function Spark({type='play'}){
@@ -27,9 +27,40 @@ function AuthorMark({brand,profile}){
 function ClipOverlay({text,font,location,color}){
  return text?<div className="rc-overlay-text" data-font={font} data-location={location} data-color={color}>{text}</div>:null
 }
+function clipLink(value){
+ const raw=value?.trim()
+ if(!raw||raw.length>500||/[\\\s\u0000-\u001f]/.test(raw)||!/^https:\/\//i.test(raw))return null
+ try{
+  const url=new URL(raw)
+  return url.protocol==='https:'&&!url.username&&!url.password&&/^([a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(url.hostname)&&url.href.length<=500?url:null
+ }catch{return null}
+}
+function sendClipBytes(path,file,token,onProgress){
+ return new Promise((resolve,reject)=>{
+  const xhr=new XMLHttpRequest()
+  xhr.open('POST',supabaseUrl+'/storage/v1/object/'+BUCKET+'/'+path.split('/').map(encodeURIComponent).join('/'))
+  xhr.setRequestHeader('apikey',supabaseAnonKey)
+  xhr.setRequestHeader('Authorization','Bearer '+token)
+  xhr.setRequestHeader('Content-Type',file.type)
+  xhr.setRequestHeader('Cache-Control','max-age=0')
+  xhr.setRequestHeader('x-upsert','false')
+  xhr.timeout=180000
+  xhr.upload.onprogress=e=>{if(e.lengthComputable&&e.total>0)onProgress(Math.min(100,Math.floor(e.loaded/e.total*100)))}
+  xhr.onload=()=>{
+   if(xhr.status>=200&&xhr.status<300){resolve();return}
+   let data
+   try{data=JSON.parse(xhr.responseText)}catch{}
+   if([400,409].includes(xhr.status)&&String(data?.statusCode)==='409'&&/already exists|duplicate/i.test(data?.message||data?.error||'')){resolve();return}
+   reject(Error('Storage rejected upload'))
+  }
+  xhr.onerror=xhr.ontimeout=xhr.onabort=()=>reject(Error('Upload interrupted'))
+  xhr.send(file)
+ })
+}
 function ClipUpload({onStored,onCancel,busy,setBusy}){
  const [file,setFile]=useState(null),[caption,setCaption]=useState(''),[preview,setPreview]=useState(''),[status,setStatus]=useState(''),[error,setError]=useState('')
  const [brand,setBrand]=useState('claudio'),[overlay,setOverlay]=useState(''),[font,setFont]=useState('impact'),[location,setLocation]=useState('center'),[color,setColor]=useState('white')
+ const [url,setUrl]=useState(''),[progress,setProgress]=useState(null)
  const request=useRef(null),lock=useRef(false)
  useEffect(()=>{
   if(!file){setPreview('');return}
@@ -45,11 +76,13 @@ function ClipUpload({onStored,onCancel,busy,setBusy}){
  async function submit(event){
   event.preventDefault()
   if(!file||!caption.trim()||lock.current)return
-  lock.current=true;setBusy(true);setError('')
+  const link=clipLink(url)
+  if(url.trim()&&!link){setError('Pegá un enlace válido que empiece con https://.');return}
+  lock.current=true;setBusy(true);setError('');setProgress(null)
   try{
    const {data:auth,error:sessionError}=await supabase.auth.getSession()
    const user=auth?.session?.user?.id
-   if(sessionError||!user)throw Error('No active session')
+   if(sessionError||!user||!auth.session.access_token)throw Error('No active session')
    if(!request.current){
     const id=crypto.randomUUID()
     request.current={id,path:user+'/'+id+(file.type==='video/mp4'?'.mp4':'.webm'),uploaded:false}
@@ -58,12 +91,12 @@ function ClipUpload({onStored,onCancel,busy,setBusy}){
    if(!item.path.startsWith(user+'/'))throw Error('Account changed')
    if(!item.uploaded){
     setStatus('Subiendo video…')
-    const {error:uploadError}=await supabase.storage.from(BUCKET).upload(item.path,file,{contentType:file.type,cacheControl:'0',upsert:false})
-    if(uploadError&&!/already exists|duplicate/i.test(uploadError.message||''))throw uploadError
+    await sendClipBytes(item.path,file,auth.session.access_token,setProgress)
+    setProgress(100)
     item.uploaded=true
    }
    setStatus('Guardando en tus videos…')
-   let response=await supabase.from(CLIPS).insert({id:item.id,caption:caption.trim(),media_path:item.path,author_brand:brand,overlay_text:overlay.trim(),overlay_font:font,overlay_location:location,overlay_color:color}).select(FIELDS).single()
+   let response=await supabase.from(CLIPS).insert({id:item.id,caption:caption.trim(),media_path:item.path,author_brand:brand,overlay_text:overlay.trim(),overlay_font:font,overlay_location:location,overlay_color:color,clip_url:link?.href??null}).select(FIELDS).single()
    if(response.error){const saved=await supabase.from(CLIPS).select(FIELDS).eq('id',item.id).maybeSingle();if(saved.data?.media_path===item.path)response=saved}
    if(response.error||!response.data)throw response.error||Error('Clip not confirmed')
    onStored(response.data)
@@ -80,9 +113,13 @@ function ClipUpload({onStored,onCancel,busy,setBusy}){
    <div><label>Letra<select aria-label="Letra" value={font} onChange={e=>setFont(e.target.value)} disabled={busy}>{fontChoices.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><label>Posición<select aria-label="Posición" value={location} onChange={e=>setLocation(e.target.value)} disabled={busy}>{overlayLocations.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><label>Color<select aria-label="Color" value={color} onChange={e=>setColor(e.target.value)} disabled={busy}>{overlayColors.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>
   </fieldset>
   <label className="rc-caption-field">Título o descripción<input value={caption} maxLength={180} onChange={e=>setCaption(e.target.value)} placeholder="Ej.: Mi primer giro" disabled={busy} required/></label>
+  <label className="rc-caption-field">Enlace del clip (opcional)<input type="url" inputMode="url" value={url} maxLength={500} onChange={e=>setUrl(e.target.value)} placeholder="https://…" disabled={busy}/><small>Si agregás un enlace, aparece un botón «Ir al enlace» en el clip.</small></label>
+  {status&&<div className="rc-upload-meter">
+   <div role="status"><strong>{status}</strong><span>{status.startsWith('Subiendo')&&progress!==null?progress+' %':'ROLLER CLIPS'}</span></div>
+   <div className="rc-upload-track" role="progressbar" aria-label={status} aria-valuenow={status.startsWith('Subiendo')?progress??undefined:undefined}><i data-wait={!status.startsWith('Subiendo')||progress===null} style={{width:progress===null?'0%':progress+'%'}}/></div>
+  </div>}
   <button className="rc-primary" type="submit" disabled={busy||!file||!caption.trim()}>{busy?'Guardando clip…':'Guardar video privado'}</button>
   <button className="rc-link" type="button" onClick={onCancel} disabled={busy}>Volver a los clips</button>
-  {status&&<div role="status" className="rc-upload-status"><span aria-hidden="true"/>{status}</div>}
   {error&&<p role="alert" className="rc-error">{error}</p>}
  </form>
 }
@@ -189,8 +226,15 @@ function ClipSlide({clip,active,name,onPatch,sound,setSound}){
    {active&&<>
     <ClipOverlay text={clip.overlay_text} font={clip.overlay_font} location={clip.overlay_location} color={clip.overlay_color}/>
     {play.src&&!playing&&<button type="button" className="rc-manual-play" aria-label="Reproducir video" onClick={togglePlay}><Spark/></button>}
-    <div className="rc-reactions" aria-label="Reaccionar al clip">{choices.map(([key,emoji,label])=><button type="button" key={key} aria-label={label} aria-pressed={clip.reaction===key} disabled={busy} onClick={()=>react(key)}><span aria-hidden="true">{emoji}</span>{pulse===key&&<i aria-hidden="true">✦</i>}</button>)}<button type="button" aria-label={clip.saved_at?'Quitar de Guardados':'Guardar clip'} aria-pressed={Boolean(clip.saved_at)} disabled={saving} onClick={toggleSaved}><Spark type="bookmark"/></button></div>
-    <div className="rc-video-caption"><AuthorMark brand={clip.author_brand} profile={name}/><h3>{clip.caption}</h3>{error&&<p role="alert" className="rc-error">{error}</p>}</div>
+    <div className="rc-reactions" aria-label="Reaccionar al clip">
+     {choices.map(([key,emoji,label])=>{
+      const count=Number(clip.reaction===key)
+      return <button type="button" key={key} aria-label={label} aria-description={count+' reacciones'} aria-pressed={Boolean(count)} disabled={busy} onClick={()=>react(key)}><span aria-hidden="true">{emoji}</span><small aria-hidden="true">{count}</small>{pulse===key&&<i aria-hidden="true">✦</i>}</button>
+     })}
+     <button type="button" aria-label={clip.saved_at?'Quitar de Guardados':'Guardar clip'} aria-pressed={Boolean(clip.saved_at)} disabled={saving} onClick={toggleSaved}><Spark type="bookmark"/></button>
+     <span className="rc-count-status" role="status">{clip.reaction?'1 reacción':'0 reacciones'}</span>
+    </div>
+    <div className="rc-video-caption"><AuthorMark brand={clip.author_brand} profile={name}/><h3>{clip.caption}</h3>{clipLink(clip.clip_url)&&<a className="rc-exit-link" href={clipLink(clip.clip_url).href} target="_blank" rel="noopener noreferrer" title={clipLink(clip.clip_url).hostname}>Ir al enlace <span aria-hidden="true">↗</span></a>}{error&&<p role="alert" className="rc-error">{error}</p>}</div>
     {play.src&&<div className="rc-playbar"><button type="button" aria-label={playing?'Pausar':'Reproducir'} onClick={togglePlay}><Spark type={playing?'pause':'play'}/></button><button type="button" aria-label={sound?'Silenciar':'Activar audio'} onClick={toggleSound}><Spark type={sound?'sound':'mute'}/></button><button type="button" aria-label={cover?'Mostrar encuadre original':'Llenar pantalla sin deformar'} onClick={()=>setCover(v=>!v)}><Spark type="fit"/></button></div>}
     <button type="button" className="rc-comment-toggle" aria-expanded={thread} onClick={()=>setThread(v=>!v)}><Spark type="comment"/>{thread?'Cerrar comentarios':'Comentarios · Escribí el tuyo'}</button>
     <ClipThread clip={clip} open={thread} name={name}/>
