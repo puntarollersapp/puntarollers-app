@@ -74,17 +74,9 @@
 .rf27-hero p{font-size:clamp(.88rem,2vw,1.08rem);line-height:1.46;font-weight:600;color:#e1edff}
 .rf27-hero-wave{position:static;width:75px;height:27px;opacity:.85;filter:drop-shadow(0 0 7px #80ffdb)}
 .rf27-hero-wave svg{width:100%;height:27px;animation:none}
-.rf27-wheel{position:absolute;right:-1%;width:56%;max-height:100%;top:50%;transform:translateY(-48%);filter:drop-shadow(0 12px 20px #080c42) drop-shadow(0 0 17px #7fc3ff75);pointer-events:none}
-.rf27-wheel-spin{animation:rf27-spin 24s linear infinite}
-.rf27-wheel-float{animation:rf27-float 4.8s ease-in-out infinite}
-@keyframes rf27-spin{to{transform:rotate(360deg)}}
 .rf27-compose{min-height:63px;position:relative;background:linear-gradient(103deg,#203f56,#2a2557);box-shadow:0 9px 20px #070d2b61;transition:border-color .2s,transform .2s}
 .rf27-compose:hover{border-color:var(--mint);transform:translateY(-2px)}
 .rf27-party{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;isolation:isolate;overflow:hidden;border-radius:23px;padding:10px 14px;border:1px solid #ffb9de66;background:radial-gradient(ellipse at 0 0,#824985a8,transparent 63%),radial-gradient(ellipse at 100% 0,#304c76,transparent 57%),linear-gradient(120deg,#39284f,#24234d);box-shadow:0 12px 24px #0d0d334f}
-.rf27-party-scene{width:clamp(50px,14vw,94px);aspect-ratio:1;display:grid;place-items:center;border-radius:22px;background:radial-gradient(ellipse,#a773b164,transparent 72%)}
-.rf27-party-scene svg{width:100%;filter:drop-shadow(0 6px 7px #1c102e);animation:rf27-float 5.2s ease-in-out infinite}
-.rf27-flame{transform-box:fill-box;transform-origin:bottom;animation:rf27-flame 1.2s ease-in-out infinite alternate}
-@keyframes rf27-flame{to{transform:scale(.85,1.14);filter:drop-shadow(0 0 5px #ffd18f)}}
 .rf27-party h2{font-size:clamp(1.32rem,4.5vw,2.1rem);font-weight:900;letter-spacing:-.055em;line-height:1.1;margin:1px 0 6px}
 .rf27-party h2 i{font-family:Georgia,serif;color:#ffd0ec;font-weight:normal}
 .rf27-party .rf27-eyebrow{color:#ffcfeb}
@@ -97,7 +89,7 @@
 .rf27 .rf27-tracks{background:radial-gradient(ellipse at 90% 0,#3e3c76,transparent 54%),linear-gradient(124deg,#172b4e,#20204a)}
 .rf27 .rf27-track-rail article{border:1px solid #94afff30;transition:background .2s}
 .rf27 .rf27-track-rail article:hover{background:#88c7fe29}
-@media(max-width:510px){.rf27-hero{min-height:217px}.rf27-wheel{right:-14%;width:72%;opacity:.61}.rf27-hero-copy{margin-left:0}.rf27 .rf27-presence{padding-inline:9px}}
+@media(max-width:510px){.rf27-hero{min-height:217px}.rf27-hero-copy{margin-left:0}.rf27 .rf27-presence{padding-inline:9px}}
 @media(prefers-reduced-motion:reduce){.rf27 *,.rf27 *::before,.rf27 *::after{animation:none!important;transition:none!important}}
 
 .rf27-party-greetings{grid-column:1/-1;min-width:0}
@@ -106,3 +98,48 @@
 
 .rf27-extra,.rf27-demos{grid-template-columns:minmax(0,1fr)}
 .rf27-extra>*,.rf27-demos>*{min-width:0}
+
+/* Feed editorial: translucent conversation artwork, portrait rail and birthday passes. */
+.rf27 .rf27-hero{min-height:clamp(265px,39vw,380px);border-radius:29px;border-color:#ace9ea4f;background:radial-gradient(ellipse at 86% 44%,#455aa972,transparent 58%),radial-gradient(ellipse at 17% 108%,#3f387b,transparent 61%),linear-gradient(121deg,#111627 24%,#171e3e 70%,#242052);box-shadow:0 20px 44px #080c2059,inset 0 0 0 4px #b5baff0a}
+.rf27 .rf27-hero::before{background:repeating-linear-gradient(145deg,transparent 0 25px,#b9c0ff19 25px 26px);mask-image:linear-gradient(91deg,transparent 38%,#000)}
+.rf27 .rf27-hero h1{font-size:clamp(3rem,12.2vw,7.2rem);letter-spacing:-.07em;margin:9px 0 6px}
+.rf27 .rf27-hero h1 em{background-image:linear-gradient(160deg,#d5fff9 0%,#82efcb 52%,#8bb4f8 100%)}
+.rf27-hero-copy{position:relative;z-index:2}
+.rf27-editorial-art{position:absolute;z-index:0;top:50%;right:-1%;width:82%;transform:translateY(-52%);filter:drop-shadow(0 8px 17px #10163ca0);pointer-events:none}
+.rf27-art-float{animation:rf27-float 6.4s ease-in-out infinite}.rf27-art-delay{animation-delay:-2.4s}
+.rf27-art-path{animation:rf27-art-current 14s linear infinite}
+@keyframes rf27-art-current{to{stroke-dashoffset:-90}}
+.rf27-edition{position:absolute;right:23px;bottom:16px;color:#cfd5ffab;font-size:.59rem;letter-spacing:.16em;font-weight:850}.rf27-edition span{color:#aaffde}
+.rf27 .rf27-presence{background:linear-gradient(112deg,#101a31,#25234a);border-color:#b3beea4e}
+.rf27-presence .pr-presence-rail{padding-block:12px 4px;gap:4px}
+.rf27-presence .pr-presence-portrait,.rf27-presence .pr-presence-portrait img,.rf27-presence .pr-presence-portrait>span:first-child{border-radius:18px}
+.rf27-device{top:-6px;right:-5px;min-width:23px;min-height:22px;justify-content:center;background:#181d39;border-color:#a8ffe7b0}
+.rf27-device svg{width:14px;height:14px}
+.rf27 .rf27-party{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px 16px 13px;border-radius:26px;border-color:#e1a4d55b;background:radial-gradient(ellipse at 92% 0,#71477777,transparent 64%),linear-gradient(119deg,#1e1a31,#28213d)}
+.rf27-party-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rf27-party-head svg{width:clamp(60px,20%,110px);height:auto;flex:none;animation:rf27-float 6s ease-in-out infinite}
+.rf27 .rf27-party h2{font-size:clamp(2rem,6.3vw,3.1rem);margin:4px 0 0;letter-spacing:-.062em;line-height:1}
+.rf27 .rf27-party h2 i{color:#f7bbdc}
+.rf27 .rf27-party-rail{gap:11px;padding:2px 2px 8px;scrollbar-color:#b782b37a transparent}
+.rf27 .rf27-party-rail a{position:relative;isolation:isolate;flex:0 0 min(84%,294px);min-height:80px;gap:9px;padding:8px 10px 8px 8px;border:1px solid #dda8d74c;border-radius:17px;background:linear-gradient(126deg,#3c2c50,#25223f 70%);box-shadow:inset 0 1px #f5d6fd20;transition:border-color .25s,background .25s}
+.rf27 .rf27-party-rail a:hover,.rf27 .rf27-party-rail a[data-today=true]{border-color:#ffce9f9c;background:linear-gradient(128deg,#5a3c57,#30243e 69%)}
+.rf27 .rf27-party-rail .rf27-face{width:52px;height:52px;border-radius:13px;position:relative;border-color:#ebbad681;background:#55456e;color:#ffe9f8}
+.rf27-party-rail .rf27-face img{position:absolute;inset:0}
+.rf27-party-name{min-width:0;flex:auto;display:grid;gap:2px}
+.rf27-party-name small{font-size:.57rem;letter-spacing:.12em;font-weight:900;color:#ffcee9}
+.rf27-party-name strong{font-size:.82rem;line-height:1.2;overflow-wrap:anywhere}
+.rf27-party-name>span{font-size:.66rem;color:#d7c6e4}
+.rf27-ticket-arrow{font-size:.88rem;color:#efd3ea;align-self:start;margin-left:auto}
+.rf27-converso-feature .rf-cm-banner{min-height:105px;padding:12px 14px}
+.rf27-converso-feature .rf-cm-art{height:79px}
+.rf27-converso-feature .rf-cm-copy h3{margin:2px 0 3px}
+.rf27-converso-feature .rf-cm-cta{margin-top:6px}
+@media(max-width:540px){
+ .rf27 .rf27-hero{min-height:265px;align-items:end;padding-bottom:33px}
+ .rf27-editorial-art{width:115%;right:-12%;top:18%;transform:translateY(-10%);opacity:.84;mask-image:linear-gradient(90deg,transparent 18%,#000 57%)}
+ .rf27-hero-copy{margin-left:0}
+ .rf27 .rf27-hero p{font-size:.81rem;margin-top:1px}
+ .rf27-edition{bottom:10px;right:14px;font-size:.52rem}
+ .rf27 .rf27-hero h1{font-size:clamp(3.05rem,12vw,4rem)}
+}
+@media(max-width:350px){.rf27 .rf27-hero h1{font-size:2.85rem}.rf27 .rf27-party{padding-inline:10px}.rf27 .rf27-party-rail a{gap:7px}.rf27 .rf27-party-rail .rf27-face{width:43px;height:43px}}
