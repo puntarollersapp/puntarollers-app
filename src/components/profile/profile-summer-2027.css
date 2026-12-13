@@ -117,3 +117,17 @@
 .pr-summer27-connections .pr-summer27-connection{gap:4px}.pr-summer27-connections .pr-summer27-connection span{width:17px;height:17px}
 @media(max-width:510px){.pr-summer27-connections{gap:8px;max-width:none}.pr-summer27-connections .pr-summer27-clubCard{border-radius:18px}.pr-summer27-connections .pr-summer27-clubCard>.pr-summer27-outline{display:inline-flex;align-self:stretch}}
 @media(max-width:360px){.pr-summer27-connections .pr-summer27-clubCard>.pr-summer27-outline{padding-inline:4px}.pr-summer27-connections .pr-summer27-clubCard{gap:3px}}
+
+.pr-summer27-clubSection{margin-top:24px}.pr-summer27-club #pr-summer27-apps{margin-bottom:4px}
+.pr-summer27-cardStage{display:block;justify-self:center;width:min(100%,315px);perspective:650px;position:relative;isolation:isolate;padding:8px 5px 14px}
+.pr-summer27-cardStage::after{content:"";position:absolute;z-index:-1;left:13%;right:13%;bottom:0;height:18px;pointer-events:none;background:#09122d99;filter:blur(12px);border-radius:50%;transform:rotate(-7deg)}
+.pr-summer27-cardStage .pr-summer27-floatingCard{width:100%;padding:0;position:relative;transform-style:preserve-3d;isolation:isolate;animation:pr-summer27-cardInSpace 7s ease-in-out infinite;aspect-ratio:7/4}
+.pr-summer27-cardStage .pr-summer27-floatingCard::after{content:none}
+.pr-summer27-cardEdge,.pr-summer27-cardFace{position:absolute;inset:0;border-radius:clamp(10px,3vw,19px)}
+.pr-summer27-cardEdge{background:linear-gradient(140deg,#8f6acd,#152443 32%,#a4ffee 96%);transform:translate3d(2px,4px,-3px);box-shadow:2px 8px 16px #050718b8;pointer-events:none}
+.pr-summer27-cardFace{transform:translateZ(3px);overflow:hidden;border:1px solid #c6fff3a6;box-shadow:0 0 13px #7fffd42e;background:#151738;isolation:isolate}
+.pr-summer27-cardStage .pr-summer27-cardFace img{height:100%;width:100%;aspect-ratio:auto;object-fit:cover;animation:none;filter:none;border-radius:inherit}
+.pr-summer27-cardFace::after{content:"";position:absolute;pointer-events:none;inset:0;background:linear-gradient(115deg,transparent 25%,#dffffa0b 44%,#dffffa7a 51%,transparent 60%);transform:translateX(-110%);animation:pr-summer27-shortWave 8.5s ease-in-out infinite}
+.pr-summer27-cardStage:hover .pr-summer27-floatingCard,.pr-summer27-cardStage:focus-visible .pr-summer27-floatingCard{animation-play-state:paused}
+@keyframes pr-summer27-cardInSpace{0%,100%{transform:translateY(1px) rotate(-5deg) rotateX(11deg) rotateY(-13deg)}50%{transform:translateY(-6px) rotate(-2deg) rotateX(1deg) rotateY(11deg)}}
+@media(prefers-reduced-motion:reduce){.pr-summer27-cardStage .pr-summer27-floatingCard,.pr-summer27-cardFace::after{animation:none!important}.pr-summer27-cardStage .pr-summer27-floatingCard{transform:rotate(-3deg)}}
