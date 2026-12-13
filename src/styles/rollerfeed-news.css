@@ -29,3 +29,65 @@
 @media(prefers-reduced-motion:reduce){.rf-dc-float,.rf-dc-stage-svg,.rf-dc-spark,.rf-dc-route{animation:none}.rf-dc-react{transition:none}}
 .rf-dc-benefit .rf-dc-merchant{display:block;max-width:130px;height:25px;object-fit:contain;object-position:left center;border-radius:5px;margin-top:7px}
 .rf-dc-flyer button img{max-height:210px;object-fit:contain;background:#0e101b}
+
+/* Live December editorial: independent cards, no January preview dependencies. */
+.rf-dc-front{max-width:100%;min-width:0;display:grid;gap:20px}
+.rf-dc-desk{min-width:0}
+.rf-dc-masthead{display:flex;justify-content:space-between;gap:12px;align-items:end;padding:3px 3px 13px;margin-bottom:14px;border-bottom:1px solid #fff2;background:linear-gradient(90deg,#ff729a,transparent) left bottom/68px 1px no-repeat}
+.rf-dc-masthead h2{font-family:var(--font-display,inherit);font-size:clamp(2rem,8vw,3rem);font-weight:950;letter-spacing:-.07em;line-height:.95;margin:6px 0 0;color:white}
+.rf-dc-masthead h2 span{color:#ff72a3}
+.rf-dc-edition,.rf-dc-season{font-size:.64rem;line-height:1.2;font-weight:850;text-transform:uppercase;letter-spacing:.14em;color:#eee2ed}
+.rf-dc-edition span,.rf-dc-chip i{display:inline-block;width:6px;height:6px;background:#ff82b1;border-radius:50%;box-shadow:0 0 12px #ff82b1;margin:0 7px 2px 0}
+.rf-dc-season{color:#f5c6d9;white-space:nowrap}.rf-dc-season b{color:#fff}
+.rf-dc-current{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.rf-dc-card{--rf-accent:#f3adda;min-width:0;border:1px solid color-mix(in srgb,var(--rf-accent) 28%,transparent);border-radius:24px;background:linear-gradient(155deg,color-mix(in srgb,var(--rf-accent) 10%,#11101a),#15131e 48%);box-shadow:0 12px 32px #0006}
+.rf-dc-card--benefit{--rf-accent:#9cbaff}.rf-dc-card--go{--rf-accent:#7ff9ff}.rf-dc-card--class{--rf-accent:#ffafbe}
+.rf-dc-card>.p-4{padding:clamp(14px,3.5vw,21px);overflow-wrap:anywhere}
+.rf-dc-card>.p-4>p:first-child{color:var(--rf-accent)}
+.rf-dc-card h3{font-size:clamp(1.16rem,4.4vw,1.55rem);line-height:1.15}
+.rf-dc-card p.whitespace-pre-line{font-size:.84rem;line-height:1.55}
+.rf-dc-stage.rf-dc-go,.rf-dc-stage.rf-dc-benefit{display:flex;justify-content:flex-start;align-items:center;position:relative;text-align:left;min-height:clamp(158px,35vw,230px);padding:18px clamp(14px,4vw,27px)}
+.rf-dc-stage.rf-dc-go{background:radial-gradient(ellipse at 48% 100%,#19274b,transparent 80%),#090d19}
+.rf-dc-stage.rf-dc-benefit{background:radial-gradient(ellipse at 70% 100%,#1d3581,transparent 85%),#0b1427}
+.rf-dc-go-visual,.rf-dc-product{position:absolute;inset:0 0 0 auto;width:66%;z-index:-1;overflow:hidden}
+.rf-dc-go-visual img,.rf-dc-product img{width:100%;height:100%;object-fit:cover;object-position:center 38%;display:block}
+.rf-dc-product img{object-position:46% 49%}
+.rf-dc-go-visual::after,.rf-dc-product::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#0d1526 0%,#0d1526b0 13%,transparent 44%),linear-gradient(0deg,#0b102b60,transparent 45%);pointer-events:none}
+.rf-dc-go-copy,.rf-dc-benefit-copy{display:grid;align-items:start;justify-items:start;gap:9px;max-width:63%}
+.rf-dc-chip{display:inline-flex;align-items:center;padding:5px 8px;max-width:100%;border:1px solid #d9efff53;border-radius:999px;background:#081426d9;color:#f1faff;font-size:.6rem;line-height:1.1;text-transform:uppercase;letter-spacing:.08em;font-weight:900}
+.rf-dc-chip i{background:#8ffaff;margin:0 6px 0 0;box-shadow:0 0 9px #8ffaff}
+.rf-dc-go-logo{width:clamp(90px,29vw,160px);max-width:94%;height:63px;object-position:left center;object-fit:contain;filter:drop-shadow(0 5px 14px #0009)}
+.rf-dc-go-copy>p{font-size:clamp(.89rem,3.5vw,1.35rem);line-height:1.05;font-weight:900;color:#eefeff;text-shadow:0 2px 12px #040815,0 2px 5px #040815}
+.rf-dc-brand{display:flex;align-items:center;gap:7px;min-width:0}.rf-dc-brand img{width:clamp(33px,8vw,48px);height:auto;flex:none;filter:drop-shadow(0 2px 7px #000a)}
+.rf-dc-brand strong{color:white;margin:0;font-size:clamp(1.13rem,5.4vw,2.25rem);letter-spacing:-.045em;text-shadow:0 2px 9px #01081a,0 2px 3px #01081a}
+.rf-dc-benefit .rf-dc-merchant{width:auto;height:19px;max-width:min(100%,105px);margin:0;object-fit:contain;border-radius:4px}
+.rf-dc-ranking-link,.rf-dc-flyer-open{display:flex;width:100%;align-items:center;gap:10px;justify-content:space-between;margin-top:13px;min-height:44px;padding:9px 12px;border:1px solid #9fe8ff50;border-radius:13px;background:#23445766;color:#effdff;font-size:.83rem;font-weight:800;text-align:left}
+.rf-dc-flyer-open img{width:31px;height:42px;object-fit:cover;border-radius:5px;border:1px solid #fff3}
+.rf-dc-flyer-open span:nth-child(2){flex:1}
+.rf-dc-flyer-open small{display:block;font-size:.65rem;color:#deebfc;font-weight:600}
+.rf-dc-ranking-link:focus-visible,.rf-dc-flyer-open:focus-visible{outline:2px solid #b2f7ff;outline-offset:2px}
+.rf-dc-holiday{min-width:0;border-radius:24px;padding:0 2px}.rf-dc-holiday>.rf-dc-edition{color:#f6cb91;margin:0 0 8px 4px}
+@media(prefers-reduced-motion:no-preference){
+ .rf-dc-go-visual img{animation:rf-dc-pan 8s ease-in-out infinite alternate}
+ .rf-dc-chip i{animation:rf-dc-twinkle 3s ease-in-out infinite}
+ .rf-dc-ranking-link,.rf-dc-flyer-open{transition:background .18s,border-color .18s}
+}
+.rf-dc-ranking-link:hover,.rf-dc-flyer-open:hover{background:#395a7677;border-color:#c1f6fd90}
+@keyframes rf-dc-pan{from{transform:scale(1.015)}to{transform:scale(1.075) translateX(1%)}}
+.rf-dc-brand{max-width:100%}
+.rf-dc-brand img{width:clamp(128px,36vw,230px);max-width:100%;height:auto;border-radius:7px}
+.rf-dc-gallery{margin-top:15px;border-top:1px solid #baceff24;padding-top:12px}
+.rf-dc-gallery-head{display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:.78rem;color:#e4edff;margin:0 2px 7px}
+.rf-dc-gallery-head span{font-variant-numeric:tabular-nums;font-size:.68rem;color:#b4ceff}
+.rf-dc-gallery-frame{position:relative}
+.rf-dc-gallery-rail{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:14px}
+.rf-dc-gallery-rail::-webkit-scrollbar{display:none}
+.rf-dc-gallery-slide{flex:0 0 100%;min-width:0;position:relative;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;background:#0a1320;border:1px solid #a1b8e528;border-radius:14px;min-height:165px}
+.rf-dc-gallery-slide img{display:block;width:100%;height:clamp(155px,42vw,235px);object-fit:contain}
+.rf-dc-gallery-slide span{position:absolute;right:8px;bottom:8px;font-size:.64rem;font-weight:800;background:#060a16e8;color:#fff;border:1px solid #fff5;border-radius:999px;padding:5px 9px}
+.rf-dc-gallery-back,.rf-dc-gallery-next{position:absolute;top:50%;transform:translateY(-50%);border:1px solid #cbdeff71;border-radius:50%;background:#0d172ded;color:white;width:38px;height:38px;display:grid;place-items:center;font-size:1.6rem;line-height:1}
+.rf-dc-gallery-back{left:7px}.rf-dc-gallery-next{right:7px}
+.rf-dc-gallery-back:disabled,.rf-dc-gallery-next:disabled{opacity:.28}
+.rf-dc-gallery button:focus-visible{outline:2px solid #a8e8ff;outline-offset:-2px}
+
+.rf-dc-go-visual img{object-position:center 18%}

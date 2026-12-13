@@ -34,11 +34,48 @@ export default function RollerFeedDecemberArt({type,logo}){
    <path className="rf-dc-spark" d="M37 64v16m-8-8h16M215 36v18m-9-9h18M203 122v12m-6-6h12" stroke="#ffe1a0" strokeWidth="2.5" strokeLinecap="round"/>
   </svg>
  </div>
- if(type==='go')return <div className="rf-dc-stage rf-dc-go" aria-hidden="true">
-   <svg viewBox="0 0 420 140" className="rf-dc-map" fill="none" preserveAspectRatio="xMidYMid slice"><path d="m-20 80 120-69 116 58 119-60 107 53M-10 125l120-63 105 53 119-60 93 53M48 154l119-64 111 55M23 8l122 63-113 64m190-140L95 64m88 75L304 74l118 57m-45-143L254 58l112 59" stroke="#73e4fa" strokeOpacity=".30" strokeWidth="2"/><path className="rf-dc-route" d="M7 121 109 68l105 53 117-61 56 30" stroke="#7bf7f4" strokeWidth="3" strokeDasharray="8 6"/><circle cx="332" cy="60" r="8" fill="#e8fdff" fillOpacity=".75"/></svg>
-   <img src="/prgo-art/prgo-loader-logo.png" alt="" loading="lazy" />
-   <span>PRÓXIMAMENTE · CONQUISTÁ LAS CALLES</span>
+ if(type==='go')return <div className="rf-dc-stage rf-dc-go">
+   <div className="rf-dc-go-visual" aria-hidden="true"><img src="/rollerfeed-december/prgo-teaser.webp" alt="" width="518" height="660" /></div>
+   <div className="rf-dc-go-copy">
+    <span className="rf-dc-chip"><i aria-hidden="true"/> Próximamente</span>
+    <img className="rf-dc-go-logo" src="/prgo-art/prgo-loader-logo.png" alt="PR GO"/>
+    <p>Conquistá las calles.</p>
+   </div>
  </div>
- if(type==='benefit')return <div className="rf-dc-stage rf-dc-benefit" aria-hidden="true"><div><small>BENEFICIO PARA ALUMNOS</small><strong>Powerslide</strong>{logo?<img className="rf-dc-merchant" src={logo} alt="" loading="lazy"/>:<span>CULTURA SLIDE · URUGUAY</span>}</div><svg viewBox="0 0 125 100" fill="none"><path d="M8 79 89 6m-68 85L111 11M44 91l66-59" stroke="#a7f9ae" strokeOpacity=".6" strokeWidth="3"/><g className="rf-dc-float"><circle cx="73" cy="57" r="30" fill="#1c573e" stroke="#aef7b8" strokeWidth="3"/><circle cx="73" cy="57" r="17" stroke="#c7ff99" strokeWidth="2"/><circle cx="73" cy="57" r="7" fill="#bef88f"/></g></svg></div>
+ if(type==='benefit')return <div className="rf-dc-stage rf-dc-benefit">
+   <div className="rf-dc-product" aria-hidden="true"><img src="/rollerfeed-december/powerslide-skates.webp" alt="" width="610" height="426" /></div>
+   <div className="rf-dc-benefit-copy">
+    <span className="rf-dc-chip">Beneficio exclusivo</span>
+    <div className="rf-dc-brand"><img src="/rollerfeed-december/powerslide-logo.webp" alt="" width="338" height="82"/><strong className="sr-only">Powerslide</strong></div>
+    {logo&&<img className="rf-dc-merchant" src={logo} alt="Cultura Slide" loading="lazy"/>}
+   </div>
+ </div>
  return null
+}
+
+export function PowerSlideFlyerCarousel({images,onImage}){
+  const rail=useRef(null)
+  const [active,setActive]=useState(0)
+  const current=Math.min(active,images.length-1)
+  function step(offset){
+    const next=Math.max(0,Math.min(current+offset,images.length-1))
+    const slider=rail.current
+    if(!slider)return
+    slider.scrollTo({left:next*slider.clientWidth,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
+  }
+  return <section className="rf-dc-gallery" aria-label="Flyers oficiales de Powerslide" aria-roledescription="carrusel">
+    <div className="rf-dc-gallery-head"><strong>Flyers oficiales</strong><span aria-live="polite">{current+1} / {images.length}</span></div>
+    <div className="rf-dc-gallery-frame">
+      <div ref={rail} className="rf-dc-gallery-rail" onScroll={e=>{
+        const node=e.currentTarget
+        if(node.clientWidth)setActive(Math.round(node.scrollLeft/node.clientWidth))
+      }}>
+        {images.map((url,index)=><button type="button" key={index} className="rf-dc-gallery-slide" onClick={()=>onImage(url,`Flyer oficial de Cultura Slide y Powerslide · ${index+1}`)} aria-label={`Ampliar flyer ${index+1} de ${images.length}`}>
+          <img src={url} alt={index===0?'Beneficio para alumnos de Punta Rollers':'Últimos días de preventa: termina el 20 de diciembre'} loading="lazy"/>
+          <span aria-hidden="true">⌕ Ampliar</span>
+        </button>)}
+      </div>
+      {images.length>1&&<><button type="button" className="rf-dc-gallery-back" aria-label="Flyer anterior" onClick={()=>step(-1)} disabled={!current}>‹</button><button type="button" className="rf-dc-gallery-next" aria-label="Flyer siguiente" onClick={()=>step(1)} disabled={current===images.length-1}>›</button></>}
+    </div>
+  </section>
 }

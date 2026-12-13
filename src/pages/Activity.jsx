@@ -1208,6 +1208,10 @@ export default function Activity() {
           </div>
         </section>
         <RollerFeedOnline/>
+        <section id="rollerfeed-novedades" aria-label="Novedades destacadas" className="rf-dc-front scroll-mt-36">
+          <RollerFeedSeasonal currentOnly />
+          {feedDecember&&<section className="rf-dc-holiday" aria-label="Recordatorio de la rolleada navideña"><p className="rf-dc-edition">Agenda · Rolleada navideña</p><PiriapolisChristmasEvent/></section>}
+        </section>
         
 
         <nav aria-label="Explorar RollerFeed" className={"w-full min-w-0 "+(socialVisualStatus?.enabled?"rf-quick-nav":"")}>
@@ -1324,8 +1328,6 @@ export default function Activity() {
           )}
         </section>
 
-        <div id="rollerfeed-novedades" className="scroll-mt-36"><RollerFeedSeasonal currentOnly /></div>
-        {feedDecember&&<section aria-label="Recordatorio de la rolleada navideña"><p className="mb-2 ml-2 text-[10px] font-black tracking-[.19em] text-[#f6cb91]">RECORDATORIO · ROLLEADA NAVIDEÑA</p><PiriapolisChristmasEvent/></section>}
 
         {feedDecember&&<div className="rf-december-priority space-y-5">
           <OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>
