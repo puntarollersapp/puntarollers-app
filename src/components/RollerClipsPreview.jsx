@@ -4,6 +4,8 @@ import {supabase,supabaseUrl,supabaseAnonKey} from '../lib/supabase'
 import './roller-clips-preview.css'
 import {orderRollerClips} from '../lib/rollerClipsOrder'
 import {isRollerClipsPhone} from '../lib/rollerClipsDevice'
+import {useAuth} from '../lib/auth'
+import VerifiedBadge from './VerifiedBadge'
 
 const BUCKET='pr-roller-clips-preview'
 const SOCIAL_BUCKET='pr-social-videos'
@@ -23,8 +25,26 @@ function ClipArtwork(){
 const fontChoices=[['impact','Impacto'],['editorial','Editorial'],['sport','Deportiva'],['mono','Digital']]
 const overlayLocations=[['top','Arriba'],['center','Centro'],['bottom','Abajo']]
 const overlayColors=[['white','Blanco'],['mint','Aguamarina'],['gold','Dorado']]
-function AuthorMark({brand,profile,verified=true}){
- return <span className="rc-author-mark">{brand==='punta_rollers'&&<img src="/logo.png" alt=""/>}<span>{brand==='punta_rollers'?'Punta Rollers':profile}</span>{verified&&<svg viewBox="0 0 20 20" role="img" aria-label="Cuenta verificada" width="15" height="15"><path d="M10 0l2.6 2.1 3.3.3 1.1 3.1 2.4 2 .6 3.3-2.5 2.4-.6 3.3-3.1.9L10 20l-2.6-2.2-3.3-.3-1.1-3.1L.6 12.4 0 9.1l2.5-2.4.6-3.3 3.1-.9z" fill="#8ef9dc"/><path d="m5.8 10.2 2.6 2.5 5.4-5.5" fill="none" stroke="#173b45" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/></svg>}</span>
+function AuthorMark({brand,profile,photo,verified=false}){
+ const [failed,setFailed]=useState(null)
+ const official=brand==='punta_rollers'
+ const name=official?'Punta Rollers':profile||'Patinador'
+ const src=official?'/logo.png':photo
+ const initials=name.trim().split(/\s+/).slice(0,2).map(word=>word[0]).join('').toUpperCase()
+ return <span className="rc-author-mark">
+  <span className="rc-author-photo" aria-hidden="true">{src&&failed!==src?<img src={src} alt="" decoding="async" onError={()=>setFailed(src)}/>:initials}</span>
+  <span className="rc-author-name">{name}</span>
+  {(verified||official)&&<VerifiedBadge size={17}/>}
+ </span>
+}
+function StudioFontPicker({value,onChange,sample,disabled}){
+ return <fieldset className="rc-font-picker"><legend>Tipografía</legend>
+  <div>{fontChoices.map(([key,label])=><label className="rc-font-card" data-selected={value===key} key={key}>
+   <input type="radio" name="rc-font-choice" value={key} checked={value===key} onChange={()=>onChange(key)} disabled={disabled} aria-label={label}/>
+   <span className="rc-font-sample" data-font={key} aria-hidden="true">{sample||'A rodar'}</span>
+   <span className="rc-font-label">{label}</span>
+  </label>)}</div>
+ </fieldset>
 }
 function ClipOverlay({text,font,location,color}){
  return text?<div className="rc-overlay-text" data-font={font} data-location={location} data-color={color}>{text}</div>:null
@@ -59,7 +79,7 @@ function sendClipBytes(bucket,path,file,token,onProgress){
   xhr.send(file)
  })
 }
-function ClipUpload({onStored,onCancel,busy,setBusy,shared=false,official=false}){
+function ClipUpload({onStored,onCancel,busy,setBusy,shared=false,official=false,author}){
  const [file,setFile]=useState(null),[caption,setCaption]=useState(''),[preview,setPreview]=useState(''),[status,setStatus]=useState(''),[error,setError]=useState('')
  const [brand,setBrand]=useState(shared?'profile':'claudio'),[consent,setConsent]=useState(false),[overlay,setOverlay]=useState(''),[font,setFont]=useState('impact'),[location,setLocation]=useState('center'),[color,setColor]=useState('white')
  const [url,setUrl]=useState(''),[progress,setProgress]=useState(null)
@@ -112,18 +132,34 @@ function ClipUpload({onStored,onCancel,busy,setBusy,shared=false,official=false}
   }catch{setError('No se pudo confirmar la carga. Revisá la conexión y volvé a intentar sin cambiar el archivo.');setStatus('')}
   finally{lock.current=false;setBusy(false)}
  }
- return <form className="rc-upload" onSubmit={submit}>
-  <div><p className="rc-kicker">{shared?"ESTUDIO RCLIPS":"ESTUDIO ROLLER CLIPS"}</p><h2>Subí tu clip.</h2><p>{shared?'Se verá en RClips y en tu perfil. Las cuentas habilitadas de Punta Rollers pueden verlo, aunque no sean tus amigos.':'La carga solo queda en tu prueba privada. No se publica en RollerFeed.'}</p></div>
-  <label className="rc-file"><input type="file" accept="video/mp4,video/webm" onChange={choose} disabled={busy}/><Spark type="plus"/><span>{file?file.name:'Elegir un video'}<small>MP4 o WebM · hasta 25 MB</small></span></label>
-  {(!shared||official)&&<label className="rc-caption-field">Firmar como<select value={brand} onChange={e=>setBrand(e.target.value)} disabled={busy}><option value={shared?'profile':'claudio'}>Claudio ✓</option><option value="punta_rollers">Punta Rollers ✓</option></select></label>}
-  {preview&&<div className="rc-edit-preview"><video controls playsInline preload="metadata" src={preview} className="rc-upload-preview"/><ClipOverlay text={overlay} font={font} location={location} color={color}/></div>}
-  <fieldset className="rc-overlay-editor"><legend>Texto sobre el video</legend>
-   <input aria-label="Texto sobre el video" value={overlay} maxLength={110} placeholder="Ej.: Día de pista" onChange={e=>setOverlay(e.target.value)} disabled={busy}/>
-   <div><label>Letra<select aria-label="Letra" value={font} onChange={e=>setFont(e.target.value)} disabled={busy}>{fontChoices.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><label>Posición<select aria-label="Posición" value={location} onChange={e=>setLocation(e.target.value)} disabled={busy}>{overlayLocations.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label><label>Color<select aria-label="Color" value={color} onChange={e=>setColor(e.target.value)} disabled={busy}>{overlayColors.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label></div>
-  </fieldset>
-  <label className="rc-caption-field">Título o descripción<input value={caption} maxLength={180} onChange={e=>setCaption(e.target.value)} placeholder="Ej.: Mi primer giro" disabled={busy} required/></label>
-  <label className="rc-caption-field">Enlace del clip (opcional)<input type="url" inputMode="url" value={url} maxLength={500} onChange={e=>setUrl(e.target.value)} placeholder="https://…" disabled={busy}/><small>Si agregás un enlace, aparece un botón «Ir al enlace» en el clip.</small></label>
-  {shared&&<label className="rc-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={busy}/>Tengo permiso para compartir este video con la comunidad.</label>}
+ return <form className="rc-upload rc-studio" onSubmit={submit}>
+  <header className="rc-studio-hero">
+   <ClipArtwork/>
+   <div><p className="rc-kicker">{shared?'ESTUDIO RCLIPS':'ESTUDIO PRIVADO'}</p><h2>Subí tu clip<span>.</span></h2><p>De la pista a tu perfil.</p></div>
+   <div className="rc-studio-byline"><AuthorMark brand={brand} profile={author.name} photo={author.photo} verified={author.verified}/></div>
+  </header>
+  <section className="rc-studio-card">
+   <div className="rc-studio-step"><b>01</b><h3>Tu video</h3></div>
+   <label className="rc-file"><input type="file" accept="video/mp4,video/webm" onChange={choose} disabled={busy}/><Spark type="plus"/><span>{file?file.name:'Elegí un video'}<small>{file?'Tocá para cambiarlo':'MP4 o WebM · hasta 25 MB'}</small></span><b aria-hidden="true">↗</b></label>
+   {preview?<div className="rc-edit-preview"><video controls playsInline preload="metadata" src={preview} className="rc-upload-preview"/><ClipOverlay text={overlay} font={font} location={location} color={color}/><span aria-hidden="true" className="rc-stage-label">VISTA PREVIA</span></div>:null}
+  </section>
+  <section className="rc-studio-card">
+   <div className="rc-studio-step"><b>02</b><h3>Tu estilo</h3><small>Opcional</small></div>
+   <label className="rc-caption-field">Texto sobre el video<input value={overlay} maxLength={110} placeholder="Ej.: Día de pista" onChange={e=>setOverlay(e.target.value)} disabled={busy}/></label>
+   <StudioFontPicker value={font} onChange={setFont} sample={overlay.trim()} disabled={busy}/>
+   <div className="rc-studio-options">
+    <label className="rc-caption-field">Posición<select value={location} onChange={e=>setLocation(e.target.value)} disabled={busy}>{overlayLocations.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+    <label className="rc-caption-field">Color<select value={color} onChange={e=>setColor(e.target.value)} disabled={busy}>{overlayColors.map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></label>
+   </div>
+  </section>
+  <section className="rc-studio-card">
+   <div className="rc-studio-step"><b>03</b><h3>Antes de publicar</h3></div>
+   {(!shared||official)&&<label className="rc-caption-field">Firmar como<select value={brand} onChange={e=>setBrand(e.target.value)} disabled={busy}><option value={shared?'profile':'claudio'}>{author.name}</option><option value="punta_rollers">Punta Rollers</option></select></label>}
+   <label className="rc-caption-field">Título o descripción<input value={caption} maxLength={180} onChange={e=>setCaption(e.target.value)} placeholder="Ej.: Mi primer giro" disabled={busy} required/></label>
+   <label className="rc-caption-field">Enlace del clip (opcional)<input type="url" inputMode="url" value={url} maxLength={500} onChange={e=>setUrl(e.target.value)} placeholder="https://…" disabled={busy}/><small>Si agregás un enlace, aparece un botón «Ir al enlace» en el clip.</small></label>
+   <p className="rc-studio-audience"><strong>{shared?'Comunidad Punta Rollers':'Solo vos'}</strong>{shared?'Lo ven las cuentas habilitadas, aunque no sean tus amigos.':'Este video queda privado y no se publica en RollerFeed.'}</p>
+   {shared&&<label className="rc-consent"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)} disabled={busy}/>Tengo permiso para compartir este video con la comunidad.</label>}
+  </section>
   <div className="rc-upload-dock">
   {status&&<div className="rc-upload-meter">
    <div role="status"><strong>{status}</strong><span>{status.startsWith('Subiendo')&&progress!==null?progress+' %':'ROLLER CLIPS'}</span></div>
@@ -170,7 +206,7 @@ function ClipThread({clip,open,name,shared}){
    {error&&<p role="alert" className="rc-error">{error}</p>}
  </div>
 }
-function ClipSlide({clip,active,name,onPatch,sound,setSound,shared}){
+function ClipSlide({clip,active,author,onPatch,sound,setSound,shared}){
  const [play,setPlay]=useState({src:null,error:false}),[retry,setRetry]=useState(0),[thread,setThread]=useState(false),[pulse,setPulse]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const animation=useRef(null),player=useRef(null),seenLock=useRef(false)
  const [playing,setPlaying]=useState(false),[cover,setCover]=useState(true),[saving,setSaving]=useState(false)
@@ -255,10 +291,10 @@ function ClipSlide({clip,active,name,onPatch,sound,setSound,shared}){
      <button type="button" aria-label={clip.saved_at?'Quitar de Guardados':'Guardar clip'} aria-pressed={Boolean(clip.saved_at)} disabled={saving} onClick={toggleSaved}><Spark type="bookmark"/></button>
      <span className="rc-count-status" role="status">{shared?Object.values(clip.counts||{}).reduce((count,n)=>count+Number(n||0),0)+' reacciones':clip.reaction?'1 reacción':'0 reacciones'}</span>
     </div>
-    <div className="rc-video-caption"><AuthorMark brand={clip.author_brand} profile={shared?clip.author_name||"Patinador":name} verified={!shared||Boolean(clip.verified)}/><h3>{clip.caption}</h3>{clipLink(clip.clip_url)&&<a className="rc-exit-link" href={clipLink(clip.clip_url).href} target="_blank" rel="noopener noreferrer" title={clipLink(clip.clip_url).hostname}>Ir al enlace <span aria-hidden="true">↗</span></a>}{error&&<p role="alert" className="rc-error">{error}</p>}</div>
+    <div className="rc-video-caption"><AuthorMark brand={clip.author_brand} profile={shared?clip.author_name:author.name} photo={shared?clip.author_photo:author.photo} verified={shared?Boolean(clip.verified):author.verified}/><h3>{clip.caption}</h3>{clipLink(clip.clip_url)&&<a className="rc-exit-link" href={clipLink(clip.clip_url).href} target="_blank" rel="noopener noreferrer" title={clipLink(clip.clip_url).hostname}>Ir al enlace <span aria-hidden="true">↗</span></a>}{error&&<p role="alert" className="rc-error">{error}</p>}</div>
     {play.src&&<div className="rc-playbar"><button type="button" aria-label={playing?'Pausar':'Reproducir'} onClick={togglePlay}><Spark type={playing?'pause':'play'}/></button><button type="button" aria-label={sound?'Silenciar':'Activar audio'} onClick={toggleSound}><Spark type={sound?'sound':'mute'}/></button><button type="button" aria-label={cover?'Mostrar encuadre original':'Llenar pantalla sin deformar'} onClick={()=>setCover(v=>!v)}><Spark type="fit"/></button></div>}
     <button type="button" className="rc-comment-toggle" aria-expanded={thread} onClick={()=>setThread(v=>!v)}><Spark type="comment"/>{thread?'Cerrar comentarios':'Comentarios · Escribí el tuyo'}</button>
-    <ClipThread clip={clip} open={thread} name={name} shared={shared}/>
+    <ClipThread clip={clip} open={thread} name={author.name} shared={shared}/>
    </>}
   </div>
  </article>
@@ -273,6 +309,8 @@ export default function RollerClipsPreview(props){
  return isRollerClipsPhone()?<PhoneRollerClips {...props}/>:null
 }
 function PhoneRollerClips({surface='feed', name='Claudio',shared=false,target=null,official=false,canUpload=true}){
+ const {user}=useAuth()
+ const author={name:user?.id==='admin-claudio'?'Claudinio':[user?.nombre,user?.apellido].filter(Boolean).join(' ')||name,photo:user?.foto,verified:user?.verificado===true}
  const param=shared?'rclips':'clips'
  const [params,setParams]=useSearchParams()
  const open=surface==='feed'?['1','upload'].includes(params.get(param))&&(shared||!params.has('rclips')):undefined
@@ -354,13 +392,13 @@ function PhoneRollerClips({surface='feed', name='Claudio',shared=false,target=nu
     <header><div><p className="rc-kicker">{shared?'LA COMUNIDAD EN VIDEO':'ROLLER CLIPS · PRIVADO'}</p><h2>{shared?'RClips':'Videos'}</h2></div>{items.length>0&&<button type="button" className="rc-primary" onClick={()=>show()}><Spark/> Abrir visor</button>}</header>
    {shared&&<p className="rc-gallery-copy">{canUpload?'Tus videos publicados en la comunidad también aparecen acá.':'Videos compartidos con la comunidad de Punta Rollers.'}</p>}
    {shared&&canUpload&&<button type="button" className="rc-primary rc-gallery-create" onClick={()=>{show();setUpload(true)}}><Spark type="plus"/> Publicá tu RClip</button>}
-    {loading?<p role="status">Cargando tus videos…</p>:error?<p role="alert">{error} <button className="rc-link" onClick={()=>refresh()}>Reintentar</button></p>:items.length?<div className="rc-gallery-grid">{items.map((item,index)=><button type="button" key={item.id} aria-label={'Abrir clip: '+item.caption} onClick={()=>show(index)}><ClipArtwork/><Spark/><strong>{item.caption}</strong><AuthorMark brand={item.author_brand} profile={shared?item.author_name||"Patinador":name} verified={!shared||Boolean(item.verified)}/></button>)}</div>:<p>{shared?"Todavía no hay RClips publicados.":"Todavía no guardaste videos. Los que subas en Roller Clips aparecen acá."}</p>}
+    {loading?<p role="status">Cargando tus videos…</p>:error?<p role="alert">{error} <button className="rc-link" onClick={()=>refresh()}>Reintentar</button></p>:items.length?<div className="rc-gallery-grid">{items.map((item,index)=><button type="button" key={item.id} aria-label={'Abrir clip: '+item.caption} onClick={()=>show(index)}><ClipArtwork/><Spark/><strong>{item.caption}</strong><AuthorMark brand={item.author_brand} profile={shared?item.author_name:author.name} photo={shared?item.author_photo:author.photo} verified={shared?Boolean(item.verified):author.verified}/></button>)}</div>:<p>{shared?"Todavía no hay RClips publicados.":"Todavía no guardaste videos. Los que subas en Roller Clips aparecen acá."}</p>}
   </section>}
   {visible&&<dialog ref={dialog} aria-label={shared?"RClips · Punta Rollers":"Roller Clips · Vista privada"} className="rc-dialog" onCancel={e=>{e.preventDefault();hide()}} onKeyDown={e=>{if(!upload&&!['INPUT','TEXTAREA','VIDEO'].includes(e.target.tagName)&&['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();step(e.key==='ArrowDown'?1:-1)}}}>
    <header className="rc-top"><button type="button" ref={closeButton} aria-label="Cerrar Roller Clips" onClick={hide} disabled={busy}><Spark type="close"/></button><div><p className="rc-kicker">{shared?"COMUNIDAD PUNTA ROLLERS":"VISTA PRIVADA"}</p><h2>{shared?"RClips":"Roller Clips"}<span>.</span></h2></div>{!upload&&<><button type="button" className="rc-top-saved" aria-label={savedOnly?'Ver todos los clips':'Ver Guardados'} aria-pressed={savedOnly} onClick={()=>{resume.current=0;setSelected(0);setSavedOnly(v=>!v)}}><Spark type="bookmark"/></button>{canUpload&&<button type="button" className="rc-top-upload" onClick={()=>setUpload(true)}><Spark type="plus"/> Subir</button>}</>}</header>
    {notice&&<p className="rc-notice" role="status">{notice}<button type="button" onClick={()=>setNotice('')} aria-label="Cerrar aviso"><Spark type="close"/></button></p>}
-   {upload?<ClipUpload onStored={stored} onCancel={closeUpload} busy={busy} setBusy={setBusy} shared={shared} official={official}/>:loading?<div className="rc-empty" role="status">Buscando tus clips…</div>:error?<div className="rc-empty"><p role="alert">{error}</p><button className="rc-primary" type="button" onClick={()=>refresh()}>Reintentar</button></div>:activeItems.length?<>
-    <div className="rc-viewer" ref={rail} tabIndex={0} aria-label="Carrusel vertical de videos" onScroll={syncPosition}>{activeItems.map((clip,index)=><ClipSlide key={clip.id} clip={clip} active={index===selected} name={name} sound={sound} setSound={setSound} shared={shared} onPatch={(id,patch)=>setItems(list=>list.map(row=>row.id===id?{...row,...patch}:row))}/>)}</div>
+   {upload?<ClipUpload onStored={stored} onCancel={closeUpload} busy={busy} setBusy={setBusy} shared={shared} official={official} author={author}/>:loading?<div className="rc-empty" role="status">Buscando tus clips…</div>:error?<div className="rc-empty"><p role="alert">{error}</p><button className="rc-primary" type="button" onClick={()=>refresh()}>Reintentar</button></div>:activeItems.length?<>
+    <div className="rc-viewer" ref={rail} tabIndex={0} aria-label="Carrusel vertical de videos" onScroll={syncPosition}>{activeItems.map((clip,index)=><ClipSlide key={clip.id} clip={clip} active={index===selected} author={author} sound={sound} setSound={setSound} shared={shared} onPatch={(id,patch)=>setItems(list=>list.map(row=>row.id===id?{...row,...patch}:row))}/>)}</div>
     {activeItems.length>1&&<nav className="rc-pager" aria-label="Cambiar de video"><button type="button" aria-label="Clip anterior" onClick={()=>step(-1)} disabled={selected===0}><Spark type="up"/></button><span aria-live="polite">{selected+1}/{activeItems.length}</span><button type="button" aria-label="Clip siguiente" onClick={()=>step(1)} disabled={selected>=activeItems.length-1}><Spark type="down"/></button></nav>}
    </>:savedOnly?<div className="rc-empty"><Spark type="bookmark"/><h3>Todavía no guardaste clips.</h3><button type="button" className="rc-primary" onClick={()=>{resume.current=0;setSelected(0);setSavedOnly(false)}}>Ver todos</button></div>:<div className="rc-empty"><ClipArtwork/><h3>Tu primer clip empieza acá.</h3><p>{shared?"Los videos publicados para Punta Rollers aparecen acá.":"Probá un video propio. Queda guardado solo para vos."}</p>{canUpload&&<button type="button" className="rc-primary" onClick={()=>setUpload(true)}><Spark type="plus"/> Subí tu clip</button>}</div>}
   </dialog>}
