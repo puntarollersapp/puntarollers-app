@@ -1,3 +1,6 @@
+import { Link, useSearchParams } from 'react-router-dom'
+import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
+import RollerFeedSummer2027 from '../components/RollerFeedSummer2027'
 import ProfileAccessory from '../components/ProfileAccessory'
 import {SocialDaily,SocialLaunchButton,useSocialStatus} from '../components/community/PRSocial2'
 import RollerFeedOnline from '../components/RollerFeedOnline'
@@ -601,6 +604,9 @@ function buildBirthdayPosts(profiles,clock) {
 
 export default function Activity() {
   const { user } = useAuth()
+  const [summerParams] = useSearchParams()
+  const summerOwner = usePrGoLaunchOwner(user, true)
+  const summerView = summerOwner && summerParams.get('vista') === 'verano-2027'
   const socialVisualStatus=useSocialStatus()
   // Owner preview now; permanent public layout from Dec 1, Uruguay time.
   const [feedReleased,setFeedReleased]=useState(()=>Date.now()>=DECEMBER_NAV_START)
@@ -1168,12 +1174,19 @@ export default function Activity() {
     )
   }
 
+  if (summerView) {
+    const own = findProfile(profilesByAnyId, profileId)
+    const tracks = feedItems.filter(item => item.type === 'Entrenamiento').slice(0, 12)
+    return <AppLayout title="RollerFeed 2027"><RollerFeedSummer2027 socialEnabled={socialVisualStatus?.enabled} avatar={getProfilePhoto(own || {})} birthdays={todaysBirthdays} upcoming={upcomingBirthdays} posts={socialPosts} albums={shifterAlbums} tracks={tracks} formatDistance={formatDistance} formatDuration={formatDuration}/></AppLayout>
+  }
+
   const emptyState =
     EMPTY_STATES[filter] || EMPTY_STATES.Todos
 
   return (
     <AppLayout title="RollerFeed ⚡️">
       <div className={"pr-page pr-desktop-feed space-y-5 animate-page-enter "+(socialVisualStatus?.enabled?"pr-social-first":"")+(feedDecember?" rf-december-layout":"")}>
+        {summerOwner&&<Link className="inline-flex min-h-10 items-center rounded-xl border border-[#7fffd4]/50 bg-[#191970] px-3 text-xs font-bold text-[#7fffd4]" to="/app/actividad?vista=verano-2027">Abrir vista privada · RollerFeed 2027 ↗</Link>}
         <section className="rf-hero relative overflow-hidden rounded-[30px] border border-[#FF0055]/25 bg-[#0D0303] px-5 py-6 text-center shadow-[0_22px_60px_rgba(0,0,0,.48)] sm:p-7">
           <RollerFeedNotifications />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,0,85,.08),transparent_65%),radial-gradient(ellipse_at_50%_100%,rgba(187,255,31,.035),transparent_55%)]" />
