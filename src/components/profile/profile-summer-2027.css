@@ -92,3 +92,11 @@
 @keyframes pr-summer27-productFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
 @media(max-width:380px){.pr-summer27-switch button{font-size:.7rem}.pr-summer27-switch svg{width:13px}}
 @media(prefers-reduced-motion:reduce){.pr-summer27 *,.pr-summer27 *::before,.pr-summer27 *::after{animation:none!important;transition:none!important}}
+
+/* PR GO belongs alongside social links, not above the identity on the cover. */
+.pr-summer27-identityRow{display:flex;align-items:end;justify-content:space-between;gap:10px;min-height:51px;min-width:0}
+.pr-summer27-identityRow nav{flex:1;min-width:0}
+.pr-summer27-identityRow .pr-summer27-pilotCover{position:relative;inset:auto;flex:0 0 auto;margin-left:auto;display:flex;gap:4px;align-items:center;justify-content:center;min-height:50px;padding:3px 7px;border-radius:15px}
+.pr-summer27-identityRow .pr-summer27-pilotCover img{width:clamp(44px,11vw,60px);height:clamp(44px,11vw,60px);flex:none}
+.pr-summer27-identityRow .pr-summer27-pilotCover svg{width:clamp(28px,7vw,40px);height:clamp(28px,7vw,40px);flex:none}
+@media(max-width:380px){.pr-summer27-identityRow{gap:7px}.pr-summer27-identityRow nav{gap:6px}.pr-summer27-identityRow nav .pr-summer27-social{width:44px;height:44px}}
