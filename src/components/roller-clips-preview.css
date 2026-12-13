@@ -127,3 +127,16 @@
 @keyframes rc-upload-scan{from{transform:translateX(0)}to{transform:translateX(178%)}}
 @media(max-height:520px){.rc-reactions{top:27%;gap:3px;transform:translateY(-35%)}.rc-reactions button{width:32px;height:32px}}
 @media(prefers-reduced-motion:reduce){.rc-upload-track i{animation:none!important;transition:none}}
+
+/* Roller Clips uses the phone viewport, including browser chrome and notches. */
+.rc-dialog{width:100%;height:100dvh;margin:0;border:0;border-radius:0;box-shadow:none}
+.rc-top{padding-inline:max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right))}
+.rc-top button,.rc-playbar button{min-width:44px;min-height:44px}
+.rc-comment-toggle{left:max(10px,env(safe-area-inset-left));min-height:44px}
+.rc-pager{right:max(8px,env(safe-area-inset-right))}
+.rc-playbar{right:max(9px,env(safe-area-inset-right))}
+.rc-upload{padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right));padding-bottom:0;overscroll-behavior:contain}
+.rc-upload-dock{position:sticky;bottom:0;z-index:3;display:grid;gap:8px;margin-top:auto;padding:12px 0 max(12px,env(safe-area-inset-bottom));background:linear-gradient(180deg,#101627e8,#101627 22%);border-top:1px solid #a2ffe234}
+.rc-upload-dock .rc-primary{min-height:44px}
+.rc-upload:has(input:not([type=file]):focus) .rc-upload-dock{position:static}
+@media(max-width:350px){.rc-top h2{font-size:1.35rem}.rc-top .rc-top-upload{padding-inline:7px}}
