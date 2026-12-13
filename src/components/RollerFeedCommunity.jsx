@@ -1,6 +1,6 @@
 import ProfileAvatar from './ProfileAvatar'
 import CommunityPhoto,{CommunityFullPhoto} from './community/CommunityPhoto'
-import {FeedFormatBanner,AnimatedReactions,formatStyle,FORMATS} from './community/SocialVisual'
+import {FeedFormatBanner,AnimatedReactions,formatStyle,FORMATS,SOCIAL_REACTIONS} from './community/SocialVisual'
 import {SocialVideo} from './community/SocialVideo'
 import SocialCommentInput from './community/SocialCommentInput'
 import { useEffect, useRef, useState } from 'react'
@@ -116,6 +116,34 @@ function DecemberResultsEditorial({post,preview=false}){
     {preview&&<p className="rf-results-preview">Vista privada · Publicación programada para el 1 de diciembre.</p>}
   </div>
 }
+function PostPhotoRail({media,onOpen}){
+  const rail=useRef(null),[at,setAt]=useState(0)
+  const multiple=media.length>1
+  function select(index){
+    const node=rail.current
+    if(!node)return
+    const next=Math.max(0,Math.min(media.length-1,index))
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    node.scrollTo({left:node.clientWidth*next,behavior:reduced?'auto':'smooth'})
+    setAt(next)
+  }
+  return <div className="rf27-photo-rail" role={multiple?'region':undefined} aria-label={multiple?'Carrusel de fotos de la publicación':undefined}>
+    <div className="rf27-photo-slides" ref={rail} onScroll={e=>{const n=e.currentTarget;if(n.clientWidth)setAt(Math.min(media.length-1,Math.round(n.scrollLeft/n.clientWidth)))}}>
+      {media.map((item,index)=><button key={item.id||item.url||index} type="button" className="rf27-photo-thumb" aria-label={'Ampliar foto '+(index+1)+' de '+media.length} onClick={()=>onOpen(index)}><CommunityPhoto src={item.url}/></button>)}
+    </div>
+    {multiple&&<div className="rf27-photo-controls"><button type="button" aria-label="Foto anterior" disabled={at===0} onClick={()=>select(at-1)}>‹</button><span role="status">{at+1}/{media.length}</span><button type="button" aria-label="Foto siguiente" disabled={at===media.length-1} onClick={()=>select(at+1)}>›</button></div>}
+    {!multiple&&<span className="rf27-photo-open" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></span>}
+  </div>
+}
+function PostReactors({reactions,profiles}){
+ if(!reactions.length)return null
+ const ids=[...new Set(reactions.map(r=>r.profile_id).filter(Boolean))]
+ const groups=[...new Set(reactions.map(r=>r.reaction))].map(key=>[key,reactions.filter(r=>r.reaction===key)])
+ return <details className="rf27-reactors">
+  <summary aria-label="Ver quiénes reaccionaron"><span className="rf27-reactors-faces">{ids.slice(0,3).map(id=><RollerFeedParticipantAvatar key={id} person={profiles[id]||{}}/>)}</span><span>{reactions.length} {reactions.length===1?'reacción':'reacciones'}</span><span aria-hidden="true">⌄</span></summary>
+  <div className="rf27-reactors-groups">{groups.map(([key,people])=>{const icon=SOCIAL_REACTIONS.find(row=>row[0]===key);return <section key={key} aria-label={icon?.[2]||'Reacción'}><p>{icon?.[1]||'✦'} {icon?.[2]||'Reacción'} <span>· {people.length}</span></p><ul>{people.map((person,i)=>{const profile=profiles[person.profile_id]||{};return <li key={person.profile_id||i}><RollerFeedParticipantAvatar person={profile}/><span>{[profile.nombre,profile.apellido].filter(Boolean).join(' ')||'Integrante PR'}</span></li>})}</ul></section>})}</div>
+ </details>
+}
 export default function RollerFeedCommunity({ initialPosts = [], albums = [], showConversometro = false, cleanDecember=false, onlyAnnouncement=false, summer=false, summerInsert=null, summerSecondInsert=null }) {
   const location=useLocation()
   const targetId=useRef(new URLSearchParams(location.search).get('socialPost'))
@@ -136,6 +164,24 @@ export default function RollerFeedCommunity({ initialPosts = [], albums = [], sh
   const [expanded,setExpanded] = useState(null)
   const [openAlbums,setOpenAlbums] = useState([])
   const [viewer,setViewer] = useState(null)
+  const viewerOpen=Boolean(viewer)
+  const viewerClose=useRef(null)
+  useEffect(()=>{
+    if(!summer||!viewerOpen)return
+    const previous=document.activeElement,overflow=document.body.style.overflow
+    document.body.style.overflow='hidden'
+    viewerClose.current?.focus()
+    function keydown(event){
+      if(event.key==='Escape'){event.preventDefault();setViewer(null)}
+      if(event.key==='ArrowLeft'||event.key==='ArrowRight'){
+        event.preventDefault()
+        const direction=event.key==='ArrowLeft'?-1:1
+        setViewer(value=>value?{...value,index:Math.max(0,Math.min(value.album.photos.length-1,value.index+direction))}:value)
+      }
+    }
+    document.addEventListener('keydown',keydown)
+    return()=>{document.removeEventListener('keydown',keydown);document.body.style.overflow=overflow;previous?.focus?.({preventScroll:true})}
+  },[summer,viewerOpen])
   const [visibleCount,setVisibleCount] = useState(()=>new URLSearchParams(window.location.search).has('socialPost')?100:12)
   const refreshAgain = useRef(false)
   const refreshing = useRef(null)
@@ -211,6 +257,24 @@ export default function RollerFeedCommunity({ initialPosts = [], albums = [], sh
       const caption=<>{!gold&&post.body&&<p className={summer?"rf27-post-body whitespace-pre-wrap break-words":"mt-3 whitespace-pre-wrap break-words text-sm leading-6 text-white/80"}>{post.body}</p>}{post.official&&<OfficialRecognition official={post.official}/>}<SocialTags post={post} onChange={refresh}/><SocialPoll poll={polls.find(p=>p.post_id===post.id)} status={socialStatus}/></>
       const tools=<SocialPostTools post={post} status={socialStatus} saved={saved.includes(post.id)} onChange={refresh} compact={summer}/>
       const reactionControls=socialStatus?.enabled?<AnimatedReactions post={post} preview={socialStatus.preview} disabled={Boolean(busy)} onReact={key=>react(post,key)}/>: <div className="flex flex-wrap gap-2">{OPTIONS.map(([key,emoji])=><button key={key} type="button" disabled={Boolean(busy)} onClick={()=>react(post,key).catch(()=>{})} aria-pressed={post.my_reaction===key} aria-label={summer?(({heart:"Me encanta",fire:"Fuego",skate:"Sobre ruedas",clap:"Aplausos"}[key])+", "+reactions.filter(r=>r.reaction===key).length):undefined} className={(summer?"rf27-reaction ":"")+"rounded-full border px-3 py-2 text-xs text-white disabled:opacity-40 "+(post.my_reaction===key?"border-[#FF6694] bg-[#FF0055]/30":"border-[#FF0055]/25 bg-[#FF0055]/[.06]")}>{emoji} {reactions.filter(r=>r.reaction===key).length||0}</button>)}</div>
+      const commentsThread=<>        {comments.length>0&&<div className={summer?"rf27-comment-thread space-y-2":"space-y-2"}>{(expanded===post.id?comments:comments.slice(-2)).map(c=><div key={c.id} className={(summer?"rf27-comment-item ":"")+"rounded-xl bg-white/[.035] px-3 py-2 text-[11px] text-white/65 "+(c.parent_comment_id?"ml-5 border-l border-rose-300/20":"")}><div className="flex items-start gap-2"><RollerFeedParticipantAvatar person={interactionProfiles[c.profile_id]||{nombre:c.nombre||c.name||c.author_name}}/><div className="min-w-0 flex-1 break-words"><strong className="text-white/85">{[interactionProfiles[c.profile_id]?.nombre,interactionProfiles[c.profile_id]?.apellido].filter(Boolean).join(' ')||c.nombre||c.name||c.author_name||'Alumno'}: </strong>{c.body}</div></div><SocialReply post={post} comment={c} status={post.official&&socialStatus?.preview?null:socialStatus} onChange={refresh}/></div>)}{comments.length>2&&<button onClick={()=>setExpanded(expanded===post.id?null:post.id)} className="text-[10px] font-bold text-[#FF91B2]">{expanded===post.id?'Mostrar menos':'Ver todos los '+comments.length+' comentarios'}</button>}</div>}
+        {socialStatus?.enabled&&!(post.official&&socialStatus.preview)?<SocialCommentInput post={post} status={socialStatus} onChange={refresh} disabled={Boolean(busy)}/>:<form onSubmit={e=>{e.preventDefault();comment(post)}} className="flex gap-2"><input aria-label="Escribí un comentario" maxLength={1000} value={drafts[post.id]||''} onChange={e=>setDrafts(old=>({...old,[post.id]:e.target.value}))} placeholder="Comentá esta publicación…" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-xs text-white outline-none"/><button disabled={Boolean(busy)||!(drafts[post.id]||'').trim()} className={(summer?"rf27-comment-send ":"")+"rounded-xl bg-[#FF0055] px-4 text-sm font-bold text-white disabled:opacity-40"} aria-label="Publicar comentario">↑</button></form>}</>
+      if(summer&&!gold)return <article key={post.id} id={"social-post-"+post.id} className="rf27-postCard rf27-post-compact" data-official={official} data-format={post.social_kind||"post"} data-lead={index===0?true:undefined}>
+        {official?<div className="rf27-official-mark">PUNTA ROLLERS OFICIAL <span aria-hidden="true">✦</span></div>:socialStatus?.enabled&&post.social_kind&&post.social_kind!=="post"?<FeedFormatBanner post={post}/>:null}
+        <div className="rf27-post-top"><div className="rf27-post-byline">{author}{tools}</div></div>
+        <div className="rf27-post-with-rail">
+          <div className="rf27-post-story">
+            {socialStatus?.enabled&&post.video_path&&<SocialVideo path={post.video_path}/>}
+            {media.length>0&&<PostPhotoRail media={media} onOpen={index=>setViewer({album:{title:'Fotos de '+name,photos:media},index})}/>}
+            <div className="rf27-post-caption">{caption}</div>
+          </div>
+          <aside className="rf27-side-reactions" aria-label="Reaccionar a la publicación">{socialStatus?.enabled?reactionControls:<AnimatedReactions post={post} basic disabled={Boolean(busy)} onReact={key=>react(post,key)}/>}</aside>
+        </div>
+        <div className="rf27-post-footer">
+          <PostReactors reactions={reactions} profiles={interactionProfiles}/>
+          <details className="rf27-post-comments"><summary><span aria-hidden="true">⌁</span>{comments.length?(comments.length+(comments.length===1?' comentario':' comentarios')):'Comentar'}<span aria-hidden="true">⌄</span></summary><div className="rf27-conversation">{commentsThread}</div></details>
+        </div>
+      </article>
       return <article key={post.id} id={"social-post-"+post.id} data-official={summer?official:undefined} data-format={summer?(post.social_kind||"post"):undefined} data-lead={summer&&index===0?true:undefined} style={!official&&socialStatus?.enabled?formatStyle(post.social_kind):undefined} className={summer?"rf27-postCard relative isolate overflow-hidden rounded-[24px] border "+(socialStatus?.enabled&&!official?"pr-social-card":""):gold?DECEMBER_GOLD_CARD:post.official?"relative isolate overflow-hidden rounded-[26px] border border-cyan-300/35 bg-gradient-to-br from-[#10242d] via-[#111921] to-[#0d0d13] shadow-[0_0_24px_rgba(34,211,238,.10)]":"relative isolate overflow-hidden rounded-[26px] border border-[#FF0055]/35 bg-[linear-gradient(140deg,#1c0b16,#0d0d13_60%)] shadow-[0_0_25px_rgba(255,0,85,.10)] "+(socialStatus?.enabled?"pr-social-card":"")}>
         {gold?null:official?<div className="flex items-center justify-between border-b border-cyan-300/15 bg-cyan-300/[.07] px-4 py-2 text-[10px] font-black tracking-[.19em] text-cyan-200"><span>PR · COMUNICADO OFICIAL</span><span>✦</span></div>:socialStatus?.enabled?<FeedFormatBanner post={post}/>:<div className={summer?"rf27-post-accent":"h-[2px] bg-gradient-to-r from-[#FF0055] via-[#FF7AAB] to-transparent"}/> }
         {gold&&<DecemberResultsEditorial post={post}/>}
@@ -220,8 +284,7 @@ export default function RollerFeedCommunity({ initialPosts = [], albums = [], sh
         {summer&&<div className="rf27-post-caption">{caption}</div>}
         <div className={gold?"rf-results-interactions space-y-3":summer?"rf27-interactions space-y-3":"space-y-3 p-4"}>{summer?<div className="rf27-social-row">{reactionControls}<span className="rf27-comment-count">{comments.length} {comments.length===1?"comentario":"comentarios"}</span></div>:reactionControls}
         {reactions.length>0&&<details className={summer?"rf27-reaction-people":"rounded-xl bg-white/[.035] p-2"}><summary className="flex cursor-pointer list-none flex-wrap items-center gap-1.5" aria-label="Ver nombres de quienes reaccionaron">{[...new Set(reactions.map(r=>r.profile_id).filter(Boolean))].map(id=><RollerFeedParticipantAvatar key={id} person={interactionProfiles[id]||{}}/>)}<span className="ml-1 text-xs text-white/65">{summer?"Quiénes reaccionaron":"Ver personas"}</span></summary><div className="mt-2 space-y-2">{reactions.map((reaction,index)=>{const p=interactionProfiles[reaction.profile_id]||{};return <div key={reaction.profile_id||index} className="flex items-center gap-2"><RollerFeedParticipantAvatar person={p}/><span className="min-w-0 flex-1 break-words text-xs text-white/85">{[p.nombre,p.apellido].filter(Boolean).join(' ')||'Integrante PR'}</span><span className="text-xs text-white/60">{OPTIONS.find(([key])=>key===reaction.reaction)?.[1]||reaction.reaction}</span></div>})}</div></details>}
-        {comments.length>0&&<div className={summer?"rf27-comment-thread space-y-2":"space-y-2"}>{(expanded===post.id?comments:comments.slice(-2)).map(c=><div key={c.id} className={(summer?"rf27-comment-item ":"")+"rounded-xl bg-white/[.035] px-3 py-2 text-[11px] text-white/65 "+(c.parent_comment_id?"ml-5 border-l border-rose-300/20":"")}><div className="flex items-start gap-2"><RollerFeedParticipantAvatar person={interactionProfiles[c.profile_id]||{nombre:c.nombre||c.name||c.author_name}}/><div className="min-w-0 flex-1 break-words"><strong className="text-white/85">{[interactionProfiles[c.profile_id]?.nombre,interactionProfiles[c.profile_id]?.apellido].filter(Boolean).join(' ')||c.nombre||c.name||c.author_name||'Alumno'}: </strong>{c.body}</div></div><SocialReply post={post} comment={c} status={post.official&&socialStatus?.preview?null:socialStatus} onChange={refresh}/></div>)}{comments.length>2&&<button onClick={()=>setExpanded(expanded===post.id?null:post.id)} className="text-[10px] font-bold text-[#FF91B2]">{expanded===post.id?'Mostrar menos':'Ver todos los '+comments.length+' comentarios'}</button>}</div>}
-        {socialStatus?.enabled&&!(post.official&&socialStatus.preview)?<SocialCommentInput post={post} status={socialStatus} onChange={refresh} disabled={Boolean(busy)}/>:<form onSubmit={e=>{e.preventDefault();comment(post)}} className="flex gap-2"><input aria-label="Escribí un comentario" maxLength={1000} value={drafts[post.id]||''} onChange={e=>setDrafts(old=>({...old,[post.id]:e.target.value}))} placeholder="Comentá esta publicación…" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-3 py-3 text-xs text-white outline-none"/><button disabled={Boolean(busy)||!(drafts[post.id]||'').trim()} className={(summer?"rf27-comment-send ":"")+"rounded-xl bg-[#FF0055] px-4 text-sm font-bold text-white disabled:opacity-40"} aria-label="Publicar comentario">↑</button></form>}</div>
+        {commentsThread}</div>
       </article>
     }).flatMap((card,index)=>{
       if(inlineSummerExtras)return [card,index===0?summerInsert:null,index===Math.min(2,shownCount)-1?summerSecondInsert:null]
@@ -230,6 +293,6 @@ export default function RollerFeedCommunity({ initialPosts = [], albums = [], sh
     {summer&&(!inlineSummerExtras||shownCount===0)&&(loaded||error)&&<>{summerInsert}{summerSecondInsert}</>}
     {showConversometro&&!onlySaved&&formatFilter==='all'&&latest.length===0&&<ConversometroBanner/>}
     {!onlyAnnouncement&&latest.length>visibleCount&&<button type="button" onClick={()=>setVisibleCount(n=>n+12)} className="w-full rounded-xl border border-rose-300/30 p-3 text-sm font-bold text-rose-200">Ver más publicaciones ↓</button>}
-    {viewer&&<div className="fixed inset-0 z-[250] flex flex-col bg-black/95" role="dialog" aria-modal="true" aria-label="Galería de fotos"><div className="flex items-center justify-between gap-3 px-4 py-4 text-white"><div><p className="text-sm font-bold">{viewer.album.title}</p><p className="text-xs text-white/60">{viewer.index+1} de {viewer.album.photos.length}</p></div><button type="button" onClick={()=>setViewer(null)} className="rounded-full bg-white/15 px-4 py-2 text-sm font-bold">Cerrar ✕</button></div><div className="flex min-h-0 flex-1 items-center justify-between gap-1 px-2"><button type="button" disabled={viewer.index===0} onClick={()=>setViewer(v=>({...v,index:v.index-1}))} className="rounded-full bg-white/15 px-3 py-3 text-xl text-white disabled:opacity-20">‹</button><div className="min-w-0 flex-1"><CommunityFullPhoto src={viewer.album.photos[viewer.index]?.url}/></div><button type="button" disabled={viewer.index===viewer.album.photos.length-1} onClick={()=>setViewer(v=>({...v,index:v.index+1}))} className="rounded-full bg-white/15 px-3 py-3 text-xl text-white disabled:opacity-20">›</button></div></div>}
+    {viewer&&<div className="fixed inset-0 z-[250] flex flex-col bg-black/95" role="dialog" aria-modal="true" aria-label="Galería de fotos"><div className="flex items-center justify-between gap-3 px-4 py-4 text-white"><div><p className="text-sm font-bold">{viewer.album.title}</p><p className="text-xs text-white/60">{viewer.index+1} de {viewer.album.photos.length}</p></div><button ref={summer?viewerClose:undefined} type="button" onClick={()=>setViewer(null)} className="rounded-full bg-white/15 px-4 py-2 text-sm font-bold">Cerrar ✕</button></div><div className="flex min-h-0 flex-1 items-center justify-between gap-1 px-2"><button type="button" disabled={viewer.index===0} onClick={()=>setViewer(v=>({...v,index:v.index-1}))} className="rounded-full bg-white/15 px-3 py-3 text-xl text-white disabled:opacity-20">‹</button><div className="min-w-0 flex-1"><CommunityFullPhoto src={viewer.album.photos[viewer.index]?.url}/></div><button type="button" disabled={viewer.index===viewer.album.photos.length-1} onClick={()=>setViewer(v=>({...v,index:v.index+1}))} className="rounded-full bg-white/15 px-3 py-3 text-xl text-white disabled:opacity-20">›</button></div></div>}
   </section>
 }
