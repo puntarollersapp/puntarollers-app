@@ -7,8 +7,8 @@ import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import './pr-go.css'
 
-const bridgeOrigin = 'https://pr-go-comunidad-piloto-jt1051.v2.appdeploy.ai'
-const houses = [
+export const bridgeOrigin = 'https://pr-go-comunidad-piloto-jt1051.v2.appdeploy.ai'
+export const houses = [
   { id: 'blue', name: 'Azul', coach: 'Claudio', color: '#62a5ff' },
   { id: 'green', name: 'Verde', coach: 'David', color: '#50e8a4' },
   { id: 'pink', name: 'Rosado', coach: 'Lucía', color: '#ff82c8' },
@@ -17,7 +17,7 @@ const zoneNames = {"dedos": "Los Dedos", "gorlero": "Gorlero", "mexico": "Plaza 
 const distance = meters => new Intl.NumberFormat('es-UY', { maximumFractionDigits: 2 }).format(meters / 1000)
 const photoUrl = value => typeof value === 'string' && value.startsWith('https://') ? value : undefined
 
-function readStandings(frame, token, signal) {
+export function readStandings(frame, token, signal) {
   return new Promise((resolve, reject) => {
     if (signal.aborted || !frame) {
       reject(new Error('La conexión todavía no está lista.'))
@@ -80,7 +80,7 @@ function PRGoMark() {
   )
 }
 
-const crestPaths = {
+export const crestPaths = {
   blue: 'M113 39 65 105h31l-9 55 54-78h-35Z M40 76h19M36 94h16M42 112h13',
   green: 'M57 44 129 134q7 9 18 3l9-7-17-15-8 7-60-85 M143 44 71 134q-7 9-18 3l-9-7 17-15 8 7 60-85 M85 152h30v9H85Z',
   pink: 'M71 53h27v44l29 11q12 4 13 17H57V89h14Z M65 88h30M66 99h30M60 130h81 M129 47v24M117 59h24',
