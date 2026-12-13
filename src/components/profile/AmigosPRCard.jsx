@@ -4,13 +4,31 @@ import { supabase } from '../../lib/supabase'
 function ProgressBar({ value, max }) { const percent=Math.max(0,Math.min(100,(Number(value||0)/max)*100));return <div className="relative mt-3 h-2.5 overflow-hidden rounded-full border border-white/[.07] bg-black/35"><div className="h-full rounded-full bg-gradient-to-r from-emerald-400 via-lime-300 to-amber-300 transition-all duration-700" style={{width:`${percent}%`}}/></div> }
 function RewardPill({unlocked,children}){return <span className={`rounded-full border px-2.5 py-1 text-[8px] font-black uppercase tracking-[.1em] ${unlocked?'border-emerald-300/30 bg-emerald-400/15 text-emerald-200':'border-white/[.08] bg-white/[.035] text-white/32'}`}>{unlocked?'✓ ':'○ '}{children}</span>}
 
-export default function AmigosPRCard({ profileId, compact=false }) {
+export default function AmigosPRCard({ profileId, compact=false, summer=false }) {
   const[code,setCode]=useState(''),[copied,setCopied]=useState(false),[expanded,setExpanded]=useState(!compact)
   const[progress,setProgress]=useState({confirmed_total:0,confirmed_last_12m:0,reward_50_status:null,reward_free_status:null})
   useEffect(()=>{let active=true;async function load(){if(!profileId)return;const[codeResult,progressResult]=await Promise.all([supabase.rpc('ensure_pr_referral_code',{p_profile_id:profileId}),supabase.rpc('pr_referral_progress',{p_profile_id:profileId})]);if(!active)return;if(!codeResult.error&&codeResult.data)setCode(String(codeResult.data));if(!progressResult.error&&Array.isArray(progressResult.data)&&progressResult.data[0])setProgress(progressResult.data[0])}load();return()=>{active=false}},[profileId])
   async function copyCode(){if(!code)return;try{await navigator.clipboard.writeText(code)}catch{return}setCopied(true);window.setTimeout(()=>setCopied(false),1800)}
   const total=Number(progress.confirmed_total)||0,last12=Number(progress.confirmed_last_12m)||0,firstGoalValue=Math.min(total,5),secondGoalValue=Math.min(last12,10),firstUnlocked=total>=5||Boolean(progress.reward_50_status),secondUnlocked=last12>=10||Boolean(progress.reward_free_status)
   const headline=useMemo(()=>secondUnlocked?'¡Desbloqueaste 1 mes gratis!':firstUnlocked?`Vas ${secondGoalValue}/10 · próximo premio: 1 mes gratis`:`Vas ${firstGoalValue}/5 · próximo premio: 50% OFF`,[firstUnlocked,secondUnlocked,firstGoalValue,secondGoalValue])
+
+  if(summer){
+    const step=firstUnlocked?secondGoalValue:firstGoalValue
+    const goal=firstUnlocked?10:5
+    return <section className="pr-referral27" aria-label="Amigos PR">
+      <header className="pr-referral27-hero">
+        <div><p className="pr-referral27-kicker">BENEFICIOS POR INVITAR</p><h2>Amigos <em>PR</em></h2><p>Invitá a rodar. Los dos ganan cuando se confirma el pago de la inscripción.</p></div>
+        <svg className="pr-referral27-art" viewBox="0 0 136 96" aria-hidden="true" fill="none"><ellipse cx="68" cy="51" rx="63" ry="24" transform="rotate(-23 68 51)" stroke="#7fffd4" strokeOpacity=".38" strokeDasharray="4 5"/><g className="pr-referral27-tickets"><path d="M27 21h78v17a8 8 0 0 0 0 16v16H27V54a8 8 0 0 0 0-16z" transform="rotate(15 66 46)" fill="#422971" stroke="#c1a4ff" strokeWidth="1.5"/><path d="M34 27h78v17a8 8 0 0 0 0 16v16H34V60a8 8 0 0 0 0-16z" transform="rotate(-14 73 52)" fill="#173658" stroke="#9effe2" strokeWidth="1.6"/><path d="M87 35l8 32M60 66l15-25" stroke="#7fffd4" strokeWidth="2.2" strokeLinecap="round"/><circle cx="58" cy="49" r="4.5" stroke="#7fffd4" strokeWidth="2"/><circle cx="76" cy="59" r="4.5" stroke="#7fffd4" strokeWidth="2"/></g><path d="M116 13v12m-6-6h12M20 67v9m-4.5-4.5h9" stroke="#c9fff0" strokeWidth="1.4" strokeLinecap="round"/></svg>
+      </header>
+      <div className="pr-referral27-code"><div><span>TU CÓDIGO PERSONAL</span><strong>{code||'CREANDO…'}</strong></div><button type="button" disabled={!code} onClick={copyCode}>{copied?'✓ Copiado':'Copiar código'}</button><span className="pr-referral27-sr" role="status">{copied?'Código copiado':''}</span></div>
+      <div className="pr-referral27-perks"><div><small>PARA TU AMIGO</small><strong>10% OFF</strong></div><div><small>PARA VOS</small><strong>10% OFF <span>× 2 meses</span></strong></div></div>
+      <div className="pr-referral27-progress"><div><strong>Tus metas</strong><span>{step}/{goal} confirmados</span></div>
+        <progress aria-label="Progreso hacia tu próxima meta" value={step} max={goal}/>
+        <ul><li data-unlocked={firstUnlocked}><b aria-hidden="true">{firstUnlocked?'✓':'1'}</b><span><strong>50% OFF</strong><small>5 amigos confirmados</small></span></li><li data-unlocked={secondUnlocked}><b aria-hidden="true">{secondUnlocked?'✓':'2'}</b><span><strong>1 mes gratis</strong><small>10 confirmados en 12 meses</small></span></li></ul>
+        {secondUnlocked&&<p className="pr-referral27-complete">¡Desbloqueaste 1 mes gratis!</p>}
+      </div>
+    </section>
+  }
 
   if(compact)return <section className="overflow-hidden rounded-[24px] border border-emerald-300/15 bg-gradient-to-br from-emerald-500/[.07] via-white/[.02] to-transparent">
     <div className="flex min-h-[72px] w-full items-center gap-3 px-4 pt-4 text-left">
