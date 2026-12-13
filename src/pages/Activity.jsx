@@ -1,5 +1,3 @@
-import RollerClipsPreview,{RollerClipsButton} from '../components/RollerClipsPreview'
-import {isRollerClipsPhone} from '../lib/rollerClipsDevice'
 import { Link, useSearchParams } from 'react-router-dom'
 import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
 import RollerFeedSummer2027 from '../components/RollerFeedSummer2027'
@@ -1413,7 +1411,6 @@ export default function Activity() {
             </div>
           )}
         </section>
-        {isRollerClipsPhone()&&user?.id&&<div className="rc-community-launch"><RollerClipsPreview shared official={summerOwner}/><span className="rc-community-title">VIDEOS DE LA COMUNIDAD</span><RollerClipsButton shared/><RollerClipsButton shared upload/></div>}
         <RollerFeedCommunity initialPosts={socialPosts} albums={shifterAlbums} cleanDecember={feedDecember} />
         {feedDecember&&<details id="rollerfeed-novedades" className="scroll-mt-36 rounded-2xl border border-white/10 p-3"><summary className="cursor-pointer text-xs font-bold text-white/70">Novedades y comunicados anteriores</summary><div className="mt-3"><RollerFeedSeasonal section="news" /></div></details>}
 
