@@ -426,3 +426,6 @@
 .rf27-track-who>span:nth-child(2){display:block;word-break:normal;overflow-wrap:anywhere;max-width:38px}
 @media(max-width:355px){.rf27-post-with-rail,.rf27-track-story{--reaction-dock:42px;gap:5px;padding-inline:8px}.rf27 .rf27-side-reactions .pr-social-reaction{width:36px}}
 @media(prefers-reduced-motion:reduce){.rf27-conversation{animation:none}.rf27-photo-thumb img{transition:none}}
+
+.rf27 .rf27-post-compact[data-format=post][data-official=false]>.rf27-post-top:first-child{height:auto;background:none}
+.rf27-editorial .rf27-side-reactions{overflow:visible;max-height:none}
