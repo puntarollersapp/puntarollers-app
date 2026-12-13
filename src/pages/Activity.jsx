@@ -1997,7 +1997,7 @@ function ReactionPanel({
         {action}
       </div>
 
-      {reactions.length > 0 && (
+      {reactions.length > 0 && onOpenReactions && (
         <button
           type="button"
           onClick={onOpenReactions}

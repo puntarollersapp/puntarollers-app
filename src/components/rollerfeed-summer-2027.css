@@ -103,3 +103,6 @@
 .rf27-party-greetings{grid-column:1/-1;min-width:0}
 .rf27-party-greetings summary{width:max-content;max-width:100%;font-size:.74rem;font-weight:800;cursor:pointer;color:#ffdcf1;padding:6px}
 .rf27-party-greetings[open]>div{margin-top:8px}
+
+.rf27-extra,.rf27-demos{grid-template-columns:minmax(0,1fr)}
+.rf27-extra>*,.rf27-demos>*{min-width:0}
