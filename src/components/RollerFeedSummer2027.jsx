@@ -16,22 +16,34 @@ function Pulse({name='wave'}){
  const shapes={wave:'M1 21h15l5-10 8 20 9-24 7 14h22',chat:'M10 7h43a7 7 0 0 1 7 7v9a7 7 0 0 1-7 7H27l-11 7v-7h-6a7 7 0 0 1-7-7v-9a7 7 0 0 1 7-7ZM19 19h4m8 0h4m8 0h4',flag:'M15 36V6m0 3h35l-7 9 7 9H15'}
  return <svg viewBox="0 0 68 42" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d={shapes[name]}/></svg>
 }
-function SummerWheel(){
- return <svg className="rf27-wheel" viewBox="0 0 360 240" aria-hidden="true" fill="none">
-  <defs><linearGradient id="rf27-rim" x1="0%" y1="0%" x2="100%" y2="100%"><stop stopColor="#ddfff4"/><stop offset=".38" stopColor="#50fee0"/><stop offset=".76" stopColor="#4d5be9"/><stop offset="1" stopColor="#d58fff"/></linearGradient><radialGradient id="rf27-hub"><stop stopColor="#427eaa"/><stop offset=".72" stopColor="#141e56"/><stop offset="1" stopColor="#2d2b71"/></radialGradient></defs>
-  <g transform="translate(184 118) rotate(-23)"><ellipse rx="163" ry="45" stroke="#9dfde7" strokeOpacity=".48"/><ellipse rx="156" ry="38" transform="rotate(26)" stroke="#c397ff" strokeOpacity=".52" strokeDasharray="3 9"/>
-  <g className="rf27-wheel-float"><g transform="translate(12 12) scale(1 .83)"><circle r="84" fill="#101439" stroke="#5456ba" strokeWidth="5"/><circle r="74" stroke="#734abc" strokeWidth="5"/></g><g transform="scale(1 .83)"><circle r="86" fill="#21205e" stroke="url(#rf27-rim)" strokeWidth="8"/><circle r="70" fill="url(#rf27-hub)" stroke="#98e8ff" strokeWidth="2" strokeDasharray="2 4"/><g className="rf27-wheel-spin" stroke="url(#rf27-rim)" strokeWidth="9" strokeLinecap="round">{[0,60,120,180,240,300].map(deg=><path key={deg} transform={'rotate('+deg+')'} d="M23 1 55 15 63 5"/>)}</g><circle r="25" fill="#95ffe4" stroke="#f2fff9" strokeWidth="2"/><circle r="13" fill="#232d59"/><circle r="5" fill="#effff6"/></g></g>
-  <circle cx="-144" cy="-20" r="4" fill="#9bffea"/><circle cx="143" cy="22" r="5" fill="#dfbaff"/><path d="M119-62v20m-10-10h20M-119 48v14m-7-7h14" stroke="#d0fff2" strokeWidth="2" strokeLinecap="round"/></g>
+function FeedArtwork(){
+ return <svg className="rf27-editorial-art" viewBox="0 0 620 270" aria-hidden="true" fill="none">
+ <defs>
+  <linearGradient id="rfe-ribbon" x1="0%" x2="100%" y2="55%"><stop stopColor="#5878ee" stopOpacity="0"/><stop offset=".32" stopColor="#7684fa"/><stop offset=".68" stopColor="#a78cff"/><stop offset="1" stopColor="#92ffe2"/></linearGradient>
+  <linearGradient id="rfe-glass" x1="0%" x2="95%" y2="100%"><stop stopColor="#e5fff8"/><stop offset=".33" stopColor="#69e6dc"/><stop offset=".72" stopColor="#7376e5"/><stop offset="1" stopColor="#29215b"/></linearGradient>
+  <linearGradient id="rfe-violet" x2="100%" y2="100%"><stop stopColor="#e4c5ff"/><stop offset=".48" stopColor="#ae89f6"/><stop offset="1" stopColor="#4c4296"/></linearGradient>
+ </defs>
+ <path d="M-30 195c144-71 185 54 289 8 92-41 91-76 196-72 73 3 120 29 201-32" stroke="url(#rfe-ribbon)" strokeOpacity=".3" strokeWidth="25"/>
+ <path d="M-30 194c144-71 185 54 289 8 92-41 91-76 196-72 73 3 120 29 201-32" stroke="url(#rfe-ribbon)" strokeWidth="1.5"/>
+ <path className="rf27-art-path" d="M-30 218c144-71 185 38 289-8 92-41 91-76 196-72 73 3 120 29 201-32" stroke="#e2dbff" strokeOpacity=".53" strokeDasharray="1 14" strokeLinecap="round"/>
+ <g transform="translate(371 10) rotate(-14)"><g className="rf27-art-float">
+  <path d="M15 37Q15 11 44 11h115q28 0 28 27v64q0 28-28 28h-53l-45 28 5-28H45q-30 0-30-29Z" fill="#201f59" stroke="#735fe2" strokeWidth="2"/>
+  <path d="M0 29Q0 3 29 3h115q29 0 29 27v64q0 28-29 28H89l-45 28 5-28H29q-29 0-29-29Z" fill="url(#rfe-glass)" fillOpacity=".87" stroke="#c1fff4" strokeWidth="1.6"/>
+  <path d="M11 33q0-18 22-18h112q16 0 16 17v55" stroke="#f1fffc" strokeOpacity=".7"/>
+  <path d="M28 65h26l12-17 13 35 17-52 16 34h32" stroke="#14264e" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
+  <path d="M28 63h26l12-17 13 35 17-52 16 34h32" stroke="#ecfff8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+ </g></g>
+ <g transform="translate(307 90) rotate(13)"><g className="rf27-art-float rf27-art-delay"><path d="M3 15Q3 0 19 0h66q16 0 16 16v32q0 16-16 16H60L38 83l2-19H19Q3 64 3 48Z" fill="url(#rfe-violet)" stroke="#efddff" strokeWidth="1.4"/><path d="M23 31h5m20 0h5m20 0h5" stroke="#faf1ff" strokeWidth="7" strokeLinecap="round"/></g></g>
+ <path d="M301 34v20m-10-10h20M565 151v21m-11-10h22m-324-16v13m-7-7h14" stroke="#e8f7ff" strokeOpacity=".8" strokeWidth="1.5" strokeLinecap="round"/>
+ <circle cx="348" cy="27" r="2.5" fill="#acffe9"/><circle cx="571" cy="56" r="3" fill="#9affde"/><circle cx="260" cy="92" r="3" fill="#d6bbff"/>
  </svg>
 }
 function BirthdayStage({birthdays,upcoming,renderBirthday}){
  const people=[...birthdays,...upcoming]
  if(!people.length)return null
  return <section className="rf27-party" aria-labelledby="rf27-party-title">
-  <div className="rf27-party-scene" aria-hidden="true"><svg viewBox="0 0 96 96" fill="none"><path d="M24 69h48v13H24z" fill="#ab76ef"/><path d="M24 58c0-4 5-7 24-7s24 3 24 7v13c-8 8-15-4-24 1-11 6-15-4-24 0z" fill="#b9ffe6"/><ellipse cx="48" cy="58" rx="24" ry="7" fill="#e9fff7"/><path d="M45 36h6v22h-6z" fill="#ab76ef"/><path className="rf27-flame" d="M48 15c1 6 7 10 7 15a7 7 0 0 1-14 0c0-5 4-10 7-15Z" fill="#ffd38f"/><path d="M17 27v12m-6-6h12M77 18v14m-7-7h14M80 44v8m-4-4h8" stroke="#ffcefa" strokeWidth="2" strokeLinecap="round"/></svg></div>
-  <div className="rf27-party-content"><span className="rf27-eyebrow">PR CUMPLES · {birthdays.length?'HOY FESTEJAMOS':'LOS PRÓXIMOS'}</span><h2 id="rf27-party-title">La vuelta <i>al sol.</i></h2>
-  <div className="rf27-party-rail" tabIndex={people.length>1?0:undefined}>{people.map(person=><Link key={person.id} to={'/app/comunidad/perfil/'+encodeURIComponent(person.userId)}><span className="rf27-face" aria-hidden="true">{person.userPhoto?<img src={person.userPhoto} alt="" loading="lazy"/>:initial(person.userName)}</span><span><strong>{person.userName}</strong><small>{person.daysUntil===0?'¡Feliz cumple!':person.daysUntil===1?'Mañana':'En '+person.daysUntil+' días'}</small></span></Link>)}</div>
-  </div>
+  <header className="rf27-party-head"><div><span className="rf27-eyebrow">PUNTA ROLLERS · CELEBRACIONES</span><h2 id="rf27-party-title" className="font-display">PR <i>Cumples.</i></h2></div><svg viewBox="0 0 120 72" fill="none" aria-hidden="true"><path d="M7 50C24 29 58 68 88 36S61 0 53 22s53 18 57 35" stroke="#e9a4dc" strokeWidth="7" opacity=".28"/><path d="M7 50C24 29 58 68 88 36S61 0 53 22s53 18 57 35" stroke="#f7d4ef" strokeWidth="1.2"/><path d="M22 11v17m-8-8h16M109 8v16m-8-8h16M84 55v13m-6-6h12" stroke="#f8d991" strokeWidth="1.8" strokeLinecap="round"/></svg></header>
+  <div className="rf27-party-rail" tabIndex={people.length>1?0:undefined} aria-label="Cumpleaños de hoy y próximos">{people.map(person=><Link key={person.id} to={'/app/comunidad/perfil/'+encodeURIComponent(person.userId)} data-today={person.daysUntil===0}><span className="rf27-face" aria-hidden="true">{initial(person.userName)}{person.userPhoto&&<img src={person.userPhoto} alt="" loading="lazy" onError={e=>{e.currentTarget.hidden=true}}/>}</span><span className="rf27-party-name"><small>{person.daysUntil===0?'HOY':person.daysUntil===1?'MAÑANA':'EN '+person.daysUntil+' DÍAS'}</small><strong>{person.userName}</strong>{person.birthdayDate&&<span>{new Date(person.birthdayDate).toLocaleDateString('es-UY',{day:'numeric',month:'short',timeZone:'UTC'})}</span>}</span><span className="rf27-ticket-arrow" aria-hidden="true">↗</span></Link>)}</div>
   {birthdays.length>0&&renderBirthday&&<details className="rf27-party-greetings"><summary>Dejar un saludo</summary>{birthdays.map(person=><div key={person.id}>{renderBirthday(person)}</div>)}</details>}
  </section>
 }
@@ -69,14 +81,15 @@ function TrackRail({entries,formatDistance,formatDuration}){
 }
 export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, upcoming, renderBirthday, posts, albums, tracks, formatDistance, formatDuration}){
  function publish(){window.dispatchEvent(socialEnabled?new CustomEvent('pr-social2-open',{detail:{kind:'choose'}}):new Event('pr-social-open-composer'))}
- const converso=<ConversometroBanner key="rf27-conversometro"/>
  return <div className="pr-page rf27">
   <div className="rf27-private"><span>VISTA PRIVADA · 2027</span><Link to="/app/actividad">Volver al feed actual ↗</Link></div>
   <RollerFeedOnline summer/>
-  <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications/></div><SummerWheel/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>Tu gente. Tus avances.<br/>Todo lo que pasa sobre ruedas.</p></div></header>
+  <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>Tu gente. Tus avances.<br/>Todo lo que pasa sobre ruedas.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
   <button className="rf27-compose" onClick={publish} type="button"><span className="rf27-face" aria-hidden="true">{avatar?<img src={avatar} alt=""/>:'PR'}</span><span><strong>¿Qué onda sobre ruedas hoy?</strong><small>Publica en el RollerFeed actual</small></span><b>＋</b></button>
-  <BirthdayStage birthdays={birthdays} upcoming={upcoming} renderBirthday={renderBirthday}/>
-  <RollerFeedCommunity summer initialPosts={posts} albums={albums} cleanDecember summerInsert={converso}/>
+  <section className="rf27-converso-feature" aria-label="Conversómetro"><ConversometroBanner/></section>
+  {birthdays.length>0&&<BirthdayStage birthdays={birthdays} upcoming={upcoming} renderBirthday={renderBirthday}/>}
+  <RollerFeedCommunity summer initialPosts={posts} albums={albums} cleanDecember/>
+  {birthdays.length===0&&<BirthdayStage birthdays={birthdays} upcoming={upcoming}/>}
   <aside className="rf27-extra">
    <DemoSignals/>
    <SocialDaily featuredOnly/>
