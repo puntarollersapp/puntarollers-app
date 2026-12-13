@@ -100,3 +100,20 @@
 .pr-summer27-identityRow .pr-summer27-pilotCover img{width:clamp(44px,11vw,60px);height:clamp(44px,11vw,60px);flex:none}
 .pr-summer27-identityRow .pr-summer27-pilotCover svg{width:clamp(28px,7vw,40px);height:clamp(28px,7vw,40px);flex:none}
 @media(max-width:380px){.pr-summer27-identityRow{gap:7px}.pr-summer27-identityRow nav{gap:6px}.pr-summer27-identityRow nav .pr-summer27-social{width:44px;height:44px}}
+
+/* Persistent foreground: do not composite the shortcuts into animated layers on mobile. */
+.pr-summer27-jump a,.pr-summer27-jump--feed,.pr-summer27-jump a:hover{color:#f7f8ff;filter:none!important;transform:none!important;isolation:auto;contain:none;animation:none!important;transition:border-color .2s,box-shadow .2s}
+.pr-summer27-jump a::before,.pr-summer27-jump a::after{content:none!important;display:none!important;animation:none!important}
+.pr-summer27-jump a>*{z-index:auto;opacity:1;visibility:visible;filter:none;animation:none;transform:none}
+.pr-summer27-jump a:hover{border-color:#a7ffeac4;box-shadow:0 10px 23px #07092382,0 0 16px #7fffd422}
+.pr-summer27-connections{display:grid;grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;width:100%;max-width:508px;justify-self:start}
+.pr-summer27-connections .pr-summer27-clubCard{box-sizing:border-box;display:flex;min-width:0;aspect-ratio:1;flex-direction:column;align-items:flex-start;justify-content:flex-start;padding:clamp(9px,3vw,16px);gap:4px}
+.pr-summer27-connections .pr-summer27-clubCard h3{font-size:clamp(.91rem,4vw,1.23rem);line-height:1.11;overflow-wrap:normal;margin:2px 0}
+.pr-summer27-connections .pr-summer27-clubCard>p{font-size:clamp(.71rem,2.95vw,.85rem);line-height:1.27;margin:0}
+.pr-summer27-connections .pr-summer27-clubCard>.pr-summer27-outline{min-height:44px;margin-top:auto;padding-inline:8px;font-size:clamp(.66rem,2.8vw,.8rem);line-height:1.09;text-align:center}
+.pr-summer27-connections .pr-summer27-stravaHead{width:100%;align-items:flex-start;gap:5px}.pr-summer27-connections .pr-summer27-stravaHead>div{min-width:0}.pr-summer27-connections .pr-summer27-stravaHead .pr-summer27-kicker{font-size:clamp(.53rem,2.35vw,.65rem);letter-spacing:.1em}
+.pr-summer27-connections .pr-summer27-stravaMark{width:clamp(21px,7vw,31px);height:clamp(21px,7vw,31px);font-size:1.02rem}
+.pr-summer27-connections .pr-summer27-pilotHero{gap:5px}.pr-summer27-connections .pr-summer27-pilotHero img{width:clamp(28px,9vw,38px);height:clamp(28px,9vw,38px)}.pr-summer27-connections .pr-summer27-pilotHero svg{width:clamp(23px,7.4vw,30px);height:clamp(23px,7.4vw,30px)}
+.pr-summer27-connections .pr-summer27-connection{gap:4px}.pr-summer27-connections .pr-summer27-connection span{width:17px;height:17px}
+@media(max-width:510px){.pr-summer27-connections{gap:8px;max-width:none}.pr-summer27-connections .pr-summer27-clubCard{border-radius:18px}.pr-summer27-connections .pr-summer27-clubCard>.pr-summer27-outline{display:inline-flex;align-self:stretch}}
+@media(max-width:360px){.pr-summer27-connections .pr-summer27-clubCard>.pr-summer27-outline{padding-inline:4px}.pr-summer27-connections .pr-summer27-clubCard{gap:3px}}

@@ -58,9 +58,9 @@ export function PilotCover({ state }) {
 }
 
 export function PilotPanel({ state }) {
-  const label=state.status==='ok'?'Conexión correcta':state.status==='loading'?'Comprobando conexión…':state.status==='error'?'No pudimos verificar la conexión':'Consulta de acceso'
+  const label=state.status==='ok'?'Conexión correcta':state.status==='loading'?'Comprobando conexión…':state.status==='error'?'Conexión no verificada':'Consulta de acceso'
   return <article className="pr-summer27-clubCard pr-summer27-club--go"><div className="pr-summer27-pilotHero"><img src={GO_MARK} alt="Logo de PR GO"/><Crest team={state.team}/></div><h3>PR GO</h3><p className={'pr-summer27-connection pr-summer27-connection--'+state.status}><span aria-hidden="true">{state.status==='ok'?'✓':state.status==='error'?'×':'·'}</span>{label}</p>
-    {state.team?<p><strong>Gimnasio {state.team.name}</strong></p>:state.status==='ok'?<p>No figura un gimnasio asignado en el piloto.</p>:<p>Consultá tu gimnasio y tu progreso en el piloto.</p>}
+    {state.team?<p><strong>Gimnasio {state.team.name}</strong></p>:state.status==='ok'?<p>Sin gimnasio asignado.</p>:<p>Consultá tu acceso al piloto.</p>}
     <Link className="pr-summer27-outline" to={GO_PATH}>Abrir PR GO ↗</Link></article>
 }
 
