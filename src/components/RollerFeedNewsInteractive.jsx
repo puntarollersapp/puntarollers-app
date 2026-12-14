@@ -3,6 +3,24 @@ import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import RollerFeedDecemberArt,{decemberNewsType,splitNewsCoupon,NewsCoupon,PowerSlideFlyerCarousel} from './RollerFeedDecemberArt'
 
+
+function ClassAttendeeGrid({count,people}) {
+  const confirmed=Math.max(0,Math.trunc(Number(count)||0))
+  if(!confirmed)return null
+  const visible=(Array.isArray(people)?people:[]).filter(person=>person?.photo_url).slice(0,confirmed)
+  const hidden=Math.max(0,confirmed-visible.length)
+  return <ul className="mt-3 flex flex-wrap items-start justify-center gap-x-2 gap-y-3" aria-label="Asistentes confirmados">
+    {visible.map((person,index)=><li key={index} className="flex w-[76px] min-w-0 flex-col items-center gap-1.5 px-0.5 py-1">
+      <img src={person.photo_url} alt="" width="40" height="40" loading="lazy" className="h-10 w-10 rounded-full border-2 border-amber-300/45 bg-[#322231] object-cover"/>
+      <span className="w-full break-words text-center text-[11px] font-bold leading-tight text-amber-50">{person.display_name||'Asistente PR'}</span>
+    </li>)}
+    {Array.from({length:Math.min(hidden,12)},(_,index)=><li key={'hidden-'+index} aria-label="Asistente confirmado sin foto visible" className="mt-1 grid h-10 w-10 shrink-0 place-items-center rounded-full border-2 border-amber-300/30 bg-[#392b39] text-amber-100/80">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="3"/><path d="M5 20v-2a7 7 0 0 1 14 0v2"/></svg>
+    </li>)}
+    {hidden>12&&<li aria-label={(hidden-12)+' asistentes más sin foto visible'} className="mt-1 grid h-10 w-10 place-items-center rounded-full border-2 border-amber-300/30 bg-[#392b39] text-[10px] font-bold text-amber-100">+{hidden-12}</li>}
+  </ul>
+}
+
 export default function NewsInteractive({ item, uid, onImage }) {
   const decor=decemberNewsType(item.id)
   const {text:body,code}=splitNewsCoupon(item.body,decor)
@@ -123,11 +141,7 @@ export default function NewsInteractive({ item, uid, onImage }) {
         {classRsvp&&<>
           {classRsvp.open?<button type="button" disabled={!uid||busy} onClick={()=>respondClass(!classRsvp.attending)} aria-pressed={Boolean(classRsvp.attending)} className="rounded-xl border border-[#ffc068] bg-[#1b1420] px-4 py-2.5 text-sm font-black text-[#ffdb9d] disabled:opacity-50">{classRsvp.attending?'✓ Asistiré · cancelar':'Asistir'}</button>:<p className="text-xs font-bold text-white/70">Confirmaciones cerradas</p>}
           <p className="mt-2 text-xs text-white/70" aria-live="polite">{classRsvp.count} {classRsvp.count===1?'persona confirmó':'personas confirmaron'} asistencia</p>
-          {classRsvp.people?.length>0&&<details className="mt-3">
-            <summary className="cursor-pointer list-none" aria-label="Ver fotos de asistentes"><span className="flex -space-x-2">{classRsvp.people.map((who,i)=><img key={i} src={who.photo_url} alt={who.display_name||'Asistente'} title={who.display_name||'Asistente'} loading="lazy" className="h-9 w-9 rounded-xl border-2 border-[#302032] object-cover"/>)}</span><span className="text-[10px] text-white/65">Ver asistentes</span></summary>
-            <ul className="mt-2 grid grid-cols-2 gap-2">{classRsvp.people.map((who,i)=><li key={i} className="text-xs text-white/75">{who.display_name||'Asistente'}</li>)}</ul>
-          </details>}
-          <p className="mt-2 text-[11px] text-white/55">Al confirmar se puede mostrar tu avatar compartido si tu perfil está habilitado para aparecer.</p>
+          <ClassAttendeeGrid count={classRsvp.count} people={classRsvp.people}/>
         </>}
       </div>}
       {decor!=='class' && item.kind==='event' && item.allow_rsvp && <div className="mt-4"><button disabled={!uid||busy} onClick={()=>respond(null)} aria-pressed={Boolean(own)} className={`rounded-xl border px-4 py-2 text-xs font-bold disabled:opacity-40 ${own?'border-[#BBFF1F] bg-[#BBFF1F] text-black':'border-[#BBFF1F]/35 text-[#BBFF1F]'}`}>{own?'✓ Asistiré · cancelar':'Asistir'}</button><p className="mt-2 text-xs text-white/50">{responses.length} {responses.length===1?'persona confirmó':'personas confirmaron'} asistencia</p>{attendeeAvatars.length>0 && <div className="mt-2 flex items-center gap-2" aria-label="Asistentes con foto de perfil visible"><div className="flex -space-x-2">{attendeeAvatars.map((person,index)=><img key={index} src={person.photo_url} alt={person.display_name||'Asistente'} title={person.display_name||'Asistente'} loading="lazy" className="h-8 w-8 rounded-full border-2 border-[#0D0303] bg-white/10 object-cover" />)}</div><span className="text-[10px] text-white/45">Asistentes</span></div>}</div>}
