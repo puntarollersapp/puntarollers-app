@@ -10,6 +10,53 @@ import { supabase } from '../lib/supabase'
 import {SocialComposer,SocialTags} from './community/SocialComposer'
 import {SocialPostTools,SocialReply,SocialPoll,useSocialPolls,useSocialStatus,useSocialSaved} from './community/PRSocial2'
 
+const SANTA_PHOTO_PREFIX='/storage/v1/object/public/community-media/'
+function santaPhotoPath(src){
+  let url
+  try{url=new URL(src)}catch{return null}
+  if(url.origin!=='https://ycgxnzeaihuwlwfwalom.supabase.co'||!url.pathname.startsWith(SANTA_PHOTO_PREFIX))return null
+  try{
+    const path=decodeURIComponent(url.pathname.slice(SANTA_PHOTO_PREFIX.length))
+    return /^(?:[^/]+\/)+[^/]+\.jpe?g$/i.test(path)&&!path.split('/').some(part=>part==='.'||part==='..')&&!path.includes('\\')?path:null
+  }catch{return null}
+}
+
+function SantaPhotoDownload({src,index}){
+  const [status,setStatus]=useState('idle')
+  const downloading=useRef(false)
+  const path=santaPhotoPath(src)
+  if(!path)return null
+  async function download(){
+    if(downloading.current)return
+    downloading.current=true
+    setStatus('loading')
+    let objectUrl
+    try{
+      const {data,error}=await supabase.storage.from('community-media').download(path)
+      if(error||!data?.size)throw new Error('El archivo no está disponible')
+      objectUrl=URL.createObjectURL(data)
+      const link=document.createElement('a')
+      link.href=objectUrl
+      link.download='Punta-Rollers-Navidad-2026-'+String(index+1).padStart(2,'0')+'.jpg'
+      document.body.appendChild(link)
+      try{link.click()}finally{link.remove()}
+      setStatus('idle')
+    }catch{
+      setStatus('error')
+    }finally{
+      if(objectUrl)setTimeout(()=>URL.revokeObjectURL(objectUrl),30000)
+      downloading.current=false
+    }
+  }
+  return <div className="flex flex-col items-end gap-1">
+    <button type="button" onClick={download} disabled={status==='loading'} className="inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border border-[#ead096]/50 bg-[#ead096] px-3 py-2 text-xs font-bold text-[#17283e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-60">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+      <span>{status==='loading'?'Descargando…':'Descargar foto'}</span>
+    </button>
+    {status==='error'&&<p role="status" className="max-w-40 text-right text-[11px] text-amber-100">No se pudo descargar. Probá de nuevo.</p>}
+  </div>
+}
+
 function OfficialHeader({post,gold=false}){return <div className="flex items-center gap-3"><div className={"grid h-11 w-11 shrink-0 place-items-center rounded-full border p-1.5 "+(gold?"border-[#D4B477]/50 bg-[#3a2b16]":"border-cyan-300/40 bg-[#0b202b]")}><img src="/logo.png" alt="" className="h-full w-full object-contain"/></div><div className="min-w-0"><div className={"flex items-center gap-1.5 "+(gold?"text-[#E7C88C]":"text-[#67E8F9]")}><span className="text-[15px] font-black">Punta Rollers</span><svg role="img" aria-label="Cuenta oficial" viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="m12 1 3 2.4 3.8.1 1.1 3.6 2.9 2.5-1.2 3.6.2 3.8-3.6 1.3-2.4 3-3.8-.9-3.8.9-2.4-3-3.6-1.3.2-3.8L1.2 9.6l2.9-2.5 1.1-3.6L9 3.4Z"/><path d="m7.6 12 3 3 5.8-6" fill="none" stroke="#09202b" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg></div><p className="text-[10px] text-white/45">Publicación oficial · {new Date(post.created_at).toLocaleString('es-UY')}</p></div></div>}
 function OfficialRecognition({official}){const people=official.participants||[];return <div className="mt-4 rounded-2xl border border-cyan-300/20 bg-gradient-to-br from-[#142631] to-[#10151d] p-3.5"><div className="flex items-center gap-3">{official.badge_image&&<img src={official.badge_image} alt="Insignia de la rodada solidaria" className="h-[70px] w-[70px] shrink-0 object-contain"/>}<div className="min-w-0"><p className="text-[9px] font-black tracking-[.18em] text-cyan-200">RECONOCIMIENTO PR</p><p className="mt-1 text-sm font-black text-white">{official.badge_title}</p><p className="mt-1 text-xs text-white/60">{official.count} integrantes reconocidos</p></div></div>{people.length>0&&<div className="mt-3 flex flex-wrap gap-1.5" aria-label="Participantes reconocidos">{people.map(p=>{const name=[p.nombre,p.apellido].filter(Boolean).join(' ');return <Link key={p.id} to={'/app/comunidad/perfil/'+p.id} aria-label={name} title={name} className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-full border border-cyan-300/35 bg-[#18313c] text-[10px] font-black text-cyan-100">{p.foto?<img src={p.foto} alt={name} loading="lazy" className="h-full w-full object-cover" onError={e=>{e.currentTarget.style.display='none';e.currentTarget.parentElement.dataset.fallback='true'}}/>:name.split(' ').map(x=>x[0]).slice(0,2).join('')}</Link>})}</div>}{people.length<official.count&&<p className="mt-2 text-[10px] text-white/45">Se muestran los perfiles según sus permisos de privacidad.</p>}</div>}
 
@@ -281,7 +328,7 @@ export default function RollerFeedCommunity({ initialPosts = [], albums = [], sh
         {gold&&<DecemberResultsEditorial post={post}/>}
         <div className={gold?"px-4":summer?"rf27-post-top":"p-4"}>{summer?<div className="rf27-post-byline">{author}{tools}</div>:<>{author}{caption}{tools}</>}</div>
         {socialStatus?.enabled&&post.video_path&&<SocialVideo path={post.video_path}/>}
-        {media.length>0&&<div className={summer?"rf27-post-media "+(media.length===1?"rf27-media-single":"rf27-media-grid"):(post.id===SANTA_POST?'pr-santa-photo-frame':media.length===1?'grid grid-cols-1 gap-1 bg-black/25':'grid grid-cols-2 gap-1 bg-black/25')}>{media.slice(0,4).map((photo,index)=><button key={photo.id||photo.url} type="button" aria-label={summer||post.id===SANTA_POST?"Ampliar foto "+(index+1)+" de "+media.length:undefined} onClick={()=>setViewer({album:{title:'Fotos de '+name,photos:media},index})} className={summer?"rf27-photo-button":"relative block aspect-[4/3] min-h-0 overflow-hidden bg-black/30"}><CommunityPhoto src={photo.url}/>{index===3&&media.length>4&&<span className="absolute inset-0 grid place-items-center bg-black/65 text-3xl font-black text-white">+{media.length-4}</span>}</button>)}</div>}
+        {media.length>0&&<div className={summer?"rf27-post-media "+(media.length===1?"rf27-media-single":"rf27-media-grid"):(post.id===SANTA_POST?'pr-santa-photo-frame':media.length===1?'grid grid-cols-1 gap-1 bg-black/25':'grid grid-cols-2 gap-1 bg-black/25')}>{media.slice(0,4).map((photo,index)=><button key={photo.id||photo.url} type="button" aria-label={summer||post.id===SANTA_POST?"Ampliar foto "+(index+1)+" de "+media.length:undefined} onClick={()=>setViewer({album:{title:'Fotos de '+name,photos:media},index,canDownload:post.id===SANTA_POST})} className={summer?"rf27-photo-button":"relative block aspect-[4/3] min-h-0 overflow-hidden bg-black/30"}><CommunityPhoto src={photo.url}/>{index===3&&media.length>4&&<span className="absolute inset-0 grid place-items-center bg-black/65 text-3xl font-black text-white">+{media.length-4}</span>}</button>)}</div>}
         {summer&&<div className="rf27-post-caption">{caption}</div>}
         <div className={gold?"rf-results-interactions space-y-3":summer?"rf27-interactions space-y-3":"space-y-3 p-4"}>{summer?<div className="rf27-social-row">{reactionControls}<span className="rf27-comment-count">{comments.length} {comments.length===1?"comentario":"comentarios"}</span></div>:reactionControls}
         {reactions.length>0&&<details className={summer?"rf27-reaction-people":"rounded-xl bg-white/[.035] p-2"}><summary className="flex cursor-pointer list-none flex-wrap items-center gap-1.5" aria-label="Ver nombres de quienes reaccionaron">{[...new Set(reactions.map(r=>r.profile_id).filter(Boolean))].map(id=><RollerFeedParticipantAvatar key={id} person={interactionProfiles[id]||{}}/>)}<span className="ml-1 text-xs text-white/65">{summer?"Quiénes reaccionaron":"Ver personas"}</span></summary><div className="mt-2 space-y-2">{reactions.map((reaction,index)=>{const p=interactionProfiles[reaction.profile_id]||{};return <div key={reaction.profile_id||index} className="flex items-center gap-2"><RollerFeedParticipantAvatar person={p}/><span className="min-w-0 flex-1 break-words text-xs text-white/85">{[p.nombre,p.apellido].filter(Boolean).join(' ')||'Integrante PR'}</span><span className="text-xs text-white/60">{OPTIONS.find(([key])=>key===reaction.reaction)?.[1]||reaction.reaction}</span></div>})}</div></details>}
@@ -294,6 +341,6 @@ export default function RollerFeedCommunity({ initialPosts = [], albums = [], sh
     {summer&&(!inlineSummerExtras||shownCount===0)&&(loaded||error)&&<>{summerInsert}{summerSecondInsert}</>}
     {showConversometro&&!onlySaved&&formatFilter==='all'&&latest.length===0&&<ConversometroBanner/>}
     {!onlyAnnouncement&&latest.length>visibleCount&&<button type="button" onClick={()=>setVisibleCount(n=>n+12)} className="w-full rounded-xl border border-rose-300/30 p-3 text-sm font-bold text-rose-200">Ver más publicaciones ↓</button>}
-    {viewer&&<div className="fixed inset-0 z-[250] flex flex-col bg-black/95" role="dialog" aria-modal="true" aria-label="Galería de fotos"><div className="flex items-center justify-between gap-3 px-4 py-4 text-white"><div><p className="text-sm font-bold">{viewer.album.title}</p><p className="text-xs text-white/60">{viewer.index+1} de {viewer.album.photos.length}</p></div><button ref={summer?viewerClose:undefined} type="button" onClick={()=>setViewer(null)} className="rounded-full bg-white/15 px-4 py-2 text-sm font-bold">Cerrar ✕</button></div><div className="flex min-h-0 flex-1 items-center justify-between gap-1 px-2"><button type="button" disabled={viewer.index===0} onClick={()=>setViewer(v=>({...v,index:v.index-1}))} className="rounded-full bg-white/15 px-3 py-3 text-xl text-white disabled:opacity-20">‹</button><div className="min-w-0 flex-1"><CommunityFullPhoto src={viewer.album.photos[viewer.index]?.url}/></div><button type="button" disabled={viewer.index===viewer.album.photos.length-1} onClick={()=>setViewer(v=>({...v,index:v.index+1}))} className="rounded-full bg-white/15 px-3 py-3 text-xl text-white disabled:opacity-20">›</button></div></div>}
+    {viewer&&<div className="fixed inset-0 z-[250] flex flex-col bg-black/95" role="dialog" aria-modal="true" aria-label="Galería de fotos"><div className="flex items-center justify-between gap-3 px-4 py-4 text-white"><div><p className="text-sm font-bold">{viewer.album.title}</p><p className="text-xs text-white/60">{viewer.index+1} de {viewer.album.photos.length}</p></div><div className={viewer.canDownload?"flex flex-wrap items-start justify-end gap-2":undefined}>{viewer.canDownload&&<SantaPhotoDownload key={viewer.index} index={viewer.index} src={viewer.album.photos[viewer.index]?.url}/>}<button ref={summer?viewerClose:undefined} type="button" onClick={()=>setViewer(null)} className="rounded-full bg-white/15 px-4 py-2 text-sm font-bold">Cerrar ✕</button></div></div><div className="flex min-h-0 flex-1 items-center justify-between gap-1 px-2"><button type="button" disabled={viewer.index===0} onClick={()=>setViewer(v=>({...v,index:v.index-1}))} className="rounded-full bg-white/15 px-3 py-3 text-xl text-white disabled:opacity-20">‹</button><div className="min-w-0 flex-1"><CommunityFullPhoto src={viewer.album.photos[viewer.index]?.url}/></div><button type="button" disabled={viewer.index===viewer.album.photos.length-1} onClick={()=>setViewer(v=>({...v,index:v.index+1}))} className="rounded-full bg-white/15 px-3 py-3 text-xl text-white disabled:opacity-20">›</button></div></div>}
   </section>
 }
