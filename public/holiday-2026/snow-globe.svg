@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 444 418" role="img" aria-labelledby="title desc">
+<title id="title">Punta Rollers 2026</title><desc id="desc">Bola de nieve azul noche con un patín en línea color marfil y detalles dorados.</desc>
+<defs>
+<radialGradient id="sky" cx=".39" cy=".28" r=".79"><stop stop-color="#2e7598"/><stop offset=".52" stop-color="#153f68"/><stop offset="1" stop-color="#07172e"/></radialGradient>
+<radialGradient id="glass" cx=".5" cy=".45" r=".55"><stop offset=".72" stop-color="#a2dbfb" stop-opacity="0"/><stop offset=".95" stop-color="#c3eaff" stop-opacity=".26"/><stop offset="1" stop-color="#e4f5ff" stop-opacity=".64"/></radialGradient>
+<linearGradient id="ice" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff"/><stop offset=".54" stop-color="#c9e9f8"/><stop offset="1" stop-color="#6398c2"/></linearGradient>
+<linearGradient id="gold" x2="0" y2="1"><stop stop-color="#fff1be"/><stop offset=".35" stop-color="#c89548"/><stop offset=".55" stop-color="#f7db91"/><stop offset="1" stop-color="#795028"/></linearGradient>
+<linearGradient id="base" x2="0" y2="1"><stop stop-color="#416582"/><stop offset=".23" stop-color="#193650"/><stop offset=".78" stop-color="#0b1a2e"/><stop offset="1" stop-color="#314a65"/></linearGradient>
+<linearGradient id="boot" x1=".05" y1="0" x2=".8" y2="1"><stop stop-color="#fffcf7"/><stop offset=".45" stop-color="#c5d9e5"/><stop offset="1" stop-color="#57728a"/></linearGradient>
+<linearGradient id="shell" x2="1" y2="1"><stop stop-color="#43789c"/><stop offset=".43" stop-color="#223a56"/><stop offset="1" stop-color="#09182c"/></linearGradient>
+<radialGradient id="wheel" cx=".39" cy=".32" r=".67"><stop stop-color="#e9f8ff"/><stop offset=".47" stop-color="#83bad7"/><stop offset=".77" stop-color="#537a99"/><stop offset="1" stop-color="#2b455f"/></radialGradient>
+<clipPath id="world"><circle cx="222" cy="169" r="146"/></clipPath>
+<filter id="blur"><feGaussianBlur stdDeviation="7"/></filter>
+<filter id="star"><feGaussianBlur stdDeviation="2"/></filter>
+<pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 1h1m3 3h1m-3 2h1" stroke="#d9edff" stroke-opacity=".25" stroke-width=".75"/></pattern>
+<g id="r"><circle r="17" fill="url(#wheel)" stroke="#eefbff" stroke-width="1.3"/><circle r="12" fill="none" stroke="#b8e4f7" stroke-width="1.1" opacity=".72"/><circle r="6" fill="#13304d" stroke="url(#gold)" stroke-width="1.8"/><path d="M-2.8-1.5 0-3l2.8 1.5v3L0 3l-2.8-1.5z" fill="#e3b766"/></g>
+<g id="spark"><path d="M0-9Q1-1 9 0 1 1 0 9-1 1-9 0-1-1 0-9Z" fill="#fff0bb"/></g>
+<style>
+.flake{animation:fall var(--d) linear var(--t) infinite;opacity:var(--o);transform-box:fill-box;transform-origin:center}.gleam{animation:twinkle 3.5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}@keyframes fall{0%{transform:translate(-5px,-320px)}50%{transform:translate(6px,-145px)}100%{transform:translate(-7px,210px)}}@keyframes twinkle{to{opacity:.42;transform:scale(.68)}}@media(prefers-reduced-motion:reduce){.flake,.gleam{animation:none}}
+</style>
+</defs>
+<ellipse cx="222" cy="389" rx="153" ry="14" fill="#071020" opacity=".76" filter="url(#blur)"/>
+<circle cx="222" cy="169" r="151" fill="none" stroke="#49bbf8" opacity=".32" stroke-width="8" filter="url(#blur)"/>
+<g clip-path="url(#world)">
+<circle cx="222" cy="169" r="148" fill="url(#sky)"/><path d="M74 207q112-126 304-98M61 195q139-145 317-100" fill="none" stroke="#52e0ec" opacity=".18" stroke-width="15" filter="url(#blur)"/>
+<path d="M77 250 119 208l25 22 35-48 25 51 38-29 34 23 37-36 56 57v76H77z" fill="#36638a" opacity=".7"/>
+<path d="M89 267q55-29 97-16t73-4q57-25 107 7v74H82z" fill="url(#ice)"/><path d="M71 272q62-28 111-14t105-1q36-11 81 3m-254 24q49-15 76-10m82 13q45-5 66-18" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>
+<circle cx="316" cy="79" r="24" fill="#e1f5ff" opacity=".32" filter="url(#blur)"/><circle cx="309" cy="79" r="15" fill="#edfaff" opacity=".85"/><use href="#spark" x="135" y="100" class="gleam"/><use href="#spark" x="308" y="157" class="gleam"/><use href="#spark" x="186" y="63" opacity=".55"/>
+<ellipse cx="229" cy="260" rx="85" ry="11" fill="#416789" opacity=".58" filter="url(#blur)"/>
+<g transform="rotate(-10 228 208)">
+<path d="M158 130q3-21 15-27l40 1q7 0 7 9l-1 34q3 16 15 25l54 24q16 7 13 24l-8 7H166q-18-3-18-15l4-44z" fill="url(#boot)" stroke="#eaf5fb" stroke-width="2"/>
+<path d="M159 130q5-17 13-22l40 1 3 11-12 13-32 5z" fill="url(#shell)"/>
+<path d="M150 183q16-11 27-14l19 14 38-8 57 24q11 7 10 16l-11 6H166q-19 0-18-11z" fill="url(#shell)"/>
+<path d="M153 160l54-15 10 15-57 15z" fill="#22435e" stroke="#6594ad"/>
+<path d="M196 147l18-5 6 15-19 5z" fill="url(#gold)" stroke="#f8df9d" stroke-width="1"/>
+<path d="m223 174 17 8m-9-16 18 20m-8-9 18 14m-8-11 17 16" fill="none" stroke="#fbf2cc" stroke-width="3" stroke-linecap="round"/>
+<path d="M163 203q17 1 35-8l22 10 24-7 38 13" fill="none" stroke="#79aad0" stroke-width="2"/>
+<path d="M153 218q11 6 27 5h119l-6 12H159z" fill="url(#gold)" stroke="#f3d798" stroke-width="1.2"/>
+<path d="M160 234h133l-8 14H169z" fill="#bfd6e3" stroke="#e3f1ff" stroke-width="1.2"/>
+<use href="#r" x="170" y="247"/><use href="#r" x="207" y="247"/><use href="#r" x="244" y="247"/><use href="#r" x="281" y="247"/>
+</g>
+<g fill="#f0faff">
+<circle class="flake" style="--d:8s;--t:0s;--o:0.35" cx="85" cy="39" r="1"/>
+<circle class="flake" style="--d:11.5s;--t:-1.7s;--o:0.54" cx="222" cy="122" r="1.1"/>
+<circle class="flake" style="--d:9s;--t:-3.4s;--o:0.73" cx="359" cy="205" r="1.45"/>
+<circle class="flake" style="--d:12.5s;--t:-5.1s;--o:0.39" cx="200" cy="288" r="2.25"/>
+<circle class="flake" style="--d:10s;--t:-6.8s;--o:0.58" cx="337" cy="76" r="2.85"/>
+<circle class="flake" style="--d:13.5s;--t:-8.5s;--o:0.77" cx="178" cy="159" r="1"/>
+<circle class="flake" style="--d:11s;--t:-10.2s;--o:0.43" cx="315" cy="242" r="1.1"/>
+<circle class="flake" style="--d:8.5s;--t:-0.3s;--o:0.62" cx="156" cy="30" r="1.45"/>
+<circle class="flake" style="--d:12s;--t:-2s;--o:0.81" cx="293" cy="113" r="2.25"/>
+<circle class="flake" style="--d:9.5s;--t:-3.7s;--o:0.47" cx="134" cy="196" r="2.85"/>
+<circle class="flake" style="--d:13s;--t:-5.4s;--o:0.66" cx="271" cy="279" r="1"/>
+<circle class="flake" style="--d:10.5s;--t:-7.1s;--o:0.85" cx="112" cy="67" r="1.1"/>
+<circle class="flake" style="--d:8s;--t:-8.8s;--o:0.51" cx="249" cy="150" r="1.45"/>
+<circle class="flake" style="--d:11.5s;--t:-10.5s;--o:0.7" cx="90" cy="233" r="2.25"/>
+<circle class="flake" style="--d:9s;--t:-0.6s;--o:0.36" cx="227" cy="316" r="2.85"/>
+<circle class="flake" style="--d:12.5s;--t:-2.3s;--o:0.55" cx="364" cy="104" r="1"/>
+<circle class="flake" style="--d:10s;--t:-4s;--o:0.74" cx="205" cy="187" r="1.1"/>
+<circle class="flake" style="--d:13.5s;--t:-5.7s;--o:0.4" cx="342" cy="270" r="1.45"/>
+<circle class="flake" style="--d:11s;--t:-7.4s;--o:0.59" cx="183" cy="58" r="2.25"/>
+<circle class="flake" style="--d:8.5s;--t:-9.1s;--o:0.78" cx="320" cy="141" r="2.85"/>
+<circle class="flake" style="--d:12s;--t:-10.8s;--o:0.44" cx="161" cy="224" r="1"/>
+<circle class="flake" style="--d:9.5s;--t:-0.9s;--o:0.63" cx="298" cy="307" r="1.1"/>
+<circle class="flake" style="--d:13s;--t:-2.6s;--o:0.82" cx="139" cy="95" r="1.45"/>
+<circle class="flake" style="--d:10.5s;--t:-4.3s;--o:0.48" cx="276" cy="178" r="2.25"/>
+<circle class="flake" style="--d:8s;--t:-6s;--o:0.67" cx="117" cy="261" r="2.85"/>
+<circle class="flake" style="--d:11.5s;--t:-7.7s;--o:0.86" cx="254" cy="49" r="1"/>
+<circle class="flake" style="--d:9s;--t:-9.4s;--o:0.52" cx="95" cy="132" r="1.1"/>
+<circle class="flake" style="--d:12.5s;--t:-11.1s;--o:0.71" cx="232" cy="215" r="1.45"/>
+<circle class="flake" style="--d:10s;--t:-1.2s;--o:0.37" cx="369" cy="298" r="2.25"/>
+<circle class="flake" style="--d:13.5s;--t:-2.9s;--o:0.56" cx="210" cy="86" r="2.85"/>
+<circle class="flake" style="--d:11s;--t:-4.6s;--o:0.75" cx="347" cy="169" r="1"/>
+<circle class="flake" style="--d:8.5s;--t:-6.3s;--o:0.41" cx="188" cy="252" r="1.1"/>
+<circle class="flake" style="--d:12s;--t:-8s;--o:0.6" cx="325" cy="40" r="1.45"/>
+<circle class="flake" style="--d:9.5s;--t:-9.7s;--o:0.79" cx="166" cy="123" r="2.25"/>
+<circle class="flake" style="--d:13s;--t:-11.4s;--o:0.45" cx="303" cy="206" r="2.85"/>
+<circle class="flake" style="--d:10.5s;--t:-1.5s;--o:0.64" cx="144" cy="289" r="1"/>
+<circle class="flake" style="--d:8s;--t:-3.2s;--o:0.83" cx="281" cy="77" r="1.1"/>
+<circle class="flake" style="--d:11.5s;--t:-4.9s;--o:0.49" cx="122" cy="160" r="1.45"/>
+<circle class="flake" style="--d:9s;--t:-6.6s;--o:0.68" cx="259" cy="243" r="2.25"/>
+<circle class="flake" style="--d:12.5s;--t:-8.3s;--o:0.87" cx="100" cy="31" r="2.85"/>
+<circle class="flake" style="--d:10s;--t:-10s;--o:0.53" cx="237" cy="114" r="1"/>
+<circle class="flake" style="--d:13.5s;--t:-0.1s;--o:0.72" cx="78" cy="197" r="1.1"/>
+<circle class="flake" style="--d:11s;--t:-1.8s;--o:0.38" cx="215" cy="280" r="1.45"/>
+<circle class="flake" style="--d:8.5s;--t:-3.5s;--o:0.57" cx="352" cy="68" r="2.25"/>
+<circle class="flake" style="--d:12s;--t:-5.2s;--o:0.76" cx="193" cy="151" r="2.85"/>
+<circle class="flake" style="--d:9.5s;--t:-6.9s;--o:0.42" cx="330" cy="234" r="1"/>
+<circle class="flake" style="--d:13s;--t:-8.6s;--o:0.61" cx="171" cy="22" r="1.1"/>
+<circle class="flake" style="--d:10.5s;--t:-10.3s;--o:0.8" cx="308" cy="105" r="1.45"/>
+<circle class="flake" style="--d:8s;--t:-0.4s;--o:0.46" cx="149" cy="188" r="2.25"/>
+<circle class="flake" style="--d:11.5s;--t:-2.1s;--o:0.65" cx="286" cy="271" r="2.85"/>
+<circle class="flake" style="--d:9s;--t:-3.8s;--o:0.84" cx="127" cy="59" r="1"/>
+<circle class="flake" style="--d:12.5s;--t:-5.5s;--o:0.5" cx="264" cy="142" r="1.1"/>
+<circle class="flake" style="--d:10s;--t:-7.2s;--o:0.69" cx="105" cy="225" r="1.45"/>
+</g><circle cx="222" cy="169" r="146" fill="url(#glass)"/>
+</g>
+<circle cx="222" cy="169" r="147" fill="none" stroke="#ceeaff" stroke-width="1.6" opacity=".9"/>
+<path d="M106 141a119 119 0 0 1 89-85" fill="none" stroke="#d2f3ff" opacity=".45" stroke-width="4" stroke-linecap="round"/>
+<path d="M114 118q9-21 26-36m188 126q10-21 12-43" fill="none" stroke="#fff" stroke-width="2.4" opacity=".6" stroke-linecap="round"/>
+<path d="M103 306h238l18 52q3 10-13 13H98q-15-3-12-13z" fill="url(#base)" stroke="#ddbf80" stroke-width="1.3"/>
+<path d="M103 307h238l4 11H99z" fill="url(#gold)"/><path d="M88 358h270q3 9-11 12H98q-14-2-10-12z" fill="url(#gold)"/>
+<path d="M99 321h246l11 34H88z" fill="url(#grain)" opacity=".32"/>
+<path d="M128 326h188l7 8v13l-7 6H128l-7-6v-13z" fill="#102337" stroke="#ba9354" stroke-width=".9"/>
+<text x="222" y="344.5" text-anchor="middle" font-family="Georgia,serif" font-size="16.5" font-weight="bold" letter-spacing=".32" fill="#fbe1a0">Punta Rollers 2026!</text>
+</svg>

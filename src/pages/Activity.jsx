@@ -1,3 +1,4 @@
+import HolidaySnowGlobe from '../components/HolidaySnowGlobe'
 import { Link, useSearchParams } from 'react-router-dom'
 import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
 import RollerFeedSummer2027 from '../components/RollerFeedSummer2027'
@@ -1207,10 +1208,11 @@ export default function Activity() {
             </div>
           </div>
         </section>
+        {feedDecember&&<section className="rf-dc-holiday" aria-label="Recordatorio de la rolleada navideña"><p className="rf-dc-edition">Agenda · Rolleada navideña</p><PiriapolisChristmasEvent/></section>}
+        {feedDecember&&<HolidaySnowGlobe/>}
         <RollerFeedOnline/>
         <section id="rollerfeed-novedades" aria-label="Novedades destacadas" className="rf-dc-front scroll-mt-36">
           <RollerFeedSeasonal currentOnly />
-          {feedDecember&&<section className="rf-dc-holiday" aria-label="Recordatorio de la rolleada navideña"><p className="rf-dc-edition">Agenda · Rolleada navideña</p><PiriapolisChristmasEvent/></section>}
         </section>
         
 
