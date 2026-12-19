@@ -13,9 +13,10 @@
     "check:admin-routes": "node scripts/check-admin-routes.mjs",
     "check:wrapped": "node scripts/check-wrapped.mjs",
     "check:collectibles-art": "node scripts/check-collectibles-art.mjs",
-    "prebuild": "npm run check:admin-routes && npm run check:wrapped && npm run check:collectibles-art && npm run check:rollerfeed && npm run check:live-presence",
+    "prebuild": "npm run check:admin-routes && npm run check:wrapped && npm run check:collectibles-art && npm run check:rollerfeed && npm run check:live-presence && npm run check:pr-check",
     "check:rollerfeed": "node scripts/check-rollerfeed.mjs",
-    "check:live-presence": "node --test scripts/check-live-presence.mjs"
+    "check:live-presence": "node --test scripts/check-live-presence.mjs",
+    "check:pr-check": "node --test scripts/check-pr-check-fixed-qr.mjs scripts/check-pr-check-reader.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.39.0",

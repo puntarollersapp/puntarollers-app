@@ -1,7 +1,8 @@
 import {supabase} from './supabase'
+import {withQrDeadline} from './prCheckQrCache'
 
 async function groupRpc(args){
- const {data,error}=await supabase.rpc('pr_check_scan_group_decision',args)
+ const {data,error}=await withQrDeadline(signal=>supabase.rpc('pr_check_scan_group_decision',args).abortSignal(signal),7000)
  if(error)throw error
  return data
 }
@@ -42,3 +43,4 @@ export async function saveScanGroup(decision,attendanceId){
  if(!r?.saved)throw Error('No se pudo confirmar el cambio de grupo.')
  return ' · Grupo guardado: '+r.title
 }
+

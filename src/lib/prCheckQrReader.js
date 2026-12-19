@@ -3,15 +3,24 @@ export function attendanceQrToken(input) {
  return /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token)?token:null
 }
 
-export function createAttendanceQrReader({detector,decode,createCanvas}) {
+export function createAttendanceQrReader({detector,decode,createCanvas,nativeTimeoutMs=750}) {
+ let nativeDetector=detector
  const canvas=createCanvas()
  const ctx=canvas.getContext('2d',{willReadFrequently:true})
  return async function read(source,still=false) {
-  if(!still&&detector){
+  if(!still&&nativeDetector){
+   let timer
    try {
-    const codes=await detector.detect(source)
+    const currentDetector=nativeDetector
+    // Some Android browser implementations never settle detect(). Fall back once
+    // and keep subsequent frames on the local decoder rather than queueing native jobs.
+    const codes=await Promise.race([
+     Promise.resolve().then(()=>currentDetector.detect(source)),
+     new Promise(resolve=>{timer=setTimeout(()=>{nativeDetector=null;resolve([])},nativeTimeoutMs)})
+    ])
     for(const code of codes){const token=attendanceQrToken(code.rawValue);if(token)return token}
    } catch { /* The local decoder can still read this frame. */ }
+   finally {clearTimeout(timer)}
   }
   if(!ctx)return null
   const width=source.videoWidth||source.naturalWidth||source.width
@@ -25,3 +34,4 @@ export function createAttendanceQrReader({detector,decode,createCanvas}) {
   return attendanceQrToken(decode(frame.data,frame.width,frame.height,{inversionAttempts:'attemptBoth'})?.data)
  }
 }
+
