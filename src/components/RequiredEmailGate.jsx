@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { supabase, uploadPublicImage } from '../lib/supabase'
+import { hasQrProfileCheck, rememberQrProfileCheck, withQrDeadline } from '../lib/prCheckQrCache'
+import { personalQrOwner } from '../lib/prCheckPersonalQr'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
@@ -113,7 +115,30 @@ export default function RequiredEmailGate({children}){
 function RequiredStudentProfile({children}){
  const {user,refreshUser,logout}=useAuth(),{pathname,search}=useLocation()
  const [status,setStatus]=useState(null),[form,setForm]=useState({}),[file,setFile]=useState(null),[preview,setPreview]=useState(''),[error,setError]=useState(''),[busy,setBusy]=useState(false),[attempt,setAttempt]=useState(0),[onboarding,setOnboarding]=useState(null)
- useEffect(()=>{let alive=true;setError('');setStatus(null);setOnboarding(null);Promise.all([supabase.rpc('pr_own_profile_completion'),supabase.rpc('pr_new_student_state')]).then(async ([profileResult,newResult])=>{if(!alive)return;const {data,error}=profileResult;if(error||!data||newResult.error||!newResult.data){setError('No pudimos verificar tu ficha. Reintentá.');return}let next=newResult.data;if(data.complete&&next.new_student&&!next.welcome_pending&&next.plan_pending){const retry=await supabase.rpc('pr_new_student_state',{p_finish:true});if(!retry.error&&retry.data)next=retry.data}if(!alive)return;setOnboarding(next);setStatus(data);setForm({...data.profile,fecha_nacimiento:String(data.profile?.fecha_nacimiento||'').slice(0,10)})}).catch(()=>{if(alive)setError('No pudimos verificar tu ficha. Reintentá.')});return()=>{alive=false}},[user.id,attempt,pathname,search])
+ const qrOnly=pathname==='/app/qr-id',qrOwner=personalQrOwner(user)
+ const qrReady=qrOnly&&hasQrProfileCheck(qrOwner)
+ useEffect(()=>{
+  if(qrOnly&&hasQrProfileCheck(qrOwner))return
+  let alive=true;setError('');setStatus(null);setOnboarding(null)
+  const requests=signal=>{
+   const profile=supabase.rpc('pr_own_profile_completion'),onboard=supabase.rpc('pr_new_student_state')
+   return Promise.all(signal?[profile.abortSignal(signal),onboard.abortSignal(signal)]:[profile,onboard])
+  }
+  ;(qrOnly?withQrDeadline(requests,6000):requests()).then(async ([profileResult,newResult])=>{
+   if(!alive)return
+   const {data,error}=profileResult
+   if(error||!data||newResult.error||!newResult.data){rememberQrProfileCheck(qrOwner,false);setError('No pudimos verificar tu ficha. Reintentá.');return}
+   let next=newResult.data
+   if(data.complete&&next.new_student&&!next.welcome_pending&&next.plan_pending){
+    const retry=qrOnly?await withQrDeadline(signal=>supabase.rpc('pr_new_student_state',{p_finish:true}).abortSignal(signal),6000):await supabase.rpc('pr_new_student_state',{p_finish:true})
+    if(!retry.error&&retry.data)next=retry.data
+   }
+   if(!alive)return
+   rememberQrProfileCheck(qrOwner,Boolean(data.complete&&!next.welcome_pending))
+   setOnboarding(next);setStatus(data);setForm({...data.profile,fecha_nacimiento:String(data.profile?.fecha_nacimiento||'').slice(0,10)})
+  }).catch(()=>{if(alive){rememberQrProfileCheck(qrOwner,false);setError('No pudimos verificar tu ficha. Reintentá.')}})
+  return()=>{alive=false}
+ },[user.id,qrOwner,attempt,pathname,search])
  useEffect(()=>{if(!file){setPreview('');return}const url=URL.createObjectURL(file);setPreview(url);return()=>URL.revokeObjectURL(url)},[file])
  async function finishWelcome(){setBusy(true);setError('');try{const result=await supabase.rpc('pr_new_student_state',{p_finish:true});if(result.error||!result.data||result.data.welcome_pending)throw Error('No pudimos confirmar tu bienvenida. Reintentá.');setOnboarding(result.data)}catch(e){setError(e.message||'No pudimos confirmar tu bienvenida.')}finally{setBusy(false)}}
  async function save(e){
@@ -131,7 +156,7 @@ function RequiredStudentProfile({children}){
    await refreshUser?.().catch(()=>{});if(onboarding?.welcome_pending){const welcome=await supabase.rpc('pr_new_student_state',{p_finish:true});if(welcome.error||!welcome.data||welcome.data.welcome_pending)throw Error('Tu ficha se guardó. Confirmá tu bienvenida para continuar.');setOnboarding(welcome.data)}
   }catch(e){setError(e.message||'No pudimos guardar tu ficha.')}finally{setBusy(false)}
  }
- if(status?.complete&&onboarding&&!onboarding.welcome_pending)return children
+ if(qrReady||(status?.complete&&onboarding&&!onboarding.welcome_pending))return children
  if(!status||!onboarding)return <main className="min-h-screen bg-[#0c0c10] px-4 py-8 text-white" aria-busy={!error}><div className="mx-auto max-w-lg rounded-[28px] border border-white/10 bg-[#171b21] p-5"><p role={error?'alert':'status'} className="text-sm text-white/75">{error||'Comprobando tu perfil…'}</p>{error&&<button type="button" onClick={()=>setAttempt(n=>n+1)} className="mt-3 block rounded-xl bg-lime-300 px-4 py-2 font-bold text-black">Reintentar</button>}<button type="button" onClick={logout} className="mt-5 text-xs text-white/55 underline">Cerrar sesión</button></div></main>
  const welcome=onboarding?.welcome_pending===true
  return <main className="min-h-screen bg-[#0c0c10] px-4 py-8 text-white"><div className="mx-auto max-w-lg rounded-[28px] border border-lime-300/25 bg-[#171b21] p-5 sm:p-7">
@@ -145,3 +170,4 @@ function RequiredStudentProfile({children}){
  <button type="button" disabled={busy} onClick={logout} className="mt-5 w-full text-center text-xs text-white/55 underline">Cerrar sesión</button>
  </div></main>
 }
+

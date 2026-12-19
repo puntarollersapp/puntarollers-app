@@ -33,3 +33,15 @@ test('QR view does not poll or subscribe to attendance; confirmation pauses read
   assert.match(admin,/onClick=\{dismissReceipt\}/)
   assert.match(admin,/\|\|receiptHold\.current\|\|detecting\.current/)
 })
+
+test('credential view is isolated from general app polling while retaining required login and profile gate',()=>{
+  const qr=readFileSync(new URL('../src/pages/PRCheckID.jsx',import.meta.url),'utf8')
+  const routes=readFileSync(new URL('../src/App.jsx',import.meta.url),'utf8')
+  const gate=readFileSync(new URL('../src/components/RequiredEmailGate.jsx',import.meta.url),'utf8')
+  assert.doesNotMatch(qr,/import AppLayout/)
+  assert.match(qr,/CredentialFrame/)
+  assert.match(routes,/if\(location.pathname==='\/app\/qr-id'\)return <RequiredEmailGate>/)
+  assert.match(routes,/<Route path="\/app\/qr-id" element=\{<PrivateRoute><PRCheckID/)
+  assert.match(gate,/if\(qrOnly&&hasQrProfileCheck\(qrOwner\)\)return/)
+  assert.match(gate,/data.complete&&!next.welcome_pending/)
+})

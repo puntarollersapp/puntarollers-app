@@ -4,6 +4,7 @@ const png = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/
 let memory = null
 let generation = 0
 let pending = null
+let verifiedProfile = null
 
 function local() { try { return globalThis.localStorage } catch { return undefined } }
 function session() { try { return globalThis.sessionStorage } catch { return undefined } }
@@ -37,9 +38,21 @@ export function saveDisplayedQr(owner, image, storage) {
   write(storage ?? local(), item)
 }
 
+// This short-lived in-memory checkpoint is only for the isolated QR view.
+// The general app continues to validate the mandatory profile on its own routes.
+export function rememberQrProfileCheck(owner, allowed, now = Date.now()) {
+  if (!owner) return
+  if (allowed) verifiedProfile = { owner, until: now + 30*60*1000 }
+  else if (verifiedProfile?.owner === owner) verifiedProfile = null
+}
+export function hasQrProfileCheck(owner, now = Date.now()) {
+  return Boolean(owner && verifiedProfile?.owner === owner && now < verifiedProfile.until)
+}
+
 export function clearDisplayedQr(storage) {
   if (!storage) {
     memory = null
+    verifiedProfile = null
     generation++
     pending = null
     remove(session(), legacyKey)

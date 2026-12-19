@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readDisplayedQr, saveDisplayedQr, clearDisplayedQr, getOrLoadDisplayedQr, withQrDeadline } from '../src/lib/prCheckQrCache.js'
+import { readDisplayedQr, saveDisplayedQr, clearDisplayedQr, getOrLoadDisplayedQr, hasQrProfileCheck, rememberQrProfileCheck, withQrDeadline } from '../src/lib/prCheckQrCache.js'
 const image='data:image/png;base64,AAAA'
 const storage=()=>{
   const m=new Map()
@@ -86,4 +86,18 @@ test('a slow previous-account request cannot overwrite the active account',async
   assert.equal(readDisplayedQr('A'),'')
   assert.equal(readDisplayedQr('B'),next)
   clearDisplayedQr()
+})
+
+test('QR path reuses only a recent verified mandatory profile of the same account',()=>{
+  clearDisplayedQr()
+  assert.equal(hasQrProfileCheck('A',1000),false)
+  rememberQrProfileCheck('A',true,1000)
+  assert.equal(hasQrProfileCheck('A',2000),true)
+  assert.equal(hasQrProfileCheck('B',2000),false)
+  assert.equal(hasQrProfileCheck('A',1000+30*60*1000),false)
+  rememberQrProfileCheck('A',false)
+  assert.equal(hasQrProfileCheck('A',2000),false)
+  rememberQrProfileCheck('A',true,1000)
+  clearDisplayedQr()
+  assert.equal(hasQrProfileCheck('A',2000),false)
 })
