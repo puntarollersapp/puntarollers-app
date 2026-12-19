@@ -1,10 +1,11 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { AwardsFinalCards, MyAwardsNominations, DuoPortraits } from './PRAwardsFinalExperience'
-import { getAwardsDirectory, getAwardsCategories, getAwardsFinalists, getAwardsPublicStatus, getAwardsKmTop5, getAwardsRevealedWinners, castAwardsVote, submitAwardsNominationBatch, submitAwardsSuggestion } from '../lib/prAwardsApi'
+import { getAwardsDirectory, getAwardsCategories, getAwardsFinalists, getAwardsPublicStatus, getAwardsKmTop5, castAwardsVote, submitAwardsNominationBatch, submitAwardsSuggestion } from '../lib/prAwardsApi'
 import { Link } from 'react-router-dom'
 import { createPortal } from 'react-dom'
 import './prAwardsEffects.css'
+import { PR_AWARDS_VOTING_DEADLINE as VOTING_DEADLINE, isPRAwardsVotingClosed } from '../lib/prAwardsDeadline'
 
 const categories = [
   ['Leyenda del Asfalto','Deportivo','Podio histórico de kilómetros válidos registrados en Punta Rollers. Clasificación automática.','automatic'],
@@ -27,8 +28,7 @@ const categories = [
 const awardIcons={'Medalla al Té de Manzanilla':'🍵','Medalla a Jesús':'✨','Medalla al Sensor de Movimiento':'📡','Medalla al Sol de Invierno':'🌤️','Medalla ChatGPT':'🤖','Revelación del Año':'✧','Espíritu Imparable':'✧','Patín de Oro':'✧','El Alma de PR':'♡','Energía Infinita':'☄','La Dupla del Año':'♧','Asistencia Perfecta':'★','GPS Perdido':'⌖','Micrófono de Oro':'♫','El Traspié del Año':'✷','Piso 1 - Patinador 0':'✴','Reloj descompuesto':'◷','La Cuchara de Oro':'♨','Mecha Corta':'✴','DJ sobre Ruedas':'♫'}
 const miniAwards=[['Medalla al Té de Manzanilla','Medallas','No hace nada, pero cae bien.'],['Medalla a Jesús','Medallas','Si hace algo, es un milagro.'],['Medalla al Sensor de Movimiento','Medallas','Solo hace los ejercicios si alguien se le acerca.'],['Medalla al Sol de Invierno','Medallas','Entra tarde y se va temprano.'],['Medalla ChatGPT','Medallas','Lo sabe todo y, si no, se lo inventa.']]
 const sections=['Todas','Deportivo','Comunidad','Divertido','Medallas']
-const nowPhase=()=>{const t=Date.now();if(t<Date.parse('2026-12-01T00:00:00-03:00'))return 'nominate';if(t<Date.parse('2026-12-21T00:00:00-03:00'))return 'vote';return 'closed'}
-const VOTING_DEADLINE=Date.parse('2026-12-21T00:00:00-03:00')
+const nowPhase=()=>{const t=Date.now();if(t<Date.parse('2026-12-01T00:00:00-03:00'))return 'nominate';if(!isPRAwardsVotingClosed(t))return 'vote';return 'closed'}
 function AwardsCountdown(){
  const [remaining,setRemaining]=useState(()=>Math.max(0,VOTING_DEADLINE-Date.now()))
  useEffect(()=>{const update=()=>setRemaining(Math.max(0,VOTING_DEADLINE-Date.now()));update();const timer=setInterval(update,1000);window.addEventListener('focus',update);document.addEventListener('visibilitychange',update);return()=>{clearInterval(timer);window.removeEventListener('focus',update);document.removeEventListener('visibilitychange',update)}},[])
@@ -42,7 +42,33 @@ function AwardsCountdown(){
  </section>
 }
 
+function AwardsClosed(){
+ return <main className="min-h-screen bg-[#0e0d0b] px-5 text-[#f5eee2]" style={{fontFamily:'Inter,system-ui,sans-serif',paddingTop:'calc(env(safe-area-inset-top, 0px) + 28px)'}}>
+   <div className="mx-auto max-w-lg">
+     <Link to="/app/perfil" className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-[#bda478]/40 bg-[#c5a36b]/10 px-4 py-2.5 text-xs font-black text-[#f5e1b9] no-underline">← Volver a Punta Rollers</Link>
+     <section className="mt-16 rounded-3xl border border-[#d5b371]/35 bg-gradient-to-b from-[#292117] to-[#15120e] px-6 py-12 text-center sm:mt-24 sm:px-10">
+       <p className="text-xs font-black tracking-[.2em] text-[#d5b371]">PR AWARDS 2026</p>
+       <h1 className="pr-award-title mt-5 text-3xl font-black text-[#f5e1b9] sm:text-4xl">Votaciones cerradas</h1>
+       <p className="mx-auto mt-5 max-w-sm text-base leading-7 text-[#d0c6b7]">¡Gracias por participar! Los resultados se conocerán en vivo durante nuestra fiesta de celebración.</p>
+     </section>
+   </div>
+ </main>
+}
+
 export default function PRAwards(){
+ const [closed,setClosed]=useState(()=>isPRAwardsVotingClosed())
+ useEffect(()=>{
+   const update=()=>setClosed(previous=>previous||isPRAwardsVotingClosed())
+   update()
+   const timer=setInterval(update,1000)
+   window.addEventListener('focus',update)
+   document.addEventListener('visibilitychange',update)
+   return()=>{clearInterval(timer);window.removeEventListener('focus',update);document.removeEventListener('visibilitychange',update)}
+ },[])
+ return closed?<AwardsClosed/>:<PRAwardsOpen/>
+}
+
+function PRAwardsOpen(){
  const [voteIdentityUser,setVoteIdentityUser]=useState(null),[identifyVote,setIdentifyVote]=useState(false)
  useEffect(()=>{let live=true;const update=session=>{if(live)setVoteIdentityUser(session?.user?.id||null)};supabase.auth.getSession().then(({data})=>update(data?.session));const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>update(session));return()=>{live=false;subscription.unsubscribe()}},[])
  useEffect(()=>{setIdentifyVote(false)},[voteIdentityUser])
@@ -71,21 +97,21 @@ export default function PRAwards(){
  const voteInFlight=useRef(false)
  const [sessionVotes,setSessionVotes]=useState({})
  const [kmTop,setKmTop]=useState([])
- const [winners,setWinners]=useState([])
  const [voteCategory,setVoteCategory]=useState(null)
  const [ceremony,setCeremony]=useState(null)
 
- useEffect(()=>{let active=true;const refresh=()=>Promise.all([getAwardsDirectory(),getAwardsCategories(),getAwardsFinalists(),getAwardsPublicStatus(),getAwardsRevealedWinners(),supabase.rpc('pr_awards_public_duos')]).then(([people,cats,finals,status,revealed,pairs])=>{if(active){setDirectory(people);setLiveCategories(cats);setFinalists(finals);setDuos(pairs.error?[]:pairs.data||[]);setPublicStatus(status);setWinners(revealed);setBackendReady(cats.length>0);setDirectoryError(cats.length===0)}}).catch(()=>{if(active){setBackendReady(false);setDirectoryError(true)}});refresh();const timer=setInterval(refresh,30000);return()=>{active=false;clearInterval(timer)}},[])
+ useEffect(()=>{let active=true;const refresh=()=>Promise.all([getAwardsDirectory(),getAwardsCategories(),getAwardsFinalists(),getAwardsPublicStatus(),supabase.rpc('pr_awards_public_duos')]).then(([people,cats,finals,status,pairs])=>{if(active){setDirectory(people);setLiveCategories(cats);setFinalists(finals);setDuos(pairs.error?[]:pairs.data||[]);setPublicStatus(status);setBackendReady(cats.length>0);setDirectoryError(cats.length===0)}}).catch(()=>{if(active){setBackendReady(false);setDirectoryError(true)}});refresh();const timer=setInterval(refresh,30000);return()=>{active=false;clearInterval(timer)}},[])
 
  useEffect(()=>{let active=true;const refresh=()=>getAwardsKmTop5().then(data=>{if(active)setKmTop(data)}).catch(()=>{});refresh();const timer=setInterval(refresh,120000);return()=>{active=false;clearInterval(timer)}},[])
  useEffect(()=>{if(expanded<0&&voteCategory===null&&!ceremony)return;const old=document.body.style.overflow;document.body.style.overflow='hidden';const close=e=>{if(e.key==='Escape'){setExpanded(-1);setVoteCategory(null);setCeremony(null)}};window.addEventListener('keydown',close);return()=>{document.body.style.overflow=old;window.removeEventListener('keydown',close)}},[expanded,voteCategory,ceremony])
  const submitPeople=async(categoryId)=>{if(!backendReady||!publicStatus?.nomination_open||busy)return;setBusy(true);setNotice('');try{await submitAwardsNominationBatch(categoryId,selected,manualName);setCeremony({title:awardList.find(c=>c[4]===categoryId)?.[0]||'PR Awards',count:selected.length+(manualName.trim()?1:0)});setNotice('');setSelected([]);setManualName('');setExpanded(-1)}catch(e){setNotice('No se pudo guardar la postulación. No se registró ninguna selección de este envío.')}finally{setBusy(false)}}
- const vote=async(finalistId)=>{if(!backendReady||!publicStatus?.voting_open||voteInFlight.current||busy)return;voteInFlight.current=true;setBusy(true);setVotingFor(finalistId);setVoteFeedback(null);setNotice('');try{await castAwardsVote(finalistId,Boolean(voteIdentityUser&&identifyVote));setSessionVotes(prev=>({...prev,[finalistId]:(prev[finalistId]||0)+1}));setVoteFeedback({id:finalistId,ok:true})}catch(e){setVoteFeedback({id:finalistId,ok:false})}finally{voteInFlight.current=false;setVotingFor(null);setBusy(false)}}
+ const vote=async(finalistId)=>{if(isPRAwardsVotingClosed()||!backendReady||!publicStatus?.voting_open||voteInFlight.current||busy)return;voteInFlight.current=true;setBusy(true);setVotingFor(finalistId);setVoteFeedback(null);setNotice('');try{await castAwardsVote(finalistId,Boolean(voteIdentityUser&&identifyVote));setSessionVotes(prev=>({...prev,[finalistId]:(prev[finalistId]||0)+1}));setVoteFeedback({id:finalistId,ok:true})}catch(e){setVoteFeedback({id:finalistId,ok:false})}finally{voteInFlight.current=false;setVotingFor(null);setBusy(false)}}
  const submitCategory=async()=>{if(!backendReady||!publicStatus?.nomination_open||busy)return;setBusy(true);setNotice('');try{await submitAwardsSuggestion(suggestName.trim(),suggestDescription.trim());setNotice('Propuesta enviada.');setSuggestName('');setSuggestDescription('');setSuggestOpen(false)}catch(e){setNotice('No se pudo guardar la propuesta.')}finally{setBusy(false)}}
   const phase=publicStatus?.nomination_open?'nominate':publicStatus?.voting_open?'vote':publicStatus?'closed':nowPhase()
  const awardList=liveCategories.length?liveCategories.map(c=>[c.title,c.section==='sport'||c.section==='Deportivo'?'Deportivo':c.section==='fun'||c.section==='Divertido'?'Divertido':c.section==='Mini'?'Medallas':'Comunidad',c.description,c.is_automatic?'automatic':undefined,c.id ]):[...categories,...miniAwards]
  const activeAward=expanded>=0?awardList[expanded]:null
  const share=async()=>{const url=window.location.href;if(navigator.share){try{await navigator.share({title:'PR Awards 2026',url});return}catch{}}try{await navigator.clipboard.writeText(url);window.alert('Enlace copiado')}catch{window.prompt('Copiá el enlace:',url)}}
+ if(phase==='closed'||isPRAwardsVotingClosed())return <AwardsClosed/>
  return <main className="pr-awards-desktop min-h-screen bg-[#0e0d0b] text-[#f5eee2]" style={{fontFamily:'Inter,system-ui,sans-serif'}}>
 
   <div className="mx-auto max-w-5xl px-4 pb-24 sm:px-8" style={{paddingTop:"calc(env(safe-area-inset-top, 0px) + 28px)"}}>
@@ -111,7 +137,6 @@ export default function PRAwards(){
    {notice&&<p role="status" className="mb-4 rounded-xl border border-[#bda478]/40 p-4 text-sm text-[#e4c58d]">{notice}</p>}
    {phase==='nominate'&&<section className="mt-2" aria-label="Calendario de PR Awards 2026"><div className="mb-5 text-center"><p className="text-[10px] font-black tracking-[.25em] text-[#c7a66d]">ASÍ SE VIVEN LOS PR AWARDS</p><h2 className="mt-2 text-xl font-black text-[#f1dfbd] sm:text-2xl">Primero los proponés. Después votás. Al final, la sorpresa.</h2></div><div className="overflow-hidden rounded-2xl border border-[#bda478]/30 bg-gradient-to-br from-[#272016] to-[#14120f] sm:grid sm:grid-cols-3">{[['01','POSTULACIONES','Hasta el 30 de noviembre','Elegí a quién querés postular en cada categoría. Podés proponer a varios compañeros.'],['02','VOTACIONES','Del 1 al 20 de diciembre','Se anuncian hasta cuatro finalistas de cada premio y vos elegís a tu favorito. Los resultados se mantienen en secreto.'],['03','GRAN GALA','Fiesta de fin de año','Abrimos los sobres, revelamos a los ganadores y entregamos los premios en vivo. ¡Nadie sabe quién ganó hasta esa noche!']].map((step,i)=><div key={step[0]} className={'relative flex items-center gap-4 px-5 py-4 sm:flex-col sm:gap-2 sm:px-4 sm:py-6 sm:text-center '+(i?'border-t border-[#bda478]/20 sm:border-l sm:border-t-0':'')}><span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#d6b575]/50 bg-[#d6b575]/10 text-sm font-black text-[#f0cf8a]">{step[0]}</span><div className="min-w-0"><h3 className="text-[11px] font-black tracking-[.12em] text-[#e7c47d]">{step[1]}</h3><p className="mt-1 text-sm font-bold">{step[2]}</p><p className="mt-2 text-xs leading-5 text-[#d0c3ad]">{step[3]}</p></div></div>)}</div></section>}
    {phase==='nominate'&&<section className="pr-awards-podium relative mt-12 overflow-hidden rounded-3xl border border-[#d9b66b]/40 bg-gradient-to-b from-[#332716] to-[#0f0e0c] px-4 py-9 text-center sm:px-8"><span className="text-4xl text-[#edca80]" aria-hidden="true">♛</span><p className="mt-2 text-[10px] font-black tracking-[.2em] text-[#d9b66b]">LA ÚNICA CATEGORÍA AUTOMÁTICA</p><h2 className="pr-award-title mt-3 text-3xl text-[#f3d28b]">Leyenda del Asfalto</h2><p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#d6c8b0]">{phase==='nominate'?'Los líderes de kilómetros válidos desde el 24 de julio de 2026. No se postula ni se vota.':'Cuatro finalistas clasificados por kilómetros. El premio se decide por distancia acumulada hasta el 20 de diciembre. Resultado reservado hasta la gala.'}</p><div className={'mt-8 grid gap-3 '+(phase==='nominate'?'grid-cols-2 sm:grid-cols-3':'grid-cols-2 sm:grid-cols-4')}>{kmTop.filter(p=>phase==='nominate'||p.total_km==null).map((p,i)=><article key={i} className="pr-awards-podium-person relative rounded-2xl border border-[#d5b371]/40 bg-[#211b13] p-3"><span className="text-sm font-black text-[#e7c47d]">{phase==='nominate'?'#'+(i+1):'FINALISTA'}</span>{p.photo_url?<img src={p.photo_url} alt="" className="mx-auto mt-2 h-16 w-16 rounded-full border-2 border-[#e4bf73] object-cover"/>:<div className="mx-auto mt-2 flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#e4bf73] bg-[#4b3519] text-2xl">{p.display_name?.charAt(0)||'★'}</div>}<p className="mt-3 min-h-9 text-xs font-bold">{p.display_name}</p>{phase==='nominate'&&<p className="mt-2 text-xl font-black text-[#f3d28b]">{Number(p.total_km).toLocaleString('es-UY',{maximumFractionDigits:1})} <span className="text-[10px]">km</span></p>}</article>)}</div>{kmTop.length===0&&<p className="mt-5 text-sm">Consultando kilómetros…</p>}<p className="mt-5 text-[10px] leading-5 text-[#b7a487]">{phase==='nominate'?'Actualización automática cada dos minutos. Solo cuentan las actividades válidas desde el 24 de julio de 2026.':'Categoría automática · sin votación pública · clasificación cerrada.'}</p></section>}
-   {phase==='closed'&&winners.length>0&&<section className="mt-10 rounded-3xl border border-[#d5b371]/40 bg-[#211b13] p-6 text-center"><h2 className="text-3xl font-black text-[#f5e1b9]">Ganadores · PR Awards 2026</h2><div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3">{winners.map(w=><article key={w.category_id} className="rounded-xl border border-[#d5b371]/30 p-4">{duos.find(d=>d.category_id===w.category_id)?<DuoPortraits members={duos.find(d=>d.category_id===w.category_id).members}/>:w.public_photo_url&&<img src={w.public_photo_url} alt="" className="mx-auto mb-2 h-20 w-20 rounded-full object-cover"/>}<p className="text-xs text-[#d5b371]">{w.title}</p><p className="mt-2 text-sm font-bold">{w.display_name}</p></article>)}</div></section>}
    <MyAwardsNominations enabled={publicStatus?.voting_open===true}/>
    {phase==='vote'&&publicStatus?.voting_open&&<AwardsFinalCards groups={liveCategories.filter(cat=>!cat.is_automatic).sort((a,b)=>Number(b.id==='b08e3251-f3a6-4725-acc4-85569b240abb')-Number(a.id==='b08e3251-f3a6-4725-acc4-85569b240abb')).map(cat=>({...cat,people:finalists.filter(f=>f.category_id===cat.id).map(f=>{if(cat.id==='b1371f04-5fc9-475b-b45e-81a3e499031e')return duoFor(f.id)||null;const p=directory.find(x=>x.id===f.candidate_id);return p?{id:f.id,name:p.display_name,photo:p.public_photo_url}:null}).filter(Boolean)})).filter(cat=>cat.people.length>=2)} privacyNotice={votePrivacy()} onVote={vote} busy={busy||!backendReady} votingFor={votingFor} sessionVotes={sessionVotes} voteFeedback={voteFeedback}/>}
 

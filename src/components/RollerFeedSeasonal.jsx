@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import RollerFeedNewsInteractive from './RollerFeedNewsInteractive'
-import { CURRENT_NEWS_IDS, BENEFIT_NEWS_ID } from '../lib/rollerfeedDecemberNews'
+import { getCurrentNewsIds, BENEFIT_NEWS_ID } from '../lib/rollerfeedDecemberNews'
 import { useEffect, useRef, useState } from 'react'
 import '../styles/rollerfeed-news.css'
 import { supabase } from '../lib/supabase'
@@ -49,15 +49,16 @@ export default function RollerFeedSeasonal({ section:sectionProp='polls',current
 
   async function refresh() {
     if (section === 'news') {
+      const currentNewsIds = getCurrentNewsIds()
       let query = supabase.from('pr_feed_news')
         .select('id,title,body,image_url,image_urls,link_url,link_label,event_at,created_at,kind,allow_rsvp')
         .eq('published', true)
-      if(currentOnly)query=query.in('id',CURRENT_NEWS_IDS)
-      else if(archiveOnly)query=query.not('id','in','('+CURRENT_NEWS_IDS.join(',')+')')
-      const result=await query.order('created_at',{ascending:false}).limit(currentOnly?CURRENT_NEWS_IDS.length:100)
+      if(currentOnly)query=query.in('id',currentNewsIds)
+      else if(archiveOnly)query=query.not('id','in','('+currentNewsIds.join(',')+')')
+      const result=await query.order('created_at',{ascending:false}).limit(currentOnly?currentNewsIds.length:100)
       if (result.error) setError('No pudimos cargar las novedades. Probá nuevamente.')
       else {
-        const visible=currentOnly?(result.data||[]).sort((a,b)=>CURRENT_NEWS_IDS.indexOf(a.id)-CURRENT_NEWS_IDS.indexOf(b.id)):(result.data||[]).filter(item=>!isRetiredFeedNews(item))
+        const visible=currentOnly?(result.data||[]).sort((a,b)=>currentNewsIds.indexOf(a.id)-currentNewsIds.indexOf(b.id)):(result.data||[]).filter(item=>!isRetiredFeedNews(item))
         const selected=visible.slice(0,newsLimitRef.current)
         if(currentOnly){
           const benefit=selected.find(item=>item.id===BENEFIT_NEWS_ID)
@@ -205,3 +206,4 @@ export default function RollerFeedSeasonal({ section:sectionProp='polls',current
     </>}
   </div>
 }
+
