@@ -1186,6 +1186,7 @@ export default function Activity() {
   return (
     <AppLayout title="RollerFeed ⚡️">
       <div className={"pr-page pr-desktop-feed space-y-5 animate-page-enter "+(socialVisualStatus?.enabled?"pr-social-first":"")+(feedDecember?" rf-december-layout":"")}>
+        <div className="rf-feed-opening">
         {summerOwner&&<Link className="inline-flex min-h-10 items-center rounded-xl border border-[#7fffd4]/50 bg-[#191970] px-3 text-xs font-bold text-[#7fffd4]" to="/app/actividad?vista=verano-2027">Abrir vista privada · RollerFeed 2027 ↗</Link>}
         <section className="rf-hero relative overflow-hidden rounded-[30px] border border-[#FF0055]/25 bg-[#0D0303] px-5 py-6 text-center shadow-[0_22px_60px_rgba(0,0,0,.48)] sm:p-7">
           <RollerFeedNotifications />
@@ -1208,9 +1209,10 @@ export default function Activity() {
             </div>
           </div>
         </section>
+        <RollerFeedOnline/>
+        </div>
         {feedDecember&&<section className="rf-dc-holiday" aria-label="Recordatorio de la rolleada navideña"><p className="rf-dc-edition">Agenda · Rolleada navideña</p><PiriapolisChristmasEvent/></section>}
         {feedDecember&&<HolidaySnowGlobe/>}
-        <RollerFeedOnline/>
         <section id="rollerfeed-novedades" aria-label="Novedades destacadas" className="rf-dc-front scroll-mt-36">
           <RollerFeedSeasonal currentOnly />
         </section>
@@ -2143,3 +2145,4 @@ function LoadingFeedCard() {
     </div>
   )
           }
+

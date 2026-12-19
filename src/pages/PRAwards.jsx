@@ -48,7 +48,16 @@ function AwardsClosed(){
      <Link to="/app/perfil" className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-[#bda478]/40 bg-[#c5a36b]/10 px-4 py-2.5 text-xs font-black text-[#f5e1b9] no-underline">← Volver a Punta Rollers</Link>
      <section className="mt-16 rounded-3xl border border-[#d5b371]/35 bg-gradient-to-b from-[#292117] to-[#15120e] px-6 py-12 text-center sm:mt-24 sm:px-10">
        <p className="text-xs font-black tracking-[.2em] text-[#d5b371]">PR AWARDS 2026</p>
-       <h1 className="pr-award-title mt-5 text-3xl font-black text-[#f5e1b9] sm:text-4xl">Votaciones cerradas</h1>
+       <div className="pr-awards-hourglass-stage" aria-hidden="true">
+         <div className="pr-awards-hourglass">
+           <span className="pr-awards-hourglass-glass">
+             <span className="pr-awards-hourglass-sand pr-awards-hourglass-sand-top"/>
+             <span className="pr-awards-hourglass-sand pr-awards-hourglass-sand-bottom"/>
+             <span className="pr-awards-hourglass-stream"/>
+           </span>
+         </div>
+       </div>
+       <h1 className="pr-award-title mt-4 text-3xl font-black text-[#f5e1b9] sm:text-4xl">Votaciones cerradas</h1>
        <p className="mx-auto mt-5 max-w-sm text-base leading-7 text-[#d0c6b7]">¡Gracias por participar! Los resultados se conocerán en vivo durante nuestra fiesta de celebración.</p>
      </section>
    </div>
@@ -157,3 +166,4 @@ function PRAwardsOpen(){
   </div>
  </main>
 }
+

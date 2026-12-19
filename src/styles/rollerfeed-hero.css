@@ -161,3 +161,29 @@
 .rf-photo-loading-bar{animation:rfPhotoLoading 1.3s ease-in-out infinite}
 @keyframes rfPhotoLoading{0%{transform:translateX(-110%)}100%{transform:translateX(220%)}}
 @media(prefers-reduced-motion:reduce){.rf-photo-loading-bar{animation:none!important}}
+
+
+/* Keep the presence panel immediately after the hero on mobile, classic desktop and PR NEXT. */
+.rf-feed-opening{display:flex;flex-direction:column;gap:14px;min-width:0}
+.rf-feed-opening>a{align-self:flex-start}
+@media(min-width:1100px){.pr-desktop-shell .pr-desktop-feed>.rf-feed-opening{grid-column:1/-1;grid-row:1;gap:16px}}
+
+/* Presence shares the black/fuchsia hero palette; the green/blue status rings retain their meaning. */
+.rf-presence-classic{
+ isolation:isolate;overflow:hidden;border:1px solid rgba(255,0,85,.34);border-radius:25px;
+ background:radial-gradient(ellipse at 10% 0%,rgba(255,0,85,.17),transparent 56%),radial-gradient(ellipse at 100% 100%,rgba(255,0,85,.075),transparent 55%),linear-gradient(145deg,#211019,#14090e 70%,#0d0303);
+ box-shadow:0 15px 34px #0005,inset 0 1px 0 rgba(255,121,165,.13);padding:15px 15px 13px;
+}
+.rf-presence-classic::before{content:"";position:absolute;pointer-events:none;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 20%,rgba(255,121,165,.045) 50%,transparent 76%);background-size:220% 100%;animation:rf-shimmer 12s ease-in-out infinite}
+.rf-presence-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rf-presence-heading{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:900;letter-spacing:-.025em;color:#fff}
+.rf-presence-signal{position:relative;display:inline-block;flex:none;width:9px;height:9px;border-radius:50%;background:#ff0055;box-shadow:0 0 10px #ff00559c}
+.rf-presence-signal::after{content:"";position:absolute;inset:-5px;border:1px solid #ff79a5;border-radius:50%;animation:rfPresencePulse 2.6s ease-out infinite;pointer-events:none}
+.rf-presence-total{flex:none;border:1px solid #ff00554f;background:#ff00551a;color:#ff9abb;border-radius:999px;padding:5px 10px;font-size:10px;font-weight:900;white-space:nowrap}
+.rf-presence-classic .pr-presence-rail{padding:8px 2px 6px;gap:10px}
+.rf-presence-classic .pr-presence-rail button:focus-visible{outline-color:#ff79a5}
+.rf-presence-classic .rf-presence-legend{border-top:1px solid #ff79a51c;padding-top:9px}
+@keyframes rfPresencePulse{0%{transform:scale(.65);opacity:.85}75%,100%{transform:scale(1.5);opacity:0}}
+@media(min-width:1100px){.pr-desktop-shell .rf-presence-classic{padding:16px 20px}.rf-presence-heading{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.rf-presence-classic::before,.rf-presence-signal::after{animation:none}.rf-presence-signal::after{opacity:.35}}
+@media(max-width:767px){.rf-presence-classic::before{animation:none}}

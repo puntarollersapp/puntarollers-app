@@ -67,3 +67,15 @@ const closedPage=awardPage.slice(awardPage.indexOf('function AwardsClosed'),awar
 assert.match(closedPage,/Votaciones cerradas/)
 assert.doesNotMatch(closedPage,/AwardsFinalCards|MyAwardsNominations|Ganadores · PR Awards|AwardsCountdown/)
 console.log('PR Awards voting boundary, closed display and reminder ordering checks passed.')
+
+
+// Presence is grouped with the hero, before seasonal cards, and uses an isolated classic theme.
+const opening=activity.indexOf('className="rf-feed-opening"')
+const seasonal=activity.indexOf('aria-label="Recordatorio de la rolleada navideña"',opening)
+assert.ok(opening>=0 && opening<hero && hero<online && online<seasonal,'Presence must immediately follow the hero before seasonal cards')
+assert.match(activity.slice(online,seasonal),/^<RollerFeedOnline\/>\s*<\/div>\s*{feedDecember&&<section className="rf-dc-holiday" /)
+assert.match(read('src/styles/rollerfeed-hero.css'),/\.pr-desktop-shell \.pr-desktop-feed>\.rf-feed-opening\{grid-column:1\/-1;grid-row:1/)
+assert.match(read('src/components/RollerFeedOnline.jsx'),/rf-presence-classic/)
+assert.match(closedPage,/pr-awards-hourglass-stage" aria-hidden="true"/)
+assert.match(read('src/pages/prAwardsEffects.css'),/prefers-reduced-motion:reduce\)\{\.pr-awards-hourglass/)
+console.log('Presence position across layouts and reduced-motion awards hourglass checks passed.')

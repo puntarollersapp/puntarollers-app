@@ -49,9 +49,9 @@ export default function RollerFeedOnline({summer=false}={}){
  useEffect(()=>{const el=rail.current;if(!el){setCanScroll(false);return}const update=()=>setCanScroll(el.scrollWidth>el.clientWidth+2);update();const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(update):null;observer?.observe(el);window.addEventListener('resize',update);return()=>{observer?.disconnect();window.removeEventListener('resize',update)}},[people.length,desktop])
  const online=people.filter(p=>p.is_online).length
  const shown=people
- return <section aria-label="Perfiles activos hoy" className={"pr-presence-panel relative min-w-0 rounded-[20px] border border-[#bbff1f]/15 bg-[#14191e] px-3.5 py-3"+(summer?" rf27-presence":"")}>
- {summer?<div className="rf27-presence-title"><h2>Ahora en Punta Rollers</h2><span>{failed?'Sin actualizar':loading?'Cargando…':online+' en línea · '+people.length+' '+(people.length===1?'activo hoy':'activos hoy')}</span></div>:<div className="flex items-center justify-between gap-2"><h2 className="flex min-w-0 items-center gap-2 text-sm font-black text-white"><span aria-hidden="true" className="h-2 w-2 shrink-0 rounded-full bg-[#bbff1f] shadow-[0_0_9px_#bbff1f]"/>En línea</h2><span className="shrink-0 rounded-full border border-[#bbff1f]/20 bg-[#bbff1f]/[.07] px-2.5 py-1 text-[10px] font-black text-[#bbff1f]">{failed||loading?'—':people.length} {people.length===1?'activo hoy':'activos hoy'}</span></div>}
- {!summer&&<p className="mt-1 text-[10px] leading-4 text-white/50">Perfiles activos en el día de hoy · Se actualiza automáticamente.</p>}
+ return <section aria-label="Perfiles activos hoy" className={"pr-presence-panel relative min-w-0 rounded-[20px] border px-3.5 py-3"+(summer?" rf27-presence border-[#bbff1f]/15 bg-[#14191e]":" rf-presence-classic")}>
+ {summer?<div className="rf27-presence-title"><h2>Ahora en Punta Rollers</h2><span>{failed?'Sin actualizar':loading?'Cargando…':online+' en línea · '+people.length+' '+(people.length===1?'activo hoy':'activos hoy')}</span></div>:<div className="rf-presence-header"><h2 className="rf-presence-heading"><span aria-hidden="true" className="rf-presence-signal"/>En línea y activos hoy</h2><span className="rf-presence-total">{failed||loading?'—':people.length} {people.length===1?'activo hoy':'activos hoy'}</span></div>}
+ {!summer&&<p className="mt-1 text-[10px] leading-4 text-white/50">Quién está en línea y quién se conectó hoy.</p>}
  {people.length>0?<div className="relative mt-2.5">
  <div ref={rail} className="pr-presence-rail flex min-w-0 flex-nowrap snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain pb-1" aria-label={desktop?'Perfiles activos':'Deslizá para ver más perfiles'}>
  {shown.map(p=>{
@@ -72,8 +72,9 @@ export default function RollerFeedOnline({summer=false}={}){
  </div>
  {canScroll&&<button type="button" aria-label="Ver más perfiles" onClick={()=>{const el=rail.current;if(!el)return;el.scrollTo({left:el.scrollLeft+el.clientWidth>=el.scrollWidth-4?0:el.scrollLeft+el.clientWidth*.8,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}} className="absolute right-0 top-2 grid h-7 w-7 place-items-center rounded-full border border-white/20 bg-[#242b32]/95 text-sm font-bold text-white shadow-lg">›</button>}
  </div>:<p className="mt-2 text-[11px] text-white/50">{loading?'Cargando perfiles…':failed?'No se pudo actualizar la actividad.':'Todavía no hay perfiles activos hoy.'}</p>}
- {!summer&&<div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-white/55"><span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#bbff1f]"/>{failed||loading?'—':online} en línea ahora</span><span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#55d5ff]"/>Activos hoy</span>{failed&&people.length>0&&<span>No se pudo actualizar</span>}</div>}
+ {!summer&&<div className="rf-presence-legend mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-white/65"><span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#bbff1f]"/>{failed||loading?'—':online} en línea ahora</span><span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#55d5ff]"/>{failed||loading?'—':people.length-online} estuvieron en línea</span>{failed&&people.length>0&&<span>No se pudo actualizar</span>}</div>}
  {!summer&&LIVE_PRESENCE_ENABLED&&<p className="mt-2 text-[10px] text-white/50">¡PR NEXT ya está acá! 🖥️ Probá la nueva versión de Punta Rollers desde tu computadora.</p>}
  {intro&&<NextIntro onClose={()=>setIntro(false)}/>}
  </section>
 }
+
