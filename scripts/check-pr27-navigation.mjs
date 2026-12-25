@@ -49,3 +49,12 @@ test('Mi PR original hero and QR shortcut use verified owner gate and preserve o
  assert.match(hero,/to="\/app\/qr-id"/)
  assert.match(hero,/to="\/app\/perfil"/)
 })
+
+test('menu navigation resets to top; only an actual swipe can restore a saved tab position',()=>{
+ const code=read('src/components/OwnerNavigationGesture.jsx')
+ assert.match(code,/const swiped=pending.current!==null/)
+ assert.match(code,/active&&swiped&&!hash&&index>=0/)
+ assert.match(code,/behavior:active\?'instant':'auto'/)
+ assert.match(code,/url.pathname!==pathname/)
+ assert.match(code,/behavior:'instant'/)
+})

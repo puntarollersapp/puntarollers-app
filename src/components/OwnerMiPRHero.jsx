@@ -35,7 +35,7 @@ export default function OwnerMiPRHero({user}){
   <div className="pr27-mi-trails" aria-hidden="true"><i/><i/><i/><i/></div>
   <WheelArt/>
   <div className="pr27-mi-top"><span><i/> PUNTA ROLLERS / 2027</span><svg aria-hidden="true" viewBox="0 0 35 16" width="35" height="16"><path d="m0 0h9l-6 16H0zM12 0h9l-6 16H6zM24 0h11l-6 16H18z" fill="currentColor"/></svg></div>
-  <div className="pr27-mi-content"><p>TU UNIVERSO SOBRE RUEDAS</p><h1>MI<span>PR</span><b>.</b></h1><p className="pr27-mi-sub">Tu identidad, tus logros<br/>y todo lo que te mueve.</p></div>
+  <div className="pr27-mi-content"><p>TU UNIVERSO SOBRE RUEDAS</p><h1 aria-label="Mi PR"><span className="pr27-mi-word">MI</span><span className="pr27-mi-word-accent">PR</span></h1><p className="pr27-mi-sub">Tu identidad, tus logros<br/>y todo lo que te mueve.</p></div>
   <Link to="/app/perfil" className="pr27-mi-member"><span className="pr27-mi-avatar">{user?.foto&&!failed?<img src={user.foto} alt="" onError={()=>setFailed(true)}/>:initials}</span><span><small>MI PERFIL</small><strong>{user?.nombre||'Punta Rollers'}</strong></span><b aria-hidden="true">↗</b></Link>
   <div className="pr27-mi-bottom"><span>IDENTIDAD <b>·</b> COLECCIÓN <b>·</b> BENEFICIOS</span><span>01 / PR</span></div>
  </section>

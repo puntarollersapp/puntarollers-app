@@ -59,3 +59,6 @@ html.pr-edition-2027 .pr27-nav-menu .pr27-nav-label{color:#c3edec}
 .pr27-drawer-family-icon{width:43px;height:43px;flex:none;display:grid;place-items:center;border-radius:13px;color:#a8ffe5;background:#9effdf19;border:1px solid #7fffd437}
 .pr27-drawer-family>span:nth-child(2){display:grid;gap:2px;min-width:0;flex:1}.pr27-drawer-family small{font-size:8px;color:#b7e9ec;letter-spacing:.09em;font-weight:700}.pr27-drawer-family strong{font-size:17px;color:#fff;font-weight:850;letter-spacing:-.04em}.pr27-drawer-family>b{font-size:18px;color:#a9ffe6}
 @media(max-width:380px){html.pr-edition-2027 .pr27-header-profile{width:38px;height:38px}html.pr-edition-2027 .pr27-header-brand{left:55%;max-width:calc(100% - 145px)!important}}
+
+/* Do not animate restoration between routed pages: explicit smooth scrolling still works. */
+html.pr-edition-2027{scroll-behavior:auto}

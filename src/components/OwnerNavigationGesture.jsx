@@ -13,13 +13,15 @@ export default function OwnerNavigationGesture(){
  useEffect(()=>{const record=()=>{latestY.current=window.scrollY};window.addEventListener('scroll',record,{passive:true});return()=>window.removeEventListener('scroll',record)},[])
  useLayoutEffect(()=>{
    const prior=previous.current
+   const swiped=pending.current!==null
    const prevIndex=editionTab(prior.path)
    if(prior.active&&prevIndex>=0&&prior.path!==pathname)positions.current.set(prevIndex,pending.current??latestY.current)
    pending.current=null
    previous.current={path:pathname,active}
    const index=editionTab(pathname)
-   const saved=active&&!hash&&index>=0?positions.current.get(index):null
-   const restore=()=>{window.scrollTo({top:saved||0,left:0,behavior:'auto'});if(!saved){document.documentElement.scrollTop=0;document.body.scrollTop=0}latestY.current=window.scrollY}
+   // Preserve positions only when swiping between tabs. Opening a tab or drawer link starts at the top.
+   const saved=active&&swiped&&!hash&&index>=0?positions.current.get(index):null
+   const restore=()=>{window.scrollTo({top:saved||0,left:0,behavior:active?'instant':'auto'});if(!saved){document.documentElement.scrollTop=0;document.body.scrollTop=0}latestY.current=window.scrollY}
    restore()
    // A tab may load its content asynchronously. Retry a bounded number of times, without fighting user scrolling.
    if(saved>0){
@@ -31,6 +33,25 @@ export default function OwnerNavigationGesture(){
      return()=>{stop();window.removeEventListener('pointerdown',stop);window.removeEventListener('wheel',stop);window.removeEventListener('keydown',stop)}
    }
  },[pathname,active])
+
+ // A link to the already active page does not change pathname. A menu tap
+ // must still start that page at its top (including the drawer's profile link).
+ useEffect(()=>{
+   if(!active)return
+   let frame
+   const select=e=>{
+     if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return
+     const link=e.target?.closest?.('.pr27-bottom-nav a, .pr27-profile-drawer a, .pr27-header-profile, .pr27-header-collectible, .pr-desktop-sidebar a')
+     if(!link||link.target==='_blank')return
+     const url=new URL(link.href,window.location.href)
+     if(url.origin!==window.location.origin||url.pathname!==pathname||url.hash)return
+     pending.current=null
+     cancelAnimationFrame(frame)
+     frame=requestAnimationFrame(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});latestY.current=0})
+   }
+   document.addEventListener('click',select,true)
+   return()=>{cancelAnimationFrame(frame);document.removeEventListener('click',select,true)}
+ },[active,pathname])
 
  useEffect(()=>{
    const index=editionTab(pathname)

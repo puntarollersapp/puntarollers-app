@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import './VueltaHistory.css'
 
@@ -8,40 +8,57 @@ const dateFmt = new Intl.DateTimeFormat('es-UY', { day:'numeric', month:'long', 
 const n = new Intl.NumberFormat('es-UY', {maximumFractionDigits:1})
 const date = month=>new Date(month+'-01T12:00:00Z')
 const monthName = month=>monthly.format(date(month))
-const colours = ['#758aff','#6fcfff','#7ee8c0','#c9fb60','#ffcb6c','#ff9c81','#ff80ba','#c895fa']
+const axisFormat = new Intl.NumberFormat('es-UY',{maximumFractionDigits:2})
 
-function HistoryRibbon({ rows, active }) {
-  const id=useId()
-  const max=Math.max(1,...rows.map(row=>row.metres))
-  const points=rows.map((row,i)=>({
-    ...row, x:32 + i*656/Math.max(1,rows.length-1),
-    y:144 - row.metres/max*109,
-  }))
-  const curve=points.length ? points.slice(1).reduce((path,p,i)=>{
-    const prev=points[i], mid=(prev.x+p.x)/2
-    return path+' C'+mid+' '+prev.y+' '+mid+' '+p.y+' '+p.x+' '+p.y
-  },'M'+points[0].x+' '+points[0].y) : ''
-  const selected=points.find(p=>p.month===active.month)
-  const ticks=[max,max/2,0]
-  return <svg className="lv-history-ribbon" viewBox="0 0 720 166" aria-hidden="true">
-    <defs>
-      <linearGradient id={id+'-line'} x1="0%" x2="100%" y1="0%" y2="0%">
-        <stop offset="0%" stopColor="#788aff"/><stop offset="41%" stopColor="#66e6cd"/><stop offset="71%" stopColor="#c9fb60"/><stop offset="100%" stopColor="#fa89c3"/>
-      </linearGradient>
-      <linearGradient id={id+'-area'} x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox">
-        <stop stopColor="#b3f774" stopOpacity=".18"/><stop offset="100%" stopColor="#67c6e5" stopOpacity="0"/>
-      </linearGradient>
-    </defs>
-    {ticks.map((value,i)=><line key={i} x1="10" x2="710" y1={144-value/max*109} y2={144-value/max*109} stroke="#c2d4db" strokeOpacity=".2" strokeDasharray="2 8"/>)}
-    {curve && <>
-      <path d={curve+` L${points.at(-1).x} 144 L${points[0].x} 144 Z`} fill={`url(#${id}-area)`}/>
-      <path d={curve} fill="none" className="lv-history-glow" stroke={`url(#${id}-line)`} strokeWidth="15" opacity=".28"/>
-      <path d={curve} fill="none" stroke={`url(#${id}-line)`} strokeWidth="5.5"/>
-      <path d={curve} fill="none" className="lv-history-dash" stroke="#fff" strokeWidth="1.4" strokeDasharray="2 15" opacity=".8"/>
-    </>}
-    {selected&&<line x1={selected.x} x2={selected.x} y1={selected.y} y2="148" stroke="#eeffbc" opacity=".55" strokeDasharray="2 5"/>}
-    {points.map(p=><circle key={p.month} cx={p.x} cy={p.y} r={selected?.month===p.month?8:4} fill={selected?.month===p.month?'#ecffb1':'#cad9dd'} stroke="#152129" strokeWidth="2"/>)}
-  </svg>
+function niceCeiling(value) {
+  if(!(value>0))return 1
+  const magnitude=10**Math.floor(Math.log10(value))
+  return ([1,2,5,10].find(step=>step*magnitude>=value)||10)*magnitude
+}
+
+function readableDate(value) {
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return null
+  const parsed=new Date(value+'T12:00:00Z')
+  return Number.isFinite(parsed.getTime())?dateFmt.format(parsed):null
+}
+
+function HistoryChart({ rows, active, onSelect }) {
+  const chart=useRef(null)
+  const max=niceCeiling(Math.max(0,...rows.map(row=>row.metres/1000)))
+  const activeMonth=active.month
+  useEffect(()=>{
+    const frame=chart.current
+    const button=frame?.querySelector('[aria-pressed="true"]')
+    if(frame&&button&&frame.scrollWidth>frame.clientWidth){
+      const parentRect=frame.getBoundingClientRect(),buttonRect=button.getBoundingClientRect()
+      if(buttonRect.left<parentRect.left||buttonRect.right>parentRect.right){
+        frame.scrollLeft+=buttonRect.left-parentRect.left-(frame.clientWidth-buttonRect.width)/2
+      }
+    }
+  },[activeMonth])
+  return <div className="lv-history-chart-frame">
+    <div className="lv-history-chart-title"><span>EVOLUCIÓN MENSUAL</span><small>km · escala desde 0</small></div>
+    <div className="lv-history-chart">
+      <div className="lv-history-axis" aria-hidden="true">{[max,max/2,0].map((value,i)=><span key={i}>{axisFormat.format(value)}</span>)}</div>
+      <div className="lv-history-chart-scroll" ref={chart}>
+        <div className="lv-history-columns" style={{'--month-count':rows.length}} role="group" aria-label="Kilómetros de cada mes. Elegí una barra para ver el detalle.">
+          {rows.map(row=>{
+            const value=row.metres/1000
+            const chosen=activeMonth===row.month
+            return <button key={row.month} type="button" className="lv-history-column" data-partial={Boolean(row.partial)} aria-pressed={chosen} onClick={()=>onSelect(row.month)} aria-label={`${monthName(row.month)}, ${n.format(value)} kilómetros${row.partial?', período parcial':''}`}>
+              <span className="lv-history-plot" aria-hidden="true">
+                <span className="lv-history-column-bar" style={{height:`${value*100/max}%`}}/>
+              </span>
+              <span className="lv-history-column-label">{compact.format(date(row.month))} <small>{row.month.slice(2,4)}</small></span>
+              <strong>{n.format(value)}</strong>
+              <span className="lv-history-column-note">{row.partial?'Parcial':'Completo'}</span>
+            </button>
+          })}
+        </div>
+      </div>
+    </div>
+    <div className="lv-history-legend"><span><i/> Mes completo</span><span><i/> Período parcial</span></div>
+  </div>
 }
 
 export default function VueltaHistory() {
@@ -61,7 +78,7 @@ export default function VueltaHistory() {
         })
         if(!response.ok) throw new Error('Historia no disponible.')
         const payload=await response.json()
-        const months=Array.isArray(payload?.months)?payload.months.filter(row=>/^\d{4}-(?:0[1-9]|1[0-2])$/.test(row.month)&&Number.isFinite(row.metres)&&row.metres>=0):[]
+        const months=Array.isArray(payload?.months)?payload.months.filter(row=>/^\d{4}-(?:0[1-9]|1[0-2])$/.test(row.month)&&Number.isFinite(row.metres)&&row.metres>=0).sort((a,b)=>a.month.localeCompare(b.month)):[]
         if(!ctrl.signal.aborted) setState({status:'ready', months, asOf:payload.asOf, from:payload.from})
       } catch {
         if(!ctrl.signal.aborted) setState({status:'error'})
@@ -72,24 +89,33 @@ export default function VueltaHistory() {
   },[retry])
   const rows=state.months||[]
   const active=rows.find(row=>row.month===selected)||rows.at(-1)
-  return <section className="lv-history" aria-label="Historia mensual de kilómetros" aria-busy={state.status==='loading'}>
+  const total=rows.reduce((sum,row)=>sum+row.metres,0)/1000
+  const fromLabel=readableDate(state.from),cutoffLabel=readableDate(state.asOf)
+  return <section className="lv-history lv-premium-history" aria-label="Historia mensual de kilómetros" aria-busy={state.status==='loading'}>
     <div className="lv-sectionhead"><span className="vuelta-kicker">KILÓMETROS CON HISTORIA</span><h2>La huella del grupo</h2><p>Lo que rodamos mes a mes desde el lanzamiento de Road to Shifter.</p></div>
     {state.status==='loading'&&<p className="lv-history-note" role="status">Cargando el historial…</p>}
     {state.status==='error'&&<p className="lv-history-note" role="status">No pudimos cargar los datos verificados. <button type="button" onClick={()=>{setState({status:'loading'});setRetry(v=>v+1)}}>Reintentar</button></p>}
     {state.status==='ready'&&!active&&<p className="lv-history-note">Todavía no hay meses con registros verificados.</p>}
     {active&&<>
-      <div className="lv-history-stat" aria-live="polite">
-        <span>{monthName(active.month)}{active.partial?' · Parcial':''}</span><strong>{n.format(active.metres/1000)} <small>km</small></strong>
+      <div className="lv-history-overview">
+        <div className="lv-history-distance">
+          <span>ACUMULADO DEL HISTORIAL</span>
+          <strong>{n.format(total)} <small>km</small></strong>
+          <span>{rows.length} {rows.length===1?'mes registrado':'meses registrados'}</span>
+        </div>
+        <div className="lv-history-orbit-mark" aria-hidden="true">
+          <svg viewBox="0 0 76 76" fill="none"><circle cx="38" cy="38" r="33" stroke="currentColor" opacity=".35" strokeDasharray="2 5"/><circle cx="38" cy="38" r="26" stroke="currentColor" opacity=".65"/><circle cx="38" cy="38" r="12" stroke="currentColor" opacity=".55"/><path d="M38 12v14m0 24v14M12 38h14m24 0h14M19.5 19.5l10 10m17 17 10 10m-37 0 10-10m17-17 10-10" stroke="currentColor" strokeLinecap="round" opacity=".7"/><circle cx="38" cy="38" r="4" fill="currentColor"/></svg>
+        </div>
       </div>
-      <HistoryRibbon rows={rows} active={active}/>
-      <ol className="lv-history-months" aria-label="Elegí un mes">
-        {rows.map((row,i)=><li key={row.month}>
-          <button type="button" style={{'--history-accent':colours[i%colours.length]}} onClick={()=>setSelected(row.month)} aria-pressed={active.month===row.month} aria-label={`${monthName(row.month)}, ${n.format(row.metres/1000)} kilómetros${row.partial?', parcial':''}`}>
-            <span>{compact.format(date(row.month))} {row.month.slice(2,4)}</span><strong>{n.format(row.metres/1000)} <small>km</small></strong>{row.partial&&<em>Parcial</em>}
-          </button>
-        </li>)}
-      </ol>
-      <p className="lv-history-note">Incluye salidas elegibles registradas en Punta Rollers mediante Strava. No cuenta salidas anteriores al lanzamiento ni el piloto PR GO. {state.from ? 'Desde '+dateFmt.format(new Date(state.from+'T12:00:00Z'))+'. ' : ''}Corte: {dateFmt.format(new Date(state.asOf+'T12:00:00Z'))}.</p>
+      <HistoryChart rows={rows} active={active} onSelect={setSelected}/>
+      <div className="lv-history-selected" aria-live="polite">
+        <div><span>MES SELECCIONADO</span><h3>{monthName(active.month)}</h3><span className="lv-history-period" data-partial={Boolean(active.partial)}>{active.partial?'Período parcial':'Mes completo'}</span></div>
+        <strong>{n.format(active.metres/1000)} <small>km</small></strong>
+      </div>
+      <div className="lv-history-source">
+        <p>Incluye salidas elegibles registradas en Punta Rollers mediante Strava. No cuenta salidas anteriores al lanzamiento ni el piloto PR GO.</p>
+        <dl>{fromLabel&&<div><dt>Desde</dt><dd>{fromLabel}</dd></div>}{cutoffLabel&&<div><dt>Corte</dt><dd>{cutoffLabel}</dd></div>}</dl>
+      </div>
     </>}
   </section>
 }
