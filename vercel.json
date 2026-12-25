@@ -28,6 +28,38 @@
       "continue": true
     },
     {
+      "src": "^/$",
+      "dest": "/share-meta/home.html",
+      "methods": [
+        "GET",
+        "HEAD"
+      ]
+    },
+    {
+      "src": "^/inscripciones-2026/?$",
+      "dest": "/share-meta/adultos.html",
+      "methods": [
+        "GET",
+        "HEAD"
+      ]
+    },
+    {
+      "src": "^/inscripciones-kids-2026/?$",
+      "dest": "/share-meta/kids.html",
+      "methods": [
+        "GET",
+        "HEAD"
+      ]
+    },
+    {
+      "src": "^/personalizadas/?$",
+      "dest": "/share-meta/personalizadas.html",
+      "methods": [
+        "GET",
+        "HEAD"
+      ]
+    },
+    {
       "handle": "filesystem"
     },
     {

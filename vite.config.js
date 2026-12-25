@@ -1,3 +1,4 @@
+import { emitSharePreviews } from './scripts/share-previews.mjs'
 import edition2027 from './scripts/postcss-edition-2027.mjs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -47,7 +48,17 @@ function rollerMapAssets() {
   }
 }
 
+function sharePreviewPages(){
+  let output
+  return {
+    name:'pr-public-share-previews',
+    apply:'build',
+    configResolved(config){output=resolve(config.root,config.build.outDir)},
+    closeBundle(){emitSharePreviews(output)}
+  }
+}
+
 export default defineConfig({
-  plugins: [react(), rollerMapAssets()],
+  plugins: [react(), rollerMapAssets(), sharePreviewPages()],
   css: { postcss: { plugins: [tailwindcss(), autoprefixer(), scopedRollerMap, edition2027()] } }
 })
