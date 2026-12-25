@@ -61,3 +61,28 @@
 .pr-wheelTutorial .pr-wheelChecks li{font-size:.83rem;line-height:1.45;align-items:flex-start;padding:11px;border-color:#7b97c73e;background:#0e1b335e}
 .pr-wheelTutorial .pr-wheelChecks b{background:#7fffd41c;border-radius:8px;color:#a7ffea;display:grid;place-items:center;width:28px;height:28px;flex:none}
 @media(prefers-reduced-motion:reduce){.pr-wheelRotationMap .pr-wheelDiagram-route{animation:none}.pr-wheelWearGrid button{transition:none;transform:none}}
+
+/* Workshop 2027: original generated product illustrations, exact instructional overlay. */
+.pr-wheelFeature .pr-wheelHero{min-height:260px;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;background:#081326}
+.pr-wheelFeature .pr-wheelHero-copy{max-width:none;align-self:center;padding:clamp(16px,3vw,30px)}
+.pr-wheelHero-photo{display:block;width:100%;height:100%;min-height:230px;object-fit:cover;object-position:center;align-self:stretch;mask-image:linear-gradient(90deg,transparent,#000 15%);filter:brightness(1.04)}
+.pr-wheelWearPhoto{display:block;width:100%;max-width:180px;height:auto;aspect-ratio:250/397;object-fit:cover;border-radius:10px}
+.pr-wheelWearGrid button{padding:5px 5px 10px;gap:8px}
+.pr-wheelPhotoFigure{display:block;margin:12px 0;border:1px solid #8b9bd653;border-radius:18px;overflow:hidden;background:#081326}
+.pr-wheelPhotoFigure img{display:block;width:100%;height:auto}
+.pr-wheelPhotoFigure figcaption{display:flex;justify-content:space-between;gap:6px;padding:10px 12px;font-size:.6rem;font-weight:850;letter-spacing:.12em;color:#a8ffed}
+.pr-wheelFeature .pr-wheelRotationMap{background:#081326;max-width:560px;padding:3px}
+.pr-wheelRotationMap circle{fill:#101b2c;stroke:#c6e5fb;stroke-width:1.5}
+.pr-wheelRotationMap circle.is-chosen{fill:#7fffd4;stroke:#e2fff8;stroke-width:2}
+.pr-wheelRotationMap text{font-size:12px}
+.pr-wheelFlipPhoto{display:grid;grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);gap:8px;align-items:center;max-width:370px;margin:14px auto;background:#081326;border:1px solid #8b9bd653;border-radius:16px;padding:8px}
+.pr-wheelFlipPhoto>div{display:grid;justify-items:center;gap:5px;min-width:0;color:#dbf2ff;font-size:.66rem;font-weight:900;letter-spacing:.09em}
+.pr-wheelFlipPhoto img{width:100%;max-width:100px;height:auto;border-radius:8px}
+.pr-wheelFlipPhoto img.is-flipped{transform:scaleX(-1)}
+.pr-wheelFlipArrow span{font-size:2rem;color:#7fffd4;line-height:1}
+.pr-wheelFlipArrow strong{font-size:.9rem;color:#7fffd4}
+@media(max-width:530px){
+  .pr-wheelFeature .pr-wheelHero{grid-template-columns:minmax(0,1fr);gap:0;min-height:0}
+  .pr-wheelFeature .pr-wheelHero-copy{max-width:none;padding:18px 19px 6px}
+  .pr-wheelHero-photo{height:auto;min-height:0;aspect-ratio:900/418;object-fit:contain;mask-image:linear-gradient(180deg,transparent,#000 12%)}
+}

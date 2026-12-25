@@ -1,5 +1,11 @@
 import { useEffect, useId, useState } from 'react'
 import './profile-wheel-workshop.css'
+import wheelNew from '../../assets/workshop/wheel-new.webp'
+import wheelWorn from '../../assets/workshop/wheel-worn.webp'
+import wheelDamaged from '../../assets/workshop/wheel-damaged.webp'
+import skateAxle from '../../assets/workshop/skate-axle.webp'
+import skatesHero from '../../assets/workshop/skates-hero.webp'
+import skateMap from '../../assets/workshop/skate-map.webp'
 
 const kinds={inspected:'Revisaste las ruedas',rotated:'Rotaste las ruedas'}
 const modes=[['four','4 ruedas iguales'],['three','3 ruedas'],['special','Medidas mixtas o montaje especial']]
@@ -48,50 +54,17 @@ export function useWheelWorkshop(ownerId){
 }
 
 function WheelArt(){
-  const id=useId().replaceAll(':','')
-  return <svg viewBox="0 0 440 244" className="pr-wheelHero-art" aria-hidden="true">
-    <defs>
-      <linearGradient id={id+'tire'} x2=".87" y2="1" gradientUnits="objectBoundingBox"><stop stopColor="#d6fff2"/><stop offset=".27" stopColor="#78ffe0"/><stop offset=".56" stopColor="#308e9f"/><stop offset="1" stopColor="#8356e0"/></linearGradient>
-      <radialGradient id={id+'core'} cx=".32" cy=".2" r=".9"><stop stopColor="#2e638c"/><stop offset=".6" stopColor="#171f4b"/><stop offset="1" stopColor="#0a0f29"/></radialGradient>
-      <radialGradient id={id+'glow'}><stop stopColor="#7fffd4" stopOpacity=".5"/><stop offset="1" stopColor="#7fffd4" stopOpacity="0"/></radialGradient>
-      <g id={id+'wheel'}>
-        <circle cy="8" r="49" fill="#2c2c64" stroke="#a081ff" strokeWidth="2"/>
-        <circle r="50" fill={'url(#'+id+'tire)'} stroke="#c4fff2" strokeWidth="1.3"/>
-        <circle r="43" fill="none" stroke="#102744" opacity=".42" strokeWidth="2"/>
-        <circle r="36" fill={'url(#'+id+'core)'} stroke="#a2ffe9" strokeWidth="1.4"/>
-        {Array.from({length:8},(_,i)=><path key={i} d="M-7-31 -1-14 8-14 11-29Z" transform={'rotate('+i*45+')'} fill="#8affdc" opacity={i%2?.36:.7}/>)}
-        <circle r="14" fill="#7f9cbe" stroke="#d9fff6" strokeWidth="2"/>
-        <circle r="7" fill="#111733" stroke="#c3f9ef" strokeWidth="1"/>
-        <path d="M-37-27a46 46 0 0 1 53-17" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" opacity=".68"/>
-      </g>
-    </defs>
-    <ellipse cx="242" cy="135" rx="192" ry="100" fill={'url(#'+id+'glow)'}/>
-    <g fill="none" stroke="#ae8aff" opacity=".48"><ellipse cx="234" cy="120" rx="177" ry="44" transform="rotate(-19 234 120)"/><ellipse cx="234" cy="120" rx="181" ry="56" strokeDasharray="3 8" transform="rotate(-19 234 120)"/><path d="M23 160Q210 229 417 71" stroke="#7fffd4" strokeWidth="1.2"/></g>
-    <g transform="translate(102 134)"><g className="pr-wheelHero-float pr-wheelHero-float--a"><use href={'#'+id+'wheel'} transform="rotate(-29) scale(.85 .98)"/></g></g>
-    <g transform="translate(223 111)"><g className="pr-wheelHero-float pr-wheelHero-float--b"><use href={'#'+id+'wheel'} transform="rotate(-20) scale(1.24 1.38)"/></g></g>
-    <g transform="translate(339 129)"><g className="pr-wheelHero-float pr-wheelHero-float--c"><use href={'#'+id+'wheel'} transform="rotate(-29) scale(.66 .95)"/></g></g>
-    <g fill="#dcfff5"><circle cx="45" cy="116" r="2"/><circle cx="394" cy="103" r="2.5"/><circle cx="302" cy="49" r="2"/><path d="M369 51v21m-10-10h20M69 190v13m-7-7h14" fill="none" stroke="#d9fff4" strokeWidth="1.4"/></g>
-  </svg>
+  return <img src={skatesHero} className="pr-wheelHero-photo" alt="" width="900" height="418" decoding="async"/>
 }
 
 const wearStates=[
-  {key:'new',label:'Perfil centrado',tag:'LISTA PARA RODAR',tone:'#7fffd4',desc:'La superficie forma una curva simétrica y el punto más alto coincide con el centro. Seguí revisando el desgaste.',path:'M33 86V37Q33 19 48 13Q70 0 92 13Q107 19 107 37V86Z'},
-  {key:'worn',label:'Perfil inclinado',tag:'HORA DE ROTAR',tone:'#c3afff',desc:'Un lado perdió más material y la cresta se desplazó. Si no hay daños y las medidas son compatibles, rotá antes de que el desgaste sea mayor.',path:'M33 86V51Q33 43 56 25L83 9Q101 12 107 31V86Z'},
-  {key:'replace',label:'Desgaste severo',tag:'NO USES ESTA RUEDA',tone:'#ffca93',desc:'Si está quebrada, deformada, tiene trozos faltantes, núcleo suelto o desgaste extremo, reemplazala antes de patinar. Rotar no repara daños.',path:'M33 86V66L45 58L41 49L88 16Q104 21 107 38V86Z'}
+  {key:'new',photo:wheelNew,label:'Perfil centrado',tag:'LISTA PARA RODAR',tone:'#7fffd4',desc:'La superficie forma una curva simétrica y el punto más alto coincide con el centro. Seguí revisando el desgaste.',path:'M33 86V37Q33 19 48 13Q70 0 92 13Q107 19 107 37V86Z'},
+  {key:'worn',photo:wheelWorn,label:'Perfil inclinado',tag:'HORA DE ROTAR',tone:'#c3afff',desc:'Un lado perdió más material y la cresta se desplazó. Si no hay daños y las medidas son compatibles, rotá antes de que el desgaste sea mayor.',path:'M33 86V51Q33 43 56 25L83 9Q101 12 107 31V86Z'},
+  {key:'replace',photo:wheelDamaged,label:'Desgaste severo',tag:'NO USES ESTA RUEDA',tone:'#ffca93',desc:'Si está quebrada, deformada, tiene trozos faltantes, núcleo suelto o desgaste extremo, reemplazala antes de patinar. Rotar no repara daños.',path:'M33 86V66L45 58L41 49L88 16Q104 21 107 38V86Z'}
 ]
 
 function WearProfile({state}){
-  const id=useId().replaceAll(':','')
-  return <svg viewBox="0 0 140 109" role="img" aria-label={state.label} className="pr-wheelWearSvg">
-    <defs><linearGradient id={id+'wear'} x1="0" y1="0" x2="1" y2="1"><stop stopColor={state.tone} stopOpacity=".95"/><stop offset=".6" stopColor={state.tone} stopOpacity=".38"/><stop offset="1" stopColor="#1c274f"/></linearGradient></defs>
-    <path d={wearStates[0].path} fill="none" stroke="#b9b7e0" strokeWidth="1.3" strokeDasharray="4 4" opacity=".6"/>
-    <path d={state.path} fill={'url(#'+id+'wear)'} stroke={state.tone} strokeWidth="2" strokeLinejoin="round"/>
-    <path d="M43 86V57Q43 47 53 47H87Q97 47 97 57V86" fill="#0d1630" stroke="#b7cdec" strokeWidth="1.5"/>
-    <path d="M70 4V92" stroke="#f1faff" strokeDasharray="3 5" opacity=".7"/>
-    <path d="M24 88H116" stroke="#7886bd" strokeWidth="1.5"/>
-    {state.key==='replace'&&<path d="M77 25L71 38 81 43 71 57" fill="none" stroke="#fef1e1" strokeWidth="2.4" strokeLinejoin="round"/>}
-    <text x="70" y="104" textAnchor="middle" fill="#ccd9eb" fontSize="9" fontWeight="700" letterSpacing="1">EJE CENTRAL</text>
-  </svg>
+  return <img src={state.photo} alt={state.label+' de una rueda vista de frente'} width="250" height="397" className="pr-wheelWearPhoto" loading="lazy" decoding="async"/>
 }
 
 function WearInspector(){
@@ -107,46 +80,37 @@ function WearInspector(){
 }
 
 function AxleArt(){
-  const id=useId().replaceAll(':','')
-  return <svg viewBox="0 0 360 172" role="img" aria-label="Vista vectorial de una rueda, eje y llave Allen alineada para retirar el eje." className="pr-wheelAxleArt">
-    <defs><linearGradient id={id+'metal'} x1="0" x2="0" y1="0" y2="1"><stop stopColor="#e4f6ff"/><stop offset=".42" stopColor="#506d98"/><stop offset="1" stopColor="#a9c9df"/></linearGradient><radialGradient id={id+'rubber'}><stop stopColor="#15254d"/><stop offset=".48" stopColor="#334b78"/><stop offset=".55" stopColor="#a4ffe7"/><stop offset=".83" stopColor="#3c999f"/><stop offset="1" stopColor="#7fffd4"/></radialGradient></defs>
-    <path d="M20 85H340" stroke="#ccefff" strokeDasharray="3 5" opacity=".4"/>
-    <path d="M28 25H109L126 43V128L109 145H28V132H100L107 122V49L100 38H28Z" fill="#364c7f" stroke="#9fa9da" strokeWidth="1.5"/><circle cx="112" cy="85" r="9" fill="#162749" stroke="#7fffd4" strokeWidth="1.5"/>
-    <g transform="translate(170 85)"><ellipse cx="9" rx="34" ry="48" fill="#326078" stroke="#79e7d5"/><ellipse rx="34" ry="48" fill={'url(#'+id+'rubber)'} stroke="#bbfff0" strokeWidth="2"/>{Array.from({length:8},(_,i)=><path key={i} d="M-4-27 -2-14 6-14 10-27Z" transform={'rotate('+i*45+')'} fill="#88c4d7" opacity=".64"/>)}<ellipse rx="12" ry="15" fill="#b0cde4" stroke="#efffff"/><ellipse rx="5" ry="7" fill="#0e1633"/></g>
-    <rect x="205" y="80" width="37" height="10" rx="3" fill={'url(#'+id+'metal)'}/><rect x="240" y="75" width="9" height="20" rx="3" fill="#b5cbe3" stroke="#e6faff"/><path d="M245 81L249 83V88L245 90L241 88V83Z" fill="#273b61"/>
-    <path d="M270 85H311V26" stroke="#10213e" strokeWidth="11" fill="none" strokeLinejoin="round"/><path d="M270 85H311V26" stroke={'url(#'+id+'metal)'} strokeWidth="7" fill="none" strokeLinejoin="round"/>
-    <path d="M268 67L256 85L268 103" stroke="#7fffd4" strokeWidth="2.3" fill="none" strokeLinecap="round"/>
-    <g fontSize="10" fontWeight="750" fill="#d4e3fa" textAnchor="middle"><text x="70" y="160">GUÍA</text><text x="170" y="160">RUEDA</text><text x="230" y="116">EJE</text><text x="308" y="116">LLAVE</text></g>
-  </svg>
+  return <figure className="pr-wheelPhotoFigure">
+    <img src={skateAxle} alt="Patín en línea con una rueda retirada, el eje de montaje y una llave Allen." width="900" height="502" loading="lazy" decoding="async"/>
+    <figcaption><span>GUÍA DEL PATÍN</span><span>RUEDA · EJE · LLAVE</span></figcaption>
+  </figure>
 }
 
 function RotationDiagram({current}){
   const id=useId().replaceAll(':','')
   const [from,to]=pairs[current]
-  const y=n=>76+(n-1)*43
-  return <svg className="pr-wheelDiagram pr-wheelRotationMap" viewBox="0 0 350 276" role="img" aria-label={'Intercambiá rueda '+from+' del patín izquierdo con rueda '+to+' del derecho, numerando desde la punta.'}>
-    <defs>
-      <marker id={id} viewBox="0 0 12 12" refX="9" refY="6" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 12 6 0 12z" fill="#7fffd4"/></marker>
-      <linearGradient id={id+'boot'} x2="1" y2="1"><stop stopColor="#39457d"/><stop offset="1" stopColor="#141b40"/></linearGradient>
-    </defs>
-    <text x="78" y="18" textAnchor="middle">IZQUIERDO</text><text x="272" y="18" textAnchor="middle">DERECHO</text>
-    {[78,272].map((x,i)=><g key={x} transform={'translate('+x+' 0)'}>
-      <path d="M0 32C-25 32-37 51-35 80L-26 208Q-24 238 0 238Q24 238 26 208L35 80C37 51 25 32 0 32Z" fill={'url(#'+id+'boot)'} stroke="#909bcc" strokeWidth="1.5"/>
-      <path d="M-19 47Q0 37 19 47M-27 116H27M-24 159H24M-18 219H18" fill="none" stroke="#bac4e3" opacity=".45"/>
-      <rect x="-13" y="53" width="26" height="176" rx="11" fill="#151d39" stroke="#5f739f"/>
-      {[1,2,3,4].map(n=><g key={n}><circle className={(i===0?from:to)===n?'is-chosen':''} cy={y(n)} r="17"/><circle cy={y(n)} r="12" fill="none" stroke="#d1fff2" strokeOpacity=".4"/><text className={(i===0?from:to)===n?'is-chosen':''} x="0" y={y(n)+4} textAnchor="middle">{n}</text></g>)}
-    </g>)}
-    {pairs.map(([f,t],index)=><path key={f} className={index===current?'pr-wheelDiagram-route':'pr-wheelDiagram-ghost'} d={'M99 '+y(f)+' C155 '+y(f)+',195 '+y(t)+',251 '+y(t)} fill="none" stroke={index===current?'#7fffd4':'#b9a4ff'} strokeWidth={index===current?'3':'1.4'} strokeDasharray={index===current?undefined:'4 5'} opacity={index===current?1:.28} markerStart={index===current?'url(#'+id+')':undefined} markerEnd={index===current?'url(#'+id+')':undefined}/>)}
-    <text x="175" y="258" textAnchor="middle">PUNTA = 1  ·  TALÓN = 4</text>
+  // Source photo shows four wheels, numbered from the toe after rotation.
+  const y=n=>74+(n-1)*46
+  const xLeft=152, xRight=268
+  return <svg className="pr-wheelDiagram pr-wheelRotationMap" viewBox="0 0 420 268" role="img" aria-label={'Intercambiá rueda '+from+' del patín izquierdo con rueda '+to+' del derecho, numerando desde la punta.'}>
+    <defs><marker id={id} viewBox="0 0 12 12" refX="9" refY="6" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 12 6 0 12z" fill="#7fffd4"/></marker></defs>
+    <text x="100" y="24" textAnchor="middle">IZQUIERDO</text><text x="320" y="24" textAnchor="middle">DERECHO</text>
+    <g aria-hidden="true">
+      <image href={skateMap} x="0" y="0" width="196" height="200" transform="translate(0 241) rotate(-90)"/>
+      <g transform="translate(420 0) scale(-1 1)"><image href={skateMap} x="0" y="0" width="196" height="200" transform="translate(0 241) rotate(-90)"/></g>
+    </g>
+    {pairs.map(([f,t],index)=><path key={f} className={index===current?'pr-wheelDiagram-route':'pr-wheelDiagram-ghost'} d={'M'+(xLeft+19)+' '+y(f)+' C196 '+y(f)+',224 '+y(t)+','+(xRight-19)+' '+y(t)} fill="none" stroke={index===current?'#7fffd4':'#b9a4ff'} strokeWidth={index===current?'3':'1.4'} strokeDasharray={index===current?undefined:'4 5'} opacity={index===current?1:.28} markerStart={index===current?'url(#'+id+')':undefined} markerEnd={index===current?'url(#'+id+')':undefined}/>)}
+    {[xLeft,xRight].map((x,i)=><g key={x}>{[1,2,3,4].map(n=><g key={n}><circle className={(i===0?from:to)===n?'is-chosen':''} cx={x} cy={y(n)} r="15"/><text className={(i===0?from:to)===n?'is-chosen':''} x={x} y={y(n)+4} textAnchor="middle">{n}</text></g>)}</g>)}
+    <text x="210" y="258" textAnchor="middle">PUNTA = 1 · TALÓN = 4</text>
   </svg>
 }
 
 function FlipArt(){
-  return <svg viewBox="0 0 320 102" role="img" aria-label="Volteá la rueda: la cara que miraba al interior ahora mira al exterior." className="pr-wheelFlipArt">
-    <path d="M35 71V41Q35 31 55 20L79 10Q98 15 98 37V71Z" fill="#507eb0" stroke="#c9c3ff" strokeWidth="1.5"/><path d="M222 71V37Q222 15 241 10L265 20Q285 31 285 41V71Z" fill="#507eb0" stroke="#c9c3ff" strokeWidth="1.5"/>
-    <path d="M35 41Q35 31 55 20L79 10M241 10L265 20Q285 31 285 41" fill="none" stroke="#7fffd4" strokeWidth="4" strokeLinecap="round"/><path d="M115 54C133 25 187 25 205 54M194 48L205 54 204 42" fill="none" stroke="#7fffd4" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/>
-    <g fill="#cee2f4" fontWeight="750" fontSize="10" textAnchor="middle"><text x="66" y="91">ANTES</text><text x="254" y="91">DESPUÉS</text><text x="160" y="77" fill="#7fffd4">180°</text></g>
-  </svg>
+  return <div className="pr-wheelFlipPhoto" role="img" aria-label="Volteá la rueda 180 grados: la cara que miraba al interior ahora mira al exterior.">
+    <div><img src={wheelWorn} alt="" width="250" height="397" loading="lazy"/><span>ANTES</span></div>
+    <div className="pr-wheelFlipArrow"><span aria-hidden="true">↔</span><strong>180°</strong></div>
+    <div><img src={wheelWorn} className="is-flipped" alt="" width="250" height="397" loading="lazy"/><span>DESPUÉS</span></div>
+  </div>
 }
 
 function Guide({mode,setMode,pair,setPair}){
