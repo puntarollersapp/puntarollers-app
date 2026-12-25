@@ -48,3 +48,14 @@ html.pr-edition-2027 .pr27-nav-item[aria-current=page]::after,html.pr-edition-20
 /* Do not let the translated page enlarge the mobile viewport. */
 html.pr-edition-2027:has(.pr27-drawer-open){overflow-x:clip}
 .pr27-profile-drawer{left:0;right:0;width:min(100vw,520px);margin-inline:auto;transform:none}
+/* Compact header: identity at left, menu in the bottom navigation. */
+html.pr-edition-2027 .pr27-header-profile{display:grid;place-items:center;flex:none;width:43px;height:43px;overflow:hidden;border-radius:14px;border:1px solid #a0ffe477;background:linear-gradient(145deg,#24475b,#33295e);color:#afffeb;font-size:15px;font-weight:850;box-shadow:0 4px 17px #07112b80;text-decoration:none}
+html.pr-edition-2027 .pr27-header-profile img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+html.pr-edition-2027 .pr27-header-profile[aria-current=page]{border-color:#9affdf;box-shadow:0 0 13px #7fffd44a}
+html.pr-edition-2027 .pr27-header-brand{left:55%;max-width:calc(100% - 170px)}
+html.pr-edition-2027 .pr27-nav-menu .pr27-nav-icon{background:#7fffd411;border:1px solid #7fffd425;color:#96ffe0}
+html.pr-edition-2027 .pr27-nav-menu .pr27-nav-label{color:#c3edec}
+.pr27-drawer-family{margin-top:15px;display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;border:1px solid #7fffd45c;border-radius:18px;background:radial-gradient(at 95% 0%,#7960d54d,transparent 70%),linear-gradient(132deg,#154969,#263469);padding:12px;color:#f5fffb;box-shadow:0 8px 24px #060a2266;text-decoration:none}
+.pr27-drawer-family-icon{width:43px;height:43px;flex:none;display:grid;place-items:center;border-radius:13px;color:#a8ffe5;background:#9effdf19;border:1px solid #7fffd437}
+.pr27-drawer-family>span:nth-child(2){display:grid;gap:2px;min-width:0;flex:1}.pr27-drawer-family small{font-size:8px;color:#b7e9ec;letter-spacing:.09em;font-weight:700}.pr27-drawer-family strong{font-size:17px;color:#fff;font-weight:850;letter-spacing:-.04em}.pr27-drawer-family>b{font-size:18px;color:#a9ffe6}
+@media(max-width:380px){html.pr-edition-2027 .pr27-header-profile{width:38px;height:38px}html.pr-edition-2027 .pr27-header-brand{left:55%;max-width:calc(100% - 145px)!important}}

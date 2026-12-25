@@ -16,7 +16,7 @@ function RollerFeedIcon() {
   return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 14.8h9.7a4 4 0 0 0 4-4V8.5"/><path d="m7 12 3.3-3.3 2.5 2.5 4.6-4.6"/><path d="M4.5 14.8h-1.5"/><circle cx="7" cy="18.5" r="1.55"/><circle cx="13.5" cy="18.5" r="1.55"/></svg>
 }
 
-export default function Header({ title, showBack = false, onBack, summer2027 = false, onOpenProfile }) {
+export default function Header({ title, showBack = false, onBack, summer2027 = false }) {
   const { user, logout } = useAuth()
   const decemberNav = useDecemberNavigation(user?.id==='admin-claudio'&&user?.role==='admin')
   const christmasNav = decemberNav && !summer2027
@@ -25,7 +25,7 @@ export default function Header({ title, showBack = false, onBack, summer2027 = f
   const [familyProfile, setFamilyProfile] = useState(null)
   const family=Boolean(user?.id&&familyProfile?.id===user.id&&familyProfile.hasChildren)
   useEffect(() => {
-    if (!user?.id) { setFamilyProfile(null); return }
+    if (!user?.id || summer2027) { setFamilyProfile(null); return }
     let active = true
     const key = 'prkids-family-banner:' + user.id
     setFamilyProfile({id:user.id,hasChildren:sessionStorage.getItem(key)==='yes'})
@@ -38,7 +38,7 @@ export default function Header({ title, showBack = false, onBack, summer2027 = f
       })
       .catch(() => {})
     return () => { active = false }
-  }, [user?.id])
+  }, [user?.id, summer2027])
   const initials = user?.nombre?.split(' ').filter(Boolean).map((name) => name[0]).join('').slice(0, 2) || 'PR'
 
   async function handleLogout() {
@@ -64,10 +64,10 @@ export default function Header({ title, showBack = false, onBack, summer2027 = f
     {title&&<div className="sr-only">{title}</div>}
   </header>
 
-  return <header className="sticky top-0 z-50 border-b border-white/[0.055] bg-[#08080c]/92 backdrop-blur-2xl" style={{paddingTop:"calc(env(safe-area-inset-top, 0px) + 14px)", WebkitTransform:"translateZ(0)"}}>
-    {family && <Link to="/kids" aria-label="Abrir acceso familiar PR Kids" className="pr-header-seasonal pr-header-seasonal--kids group relative z-10 mx-3 mt-2 flex min-h-[48px] items-center justify-center gap-2 overflow-hidden rounded-[12px] px-3 transition active:scale-[.99]"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><path d="M3 20v-2a5 5 0 0 1 10 0v2M13 20v-2a5 5 0 0 1 8-3.8V20"/></svg><span className="text-[10px] font-extrabold uppercase tracking-[.14em]">Mis hijos</span><span className="text-[10px] text-[#d3f9ee]/65">· PR Kids</span><span className="inline-block motion-safe:animate-pulse text-[15px] font-bold text-[#d3f9ee] transition-transform duration-300 group-hover:translate-x-1">→</span></Link>}
+  return <header className="sticky top-0 z-50 border-b border-white/[0.055] bg-[#08080c]/92 backdrop-blur-2xl" style={{paddingTop:summer2027?'calc(env(safe-area-inset-top, 0px) + 4px)':"calc(env(safe-area-inset-top, 0px) + 14px)", WebkitTransform:"translateZ(0)"}}>
+    {!summer2027 && family && <Link to="/kids" aria-label="Abrir acceso familiar PR Kids" className="pr-header-seasonal pr-header-seasonal--kids group relative z-10 mx-3 mt-2 flex min-h-[48px] items-center justify-center gap-2 overflow-hidden rounded-[12px] px-3 transition active:scale-[.99]"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="2.5"/><circle cx="16" cy="8" r="2.5"/><path d="M3 20v-2a5 5 0 0 1 10 0v2M13 20v-2a5 5 0 0 1 8-3.8V20"/></svg><span className="text-[10px] font-extrabold uppercase tracking-[.14em]">Mis hijos</span><span className="text-[10px] text-[#d3f9ee]/65">· PR Kids</span><span className="inline-block motion-safe:animate-pulse text-[15px] font-bold text-[#d3f9ee] transition-transform duration-300 group-hover:translate-x-1">→</span></Link>}
     <div className="relative flex h-[70px] items-center justify-between px-[18px]">
-      {summer2027&&onOpenProfile?<button type="button" onClick={onOpenProfile} className="pr27-profile-trigger" aria-label="Abrir perfil rápido" aria-haspopup="dialog"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 6h16M4 12h12M4 18h16"/></svg></button>:showBack ? <button type="button" onClick={onBack} aria-label="Volver" className="grid h-10 w-10 place-items-center rounded-[14px] border border-white/[0.075] bg-white/[0.035] active:scale-95"><svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="text-white/55" strokeWidth="1.9"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg></button> : <Link to="/" className="relative grid h-11 w-11 place-items-center active:scale-95" aria-label="Ir a la página pública de Punta Rollers"><img src="/logo.png" alt="Punta Rollers" className="h-7 w-7 object-contain"/></Link>}
+      {summer2027?<Link to="/app/perfil" aria-label="Abrir mi perfil" aria-current={pathname==='/app/perfil'?'page':undefined} className="pr27-header-profile">{user?.foto?<img src={user.foto} alt=""/>:<span>{initials}</span>}</Link>:showBack ? <button type="button" onClick={onBack} aria-label="Volver" className="grid h-10 w-10 place-items-center rounded-[14px] border border-white/[0.075] bg-white/[0.035] active:scale-95"><svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="text-white/55" strokeWidth="1.9"><path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7"/></svg></button> : <Link to="/" className="relative grid h-11 w-11 place-items-center active:scale-95" aria-label="Ir a la página pública de Punta Rollers"><img src="/logo.png" alt="Punta Rollers" className="h-7 w-7 object-contain"/></Link>}
 
       {summer2027?<Link to="/app/cartas" className="pr27-header-collectible" aria-label="Abrir mi álbum PR Collectibles"><span className="prc-side-card"><img src="/pr-collectibles/PR-BACK.png" alt="" decoding="async" draggable="false"/><span className="prc-side-sheen"/></span></Link>:<Link to="/app/dashboard" aria-label="Ir al inicio" title="Inicio" aria-current={pathname==='/app/dashboard'?'page':undefined} className={`absolute left-[58px] top-1/2 grid h-[43px] w-[43px] -translate-y-1/2 place-items-center rounded-[14px] border shadow-[0_4px_15px_rgba(0,0,0,.2)] transition active:scale-95 max-[359px]:left-[51px] ${pathname==='/app/dashboard'?'border-[#FF0055]/60 bg-[#FF0055]/20 text-white':'border-white/15 bg-white/[.07] text-white'}`}>
         <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5 10.5V20h5v-6h4v6h5v-9.5"/></svg>
@@ -79,9 +79,9 @@ export default function Header({ title, showBack = false, onBack, summer2027 = f
         <button type="button" onClick={handleLogout} aria-label="Cerrar sesión" title="Cerrar sesión" className="grid h-10 w-10 place-items-center rounded-[14px] border border-white/[0.075] bg-white/[0.035] text-white/45 transition active:scale-95 active:bg-red-500/10 active:text-red-300">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M21 19V5a2 2 0 0 0-2-2h-6"/></svg>
         </button>
-        <Link to="/app/perfil" aria-label="Abrir perfil" className={`grid h-10 w-10 place-items-center overflow-hidden rounded-[14px] border active:scale-95 border-pr-lime/25 bg-pr-lime/10`}>
+        {!summer2027&&<Link to="/app/perfil" aria-label="Abrir perfil" className={`grid h-10 w-10 place-items-center overflow-hidden rounded-[14px] border active:scale-95 border-pr-lime/25 bg-pr-lime/10`}>
           {user?.foto ? <img src={user.foto} alt={user.nombre || 'Perfil'} className="h-full w-full object-cover"/> : <span className={`font-display text-[13px] font-bold text-pr-lime`}>{initials}</span>}
-        </Link>
+        </Link>}
       </div>
     </div>
     {!summer2027&&pathname!=='/app/actividad'&&<PRWeather/>}

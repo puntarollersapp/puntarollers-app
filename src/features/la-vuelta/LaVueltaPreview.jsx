@@ -7,6 +7,7 @@ import './laVueltaExpansion.css'
 import VueltaHistory from './VueltaHistory'
 import VueltaGyms from './VueltaGyms'
 import './laVuelta.css'
+import './laVuelta2027.css'
 
 const GOAL = 400
 const COMMUNITY_GOAL = 25
@@ -55,22 +56,22 @@ function VueltaMap({ km }) {
       <path ref={route} d={TRACK} fill="none" stroke="#050909" strokeWidth="18" strokeLinecap="round"/>
       <path d={TRACK} fill="none" stroke="#eee8f1" strokeWidth="4" strokeDasharray="3 14" strokeLinecap="round" opacity=".65"/>
       {frame.fraction > 0 && <>
-        <path d={TRACK} pathLength="1" fill="none" stroke="#bafb4f" strokeWidth="20" opacity=".7" filter={`url(#${id}route)`} strokeDasharray={`${frame.fraction} 1`} strokeLinecap="round"/>
-        <path d={TRACK} pathLength="1" fill="none" stroke="#c9fb60" strokeWidth="9" strokeDasharray={`${frame.fraction} 1`} strokeLinecap="round"/>
-        <path className="vuelta-travel" d={TRACK} fill="none" stroke="#e4ffad" strokeWidth="3" strokeDasharray="2 24" opacity=".36" strokeLinecap="round"/>
+        <path d={TRACK} pathLength="1" fill="none" stroke="#7fffd4" strokeWidth="20" opacity=".7" filter={`url(#${id}route)`} strokeDasharray={`${frame.fraction} 1`} strokeLinecap="round"/>
+        <path d={TRACK} pathLength="1" fill="none" stroke="#98ffe5" strokeWidth="9" strokeDasharray={`${frame.fraction} 1`} strokeLinecap="round"/>
+        <path className="vuelta-travel" d={TRACK} fill="none" stroke="#edfff8" strokeWidth="3" strokeDasharray="2 24" opacity=".36" strokeLinecap="round"/>
       </>}
       {frame.checkpoints.map(([x,y],i)=>{
         const open=km>=MILESTONES[i]
         return <g key={MILESTONES[i]} transform={`translate(${x} ${y})`}>
-          <path d={i===1?'M0 12v48':'M0 -10v-39'} stroke={open?'#c9fb60':'#fda9c5'} strokeWidth="2.5" strokeDasharray="3 4"/>
-          <circle r="10" fill={open?'#c9fb60':'#19151d'} stroke={open?'#1a2b15':'#ff83aa'} strokeWidth="4"/>
-          <rect x="-48" y={i===1?60:-84} width="96" height="34" rx="11" fill="#12191b" stroke={open?'#c9fb60':'#ff83aa'} opacity=".96"/>
-          <text x="0" y={i===1?83:-61} textAnchor="middle" fill={open?'#dfff9d':'#fff0f7'} fontSize="22" fontWeight="850">{MILESTONES[i]} km</text>
+          <path d={i===1?'M0 12v48':'M0 -10v-39'} stroke={open?'#7fffd4':'#b29af5'} strokeWidth="2.5" strokeDasharray="3 4"/>
+          <circle r="10" fill={open?'#7fffd4':'#191e41'} stroke={open?'#1a344b':'#ae8dff'} strokeWidth="4"/>
+          <rect x="-48" y={i===1?60:-84} width="96" height="34" rx="11" fill="#12191b" stroke={open?'#7fffd4':'#ae8dff'} opacity=".96"/>
+          <text x="0" y={i===1?83:-61} textAnchor="middle" fill={open?'#dcfff2':'#ede6ff'} fontSize="22" fontWeight="850">{MILESTONES[i]} km</text>
         </g>
       })}
       {frame.marker && <g transform={`translate(${frame.marker.join(' ')})`}>
-        <circle className="vuelta-map-beacon" r="24" fill="none" stroke="#ff7ba7" strokeWidth="3"/>
-        <path d="M0 4C-9 -7 -25 -18 -25 -34a25 25 0 1 1 50 0C25 -18 9 -7 0 4Z" fill="#ff0460" stroke="#ffcbdd" strokeWidth="3"/>
+        <circle className="vuelta-map-beacon" r="24" fill="none" stroke="#b29af5" strokeWidth="3"/>
+        <path d="M0 4C-9 -7 -25 -18 -25 -34a25 25 0 1 1 50 0C25 -18 9 -7 0 4Z" fill="#9272eb" stroke="#e1d7ff" strokeWidth="3"/>
         <path d="M-12 -27h24M-10 -30v-15h8v10l12 4v4m-17 5h.1m7 0h.1m7 0h.1" fill="none" stroke="#fff" strokeWidth="3.1" strokeLinecap="round" strokeLinejoin="round"/>
       </g>}
     </svg>

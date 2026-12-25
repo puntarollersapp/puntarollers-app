@@ -6,6 +6,7 @@ import {combineSkatingSources,readPrGoActivities} from '../lib/prSkatingSources'
 import {PilotFrame,useProfilePilot,GO_MARK} from './profile/ProfileSummer2027Extras'
 import PRWeather from './PRWeather'
 import VerifiedBadge from './VerifiedBadge'
+import {useOwnerFamily} from '../lib/useOwnerFamily'
 
 const networkRoots={instagram:'https://www.instagram.com/',tiktok:'https://www.tiktok.com/@',facebook:'https://www.facebook.com/'}
 function socialLink(network,value){
@@ -24,6 +25,7 @@ export default function OwnerQuickProfile({user,onClose}){
  const panel=useRef(null),closeButton=useRef(null),lastFocus=useRef(document.activeElement),touch=useRef(null)
  const [details,setDetails]=useState({status:'loading'}),[badImage,setBadImage]=useState(false)
  const pilot=useProfilePilot(user?.authUserId)
+ const family=useOwnerFamily(user)
  useEffect(()=>{
    let alive=true
    async function load(){
@@ -76,6 +78,7 @@ export default function OwnerQuickProfile({user,onClose}){
      <PilotFrame authId={user?.authUserId} setFrame={pilot.setFrame}/>
      {Object.keys(networkRoots).some(network=>socialLink(network,profile[network]))&&<div className="pr27-drawer-social">{Object.keys(networkRoots).map(network=>{const href=socialLink(network,profile[network]);return href?<a key={network} href={href} target="_blank" rel="noopener noreferrer" aria-label={network}>{network==='instagram'?'IG':network==='tiktok'?'TikTok':'FB'} ↗</a>:null})}</div>}
      <div className="pr27-drawer-connections"><Link to="/app/perfil" onClick={onClose}><span className="pr27-drawer-strava">S</span><span><strong>Strava</strong><small>{details.strava===true?'Conectado':details.strava===false?'Sin conectar':'Sin verificar'}</small></span><b aria-hidden="true">{details.strava===true?'✓':'·'}</b></Link><Link to="/app/perfil" onClick={onClose}><img src="/prgo-art/pr-move-official.webp" alt="" /><span><strong>PR MOVE</strong><small>En desarrollo</small></span><b aria-hidden="true">↗</b></Link></div>
+     {family&&<Link to="/kids" className="pr27-drawer-family" onClick={onClose} aria-label="Mis hijos · PR Kids"><span className="pr27-drawer-family-icon"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="11" cy="8" r="4"/><circle cx="23" cy="12" r="3"/><path d="M3 27v-4a8 8 0 0 1 16 0v4M19 20a6 6 0 0 1 10 4v3"/></svg></span><span><small>ESPACIO FAMILIAR</small><strong>Mis hijos</strong><small>PR Kids · Acceder</small></span><b aria-hidden="true">↗</b></Link>}
      <nav aria-label="Atajos del perfil rápido" className="pr27-drawer-links">{links.map(([label,to,d])=><Link key={to} to={to} onClick={onClose}><Icon d={d}/><span>{label}</span><b aria-hidden="true">›</b></Link>)}</nav>
      <div className="pr27-drawer-climate"><p>PUNTA DEL ESTE · CLIMA</p><PRWeather placement="header"/></div>
      <small className="pr27-drawer-footer">TEMPORADA 2027 · RODAR ES AVANZAR</small>

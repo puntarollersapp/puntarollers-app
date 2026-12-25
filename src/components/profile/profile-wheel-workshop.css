@@ -29,3 +29,35 @@
 .pr-summer27-switch button{flex:none}
 @media(max-width:430px){.pr-wheelHero{min-height:245px}.pr-wheelHero-art{width:69%;right:-7%;bottom:-4%}.pr-wheelHero-copy{max-width:76%}.pr-wheelHero-copy>p:last-child{max-width:19ch}.pr-wheelLog li{flex-wrap:wrap}.pr-wheelLog time{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.pr-wheelHero-float{animation:none!important}}
+
+/* Owner 2027 · original vector workshop experience */
+.pr-wheelFeature .pr-wheelGuideIntro{display:grid;grid-template-columns:1fr auto;gap:4px;padding:15px 18px;border:1px solid #78e5d84d;border-radius:18px;background:linear-gradient(118deg,#183d55,#201f4e);box-shadow:inset 0 1px 0 #a4fff437}
+.pr-wheelGuideIntro>span,.pr-wheelGuideIntro>strong{font-size:.69rem;font-weight:900;color:#b5fff0;letter-spacing:.14em}
+.pr-wheelGuideIntro>small{grid-column:1/-1;font-size:.82rem;color:#e0eef9}
+.pr-wheelFeature .pr-wheelTutorial{border-color:#789ac957;background:radial-gradient(ellipse at 100% 0,#3a306b7a,transparent 55%),linear-gradient(145deg,#142b49,#11172f 65%);padding:clamp(13px,3.4vw,23px)}
+.pr-wheelSectionHead{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.pr-wheelSectionHead .pr-wheelKicker{margin:0;font-size:.62rem;letter-spacing:.12em}
+.pr-wheelSectionHead h3{margin:3px 0 0}
+.pr-wheelStepNo{font-variant-numeric:tabular-nums;display:grid;place-items:center;flex:none;width:47px;height:47px;border-radius:15px;background:linear-gradient(145deg,#284e66,#16213f);border:1px solid #82ebda93;box-shadow:inset 0 1px 1px #aaffed39;color:#a2ffeb;font-size:1.28rem;font-weight:900;letter-spacing:-.06em}
+.pr-wheelWearGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.pr-wheelWearGrid button{position:relative;isolation:isolate;display:grid;justify-items:center;gap:4px;padding:6px 4px 9px;min-width:0;border:1px solid #8c9ad04a;border-radius:15px;color:#ebf4ff;background:#0d1934;cursor:pointer;font-size:.72rem;font-weight:850;line-height:1.1;text-align:center;transition:background .2s,border-color .2s,transform .2s}
+.pr-wheelWearGrid button[aria-pressed=true]{border-color:var(--wear-tone);background:color-mix(in srgb,var(--wear-tone) 14%,#0d1934);box-shadow:0 0 11px color-mix(in srgb,var(--wear-tone) 24%,transparent);transform:translateY(-2px)}
+.pr-wheelWearSvg{width:100%;height:auto;display:block;max-width:145px}
+.pr-wheelWearResult{border:1px solid color-mix(in srgb,var(--wear-tone) 45%,transparent);background:color-mix(in srgb,var(--wear-tone) 8%,#121c36);border-radius:15px;padding:12px;margin:10px 0}
+.pr-wheelBadge{color:var(--wear-tone);font-size:.64rem;letter-spacing:.13em;font-weight:900}
+.pr-wheelWearResult h4{font-size:1.06rem;font-weight:900;margin:2px 0 4px;color:#f4f7ff}
+.pr-wheelPanel p.pr-wheelFineprint{font-size:.76rem;color:#b8cde4;margin-top:12px}
+.pr-wheelFineprint a{color:#a5fff0;text-decoration:underline;text-underline-offset:2px}
+.pr-wheelAxleArt,.pr-wheelFlipArt{display:block;width:100%;height:auto;max-width:480px;margin:12px auto;background:linear-gradient(125deg,#132e48,#171b3b);border:1px solid #8b9bd653;border-radius:18px;padding:8px}
+.pr-wheelFeature .pr-wheelRotationMap{border-radius:20px;padding:8px;max-width:480px;background:radial-gradient(ellipse at 50% 35%,#263f66,#11192e)}
+.pr-wheelRotationMap .pr-wheelDiagram-route{stroke-dasharray:14 3;animation:pr-wheel-route 12s linear infinite}
+@keyframes pr-wheel-route{to{stroke-dashoffset:-170}}
+.pr-wheelMapButtons{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.pr-wheelMapButtons button{display:grid;gap:0;justify-items:center;font-weight:850;min-width:0;border-radius:13px;padding:8px 3px;background:#141f42;border:1px solid #8c9ad04a;color:#deedff}
+.pr-wheelMapButtons button[aria-pressed=true]{background:#7fffd4;color:#11253b;border-color:#c7fff1;box-shadow:0 0 12px #7fffd43a}
+.pr-wheelMapButtons small{font-size:.62rem;white-space:nowrap}
+.pr-wheelMapButtons span{font-size:1.25rem;line-height:1}
+.pr-wheelPanel p.pr-wheelLivePair{border-left:2px solid #7fffd4;background:#7fffd410;padding:10px 11px;border-radius:0 12px 12px 0;margin-bottom:12px}
+.pr-wheelTutorial .pr-wheelChecks li{font-size:.83rem;line-height:1.45;align-items:flex-start;padding:11px;border-color:#7b97c73e;background:#0e1b335e}
+.pr-wheelTutorial .pr-wheelChecks b{background:#7fffd41c;border-radius:8px;color:#a7ffea;display:grid;place-items:center;width:28px;height:28px;flex:none}
+@media(prefers-reduced-motion:reduce){.pr-wheelRotationMap .pr-wheelDiagram-route{animation:none}.pr-wheelWearGrid button{transition:none;transform:none}}

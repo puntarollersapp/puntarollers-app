@@ -1,0 +1,81 @@
+/* Only the authenticated owner's new La Vuelta route renders this component.
+   Keep an explicit edition scope as defence in depth; never recolor team identities. */
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta {
+  --lv-lime:#7fffd4; --lv-pink:#c0a8ff; --lv-base:#0c1430; --lv-ink:#edf5ff;
+  --lv-muted:#bcc9e4; --lv-frost:#7bb4de42; --lv-panel:linear-gradient(145deg,#18294a,#111a37 62%,#231e45);
+  color:var(--lv-ink);border-color:#7197ca40;
+  background:radial-gradient(ellipse at 85% 0,#6c4eb54d,transparent 30%),radial-gradient(ellipse at 8% 25%,#1749654f,transparent 36%),var(--lv-base);
+  box-shadow:0 20px 65px #03091b99,inset 0 1px 0 #c1dfff14;
+}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta :is(.vuelta-stats,.vuelta-people,.vuelta-milestones,.vuelta-curiosities,.lv-guide,.lv-history,.lv-gyms){
+ background:var(--lv-panel);border-color:var(--lv-frost);box-shadow:0 9px 30px #050a2338,inset 0 1px 0 #ffffff0e
+}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .vuelta-hero::after{background:repeating-linear-gradient(115deg,transparent 0 14px,#9fe7ff16 14px 15px)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .vuelta-kicker::before{box-shadow:0 0 14px #7fffd4c9}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta :is(.vuelta-hero p,.vuelta-tag,.vuelta-notice,.lv-sectionhead p,.vuelta-participation,.lv-gym-head p,.lv-gym-scope,.lv-chart-key,.vuelta-stat-label,.lv-roster-list small){color:var(--lv-muted)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta :is(.lv-guide li,.lv-spotlight,.lv-roster-list button){background:#0d1732cc;border-color:#7d9bc333}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-roster-list button[aria-pressed=true],
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-roster-list button:hover{border-color:#7fffd4; background:linear-gradient(105deg,#24546a,#28244c)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-guide li b{border-color:#7fffd454;color:#93ffe0}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta :is(.lv-guide summary,.lv-guide strong,.lv-history-note button,.lv-prize-info span){color:#c5e7ff}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-guide details{border-color:#8eacf839}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta :is(.lv-guide p,.lv-fact p,.lv-fact-bottom small,.lv-history-note){color:var(--lv-muted)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-secondary{border-color:#91d6ec55;background:linear-gradient(115deg,#1b3f58,#282654);color:#d9f9ff}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-secondary:hover{border-color:#7fffd4;background:#274a66}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta :is(button,a):focus-visible{outline-color:#7fffd4}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .vuelta-map-frame{border-color:#85bad850;background:#0a1532}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .vuelta-map-art{filter:brightness(.98) contrast(1.05) saturate(.8)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .vuelta-scan{background:linear-gradient(transparent,#8dffef44,transparent)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-fact-slide{--fact-accent:#a4f8ee;background:linear-gradient(145deg,#233a56,#192142);border-color:#739fcb58}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-fact-slide[data-tone=lap]{--fact-accent:#cab5ff;background:linear-gradient(145deg,#332951,#191d39)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-fact-slide[data-tone=walk]{--fact-accent:#c8d8ff;background:linear-gradient(145deg,#233353,#201f47)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-reaction-row button[aria-pressed=true]{background:#285367;border-color:#7fffd4}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-fact-dots button[aria-current]::before{background:#7fffd4}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-reward-charge{stroke:#7fffd4;filter:drop-shadow(0 0 7px #7fffd4)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-prize-node[data-open=true] .lv-prize-orb{border-color:#8bffdf;background:radial-gradient(circle at 32% 25%,#477d9a,#143350 66%);color:#caffea;box-shadow:inset 0 0 0 4px #17283f,0 0 19px #7fffd465}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-prize-info[data-revealed=true]{border-color:#7fffd4}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-history-stat strong{color:#b7ffeb;text-shadow:0 0 .7em #7fffd43b}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-gym-mode>span{background:#334e6b66;border-color:#89c7ff55;color:#e2efff}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-gym-mode{color:var(--lv-muted)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy{isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 36% 42%,#2956736c,transparent 58%),radial-gradient(ellipse at 98% 0,#6544a84c,transparent 57%),linear-gradient(145deg,#162844,#10172f 68%,#211d40)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(125deg,#ffffff08,transparent 45%),radial-gradient(circle,#8ad4e228 1px,transparent 1.5px);background-size:auto,17px 17px;mask-image:linear-gradient(#000b,transparent 82%)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy-status{display:inline-flex;gap:6px;align-items:center;font-size:10px;font-weight:760;letter-spacing:.03em;padding:6px 9px;margin:12px 0 0;border:1px solid #8bffe03b;background:#15354a80;color:#c0fff0;border-radius:99px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy-pulse{width:7px;height:7px;background:#7fffd4;border-radius:50%;box-shadow:0 0 9px #7fffd4}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel{isolation:isolate;width:min(100%,385px);margin:13px auto;filter:drop-shadow(0 15px 22px #010815bd)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel::before{content:"";position:absolute;border-radius:50%;inset:10%;z-index:-2;background:conic-gradient(from 45deg,#946fff80,transparent 24%,#75f6e582,transparent 67%,#9493ff80);filter:blur(21px);animation:lv-energy-aura 18s linear infinite}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel::after{content:"";position:absolute;inset:12%;z-index:-1;pointer-events:none;border:1px solid #8bffde35;border-radius:50%;box-shadow:0 0 22px #74ffd72b,0 0 40px #ad8bff25}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-tooth{fill:#3b4968}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-tooth[data-lit=true]{fill:var(--charge);filter:drop-shadow(0 0 3px #76ffdc93);animation:lv-energy-teeth 4s ease-in-out infinite alternate;animation-delay:var(--tooth-delay)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-charge-ring{filter:drop-shadow(0 0 3px #7fffd4);animation:lv-energy-reveal .85s ease-out both}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-slice{transition:fill-opacity .25s;stroke-linejoin:round}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-core strong{font-variant-numeric:tabular-nums;color:#b9ffec;font-size:clamp(24px,8.4vw,48px);text-shadow:0 0 .6em #7fffd45b;letter-spacing:-.07em}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-core span{font-size:clamp(6px,2vw,9px);color:#bcd8f4;letter-spacing:.08em}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-core .lv-core-cap{margin:0 0 4px;color:#79dfd9;font-size:clamp(5px,1.7vw,8px)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-photo{background:#202d4e;color:#edfff7;border-width:2px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-avatar .lv-photo{box-shadow:0 4px 10px #060b26dd,0 0 0 2px #101b35aa,0 0 9px var(--slice);animation:lv-energy-float 4.8s ease-in-out infinite}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-avatar:nth-of-type(2n) .lv-photo{animation-delay:-2.2s}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-avatar[aria-pressed=true] .lv-photo{animation:none;outline:2px solid #fff;outline-offset:2px;transform:scale(1.08)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy-summary{border-top:1px solid #658fbd3f;padding-top:14px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .vuelta-total strong{color:#a1ffe7;text-shadow:0 0 20px #6fffe028}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy-participation{padding:9px 11px;margin:10px 0;border-radius:12px;background:#0d1934a1;border:1px solid #8ab1df35}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy-participation p{margin:0}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta progress,html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta progress::-webkit-progress-bar{background:#283657}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta progress::-webkit-progress-value{background:linear-gradient(90deg,#8c73ff,#7fffd4)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta progress::-moz-progress-bar{background:linear-gradient(90deg,#8c73ff,#7fffd4)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-chart-key span:nth-child(2)>i{background:#b5a4ff}
+@keyframes lv-energy-aura{to{transform:rotate(360deg)}}
+@keyframes lv-energy-teeth{from{opacity:.72}to{opacity:1}}
+@keyframes lv-energy-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+@keyframes lv-energy-reveal{from{stroke-dashoffset:100;opacity:0}to{stroke-dashoffset:0;opacity:1}}
+@media(min-width:591px){html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy-summary{border-top:0;padding:7px 0 7px 16px;border-left:1px solid #658fbd3f}}
+@media(prefers-reduced-motion:reduce){html.pr-edition-2027 .vuelta .lv-wheel::before,html.pr-edition-2027 .vuelta .lv-charge-ring{animation:none!important}}
+/* The authenticated desktop shell can itself be narrow. Size the chart from its
+   actual card width, not from the viewport, so the hub never overlaps avatars. */
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy{container-type:inline-size}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy-grid{grid-template-columns:minmax(0,1fr)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy-summary{border-top:1px solid #658fbd3f;border-left:0;padding:14px 0 4px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel{container-type:inline-size}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-core strong{font-size:clamp(20px,11cqw,44px)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-core span{font-size:clamp(6px,2.4cqw,9px)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-core .lv-core-cap{font-size:clamp(5px,2cqw,8px)}
+@container (min-width:560px){html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy-summary{border-top:0;border-left:1px solid #658fbd3f;padding:7px 0 7px 16px}}
