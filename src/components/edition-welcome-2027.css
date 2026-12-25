@@ -25,3 +25,25 @@
 .pr27-welcome button:focus-visible,.pr27-welcome-replay button:focus-visible{outline:2px solid #edfff9;outline-offset:3px}
 @media(max-height:600px){.pr27-welcome-scene{height:120px;min-height:120px}.pr27-welcome-inner{padding-top:5px}.pr27-welcome-desc{margin-top:7px}.pr27-welcome-dots{margin:10px 0}}
 @media(prefers-reduced-motion:reduce){.pr27-welcome-dots span{transition:none}}
+
+/* Club identity campaign: official brand mark and typeset chapters, no synthetic photography. */
+.pr27-welcome{border-color:#3d4b56;background:#171e29;color:#f4f7f8;box-shadow:0 14px 48px #0008;border-radius:22px}
+.pr27-welcome::backdrop{background:#10141bb8;backdrop-filter:blur(4px)}
+.pr27-welcome-scene{height:clamp(138px,25dvh,190px);min-height:138px;background:#232e38;border-bottom:1px solid #3d4b56}
+.pr27-welcome-top{inset:12px 17px auto}
+.pr27-welcome-top>span{color:#ced6d7;text-shadow:none;letter-spacing:.13em}
+.pr27-welcome-top button{background:#27333e;border-color:#59656e;color:#f4f7f8;border-radius:10px;padding:5px 11px}
+.pr27-welcome-art{position:absolute;inset:49px 20px 39px;display:flex;align-items:center;gap:15px}
+.pr27-welcome-art img{width:clamp(45px,15vw,67px);height:auto;object-fit:contain;flex:none}
+.pr27-welcome-art span{font-size:clamp(24px,8vw,43px);line-height:1.05;font-weight:900;letter-spacing:-.06em;color:#e3e9e9;border-left:1px solid #65737c;padding-left:15px}
+.pr27-welcome-count{bottom:9px;font-size:10px;color:#b0bdc4}.pr27-welcome-count b{font-size:17px;color:#a6d3c9}
+.pr27-welcome-inner{padding:19px 22px 20px}
+.pr27-welcome-eyebrow{color:#a6d3c9}
+.pr27-welcome h2{color:#f4f7f8!important;font-weight:800}
+.pr27-welcome-desc{color:#c0cbd2}
+.pr27-welcome-dots .active{background:#a6d3c9;box-shadow:none}
+.pr27-welcome-next{background:#a6d3c9;color:#152b29}
+.pr27-welcome-secondary,.pr27-welcome-prev{background:#24313b;border-color:#465862;color:#c3dfd9}
+.pr27-welcome-footer{color:#a1aeb7}
+.pr27-welcome-replay button{background:#202b36;border-color:#44555f;color:#b7dcd0}
+@media(max-height:600px){.pr27-welcome-scene{height:121px;min-height:121px}.pr27-welcome-art{inset:43px 20px 32px}.pr27-welcome-art img{width:40px}.pr27-welcome-inner{padding-top:13px}}

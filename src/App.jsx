@@ -7,6 +7,7 @@ import { PrGoLaunchOwnerProvider, usePrGoOwnerEdition } from './lib/prGoLaunchOw
 import { isEdition2027Route, isCachedOwnerCandidate, editionGate } from './lib/owner2027'
 import './styles/edition-2027.css'
 import './styles/navigation-2027.css'
+import './styles/editorial-2027.css'
 import OwnerNavigationGesture from './components/OwnerNavigationGesture'
 import PRGo from './pages/PRGo'
 import AdminActividadUsuarios from './pages/AdminActividadUsuarios'

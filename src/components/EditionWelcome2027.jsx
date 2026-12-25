@@ -1,17 +1,15 @@
 import {useEffect,useRef,useState} from 'react'
 import {useLocation,useNavigate} from 'react-router-dom'
 import './edition-welcome-2027.css'
-import cover from '../assets/welcome/edition-2027.webp'
-import workshop from '../assets/workshop/skate-axle.webp'
 
 const editionKey=id=>'pr-edition-2027-welcome-v1:'+id
 const sessionSeen=new Set()
 const steps = [
- {eyebrow:'TEMPORADA 2027 · PUNTA ROLLERS',title:'Nos renovamos.',description:'Un espacio más tuyo, más fácil de explorar. Descubrí las novedades sin perder de vista lo que importa.',image:cover,action:'Descubrir las novedades'},
- {eyebrow:'01 · MI TALLER',title:'Tus ruedas, listas para rodar.',description:'Organizá las fechas de revisión y rotación, guardá tu historial y aprendé paso a paso con ejemplos visuales interactivos.',image:workshop,route:'/app/perfil#pr-taller',link:'Abrir mi Taller',action:'Siguiente'},
- {eyebrow:'02 · LA VUELTA',title:'Cada kilómetro suma.',description:'Seguí la energía colectiva, los objetivos y recompensas del grupo. Lo importante es avanzar juntos, no competir por un puesto.',route:'/ranking-semanal',link:'Ver La Vuelta',action:'Siguiente'},
- {eyebrow:'03 · PR GO',title:'Tres gimnasios. Una ciudad.',description:'Conocé los gimnasios y seguí los datos disponibles del piloto PR GO. La aplicación todavía está en etapa de pruebas.',route:'/app/pr-go?vista=lanzamiento',link:'Explorar PR GO',action:'Siguiente'},
- {eyebrow:'04 · TODO A MANO',title:'Tu día, en pocos toques.',description:'Abrí tu perfil rápido, consultá tu QR de clase y encontrá las herramientas de Mi PR. Las novedades quedan disponibles para volver a verlas.',route:'/app/mi-pr',link:'Abrir Mi PR',action:'Empezar a explorar'},
+ {eyebrow:'TEMPORADA 2027 · PUNTA ROLLERS',title:'Nos renovamos.',description:'Un espacio más tuyo, más fácil de explorar. Descubrí las novedades sin perder de vista lo que importa.',chapter:'2027',action:'Descubrir las novedades'},
+ {eyebrow:'01 · MI TALLER',title:'Tus ruedas, listas para rodar.',description:'Organizá las fechas de revisión y rotación, guardá tu historial y aprendé paso a paso con ejemplos visuales interactivos.',chapter:'TALLER',route:'/app/perfil#pr-taller',link:'Abrir mi Taller',action:'Siguiente'},
+ {eyebrow:'02 · LA VUELTA',title:'Cada kilómetro suma.',description:'Seguí la energía colectiva, los objetivos y recompensas del grupo. Lo importante es avanzar juntos, no competir por un puesto.',chapter:'LA VUELTA',route:'/ranking-semanal',link:'Ver La Vuelta',action:'Siguiente'},
+ {eyebrow:'03 · PR GO',title:'Tres gimnasios. Una ciudad.',description:'Conocé los gimnasios y seguí los datos disponibles del piloto PR GO. La aplicación todavía está en etapa de pruebas.',chapter:'PR GO',route:'/app/pr-go?vista=lanzamiento',link:'Explorar PR GO',action:'Siguiente'},
+ {eyebrow:'04 · TODO A MANO',title:'Tu día, en pocos toques.',description:'Abrí tu perfil rápido, consultá tu QR de clase y encontrá las herramientas de Mi PR. Las novedades quedan disponibles para volver a verlas.',chapter:'MI PR',route:'/app/mi-pr',link:'Abrir Mi PR',action:'Empezar a explorar'},
 ]
 function alreadySeen(id){try{return sessionSeen.has(id)||localStorage.getItem(editionKey(id))==='1'}catch{return sessionSeen.has(id)}}
 function remember(id){sessionSeen.add(id);try{localStorage.setItem(editionKey(id),'1')}catch{}}
@@ -48,9 +46,8 @@ export default function EditionWelcome2027({profileId,authId}){
  return <>
   {location.pathname==='/app/mi-pr'&&<div className="pr27-welcome-replay"><button type="button" onClick={replay}>✦ Qué hay de nuevo en 2027 <span aria-hidden="true">↗</span></button></div>}
   {open&&<dialog ref={ref} className="pr27-welcome" aria-labelledby="pr27-welcome-title" onCancel={e=>{e.preventDefault();close()}}>
-   <div className={'pr27-welcome-scene '+(item.image?'':'pr27-welcome-scene--gradient')}>
-    <img src={item.image||cover} alt="" aria-hidden="true"/>
-    <div className="pr27-welcome-shade"/>
+   <div className="pr27-welcome-scene">
+    <div className="pr27-welcome-art" aria-hidden="true"><img src="/avatar/v3/brand/pr-logo-official-v1.png" alt="" width="70" height="70"/><span>{item.chapter}</span></div>
     <div className="pr27-welcome-top"><span>PR / 2027</span><button type="button" onClick={()=>close()} aria-label="Omitir bienvenida" autoFocus>Omitir <span aria-hidden="true">×</span></button></div>
     <div className="pr27-welcome-count"><b>{String(step+1).padStart(2,'0')}</b> / {String(steps.length).padStart(2,'0')}</div>
    </div>
