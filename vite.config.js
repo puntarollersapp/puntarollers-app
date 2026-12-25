@@ -1,3 +1,4 @@
+import edition2027 from './scripts/postcss-edition-2027.mjs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from 'tailwindcss'
@@ -48,5 +49,5 @@ function rollerMapAssets() {
 
 export default defineConfig({
   plugins: [react(), rollerMapAssets()],
-  css: { postcss: { plugins: [tailwindcss(), autoprefixer(), scopedRollerMap] } }
+  css: { postcss: { plugins: [tailwindcss(), autoprefixer(), scopedRollerMap, edition2027()] } }
 })

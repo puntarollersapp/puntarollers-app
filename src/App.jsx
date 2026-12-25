@@ -2,6 +2,10 @@ import AdminClassGroups from './pages/AdminClassGroups'
 import SecretSanta from './pages/SecretSanta'
 import {PRUsageTracker} from './components/PRUsageAnalytics'
 import RouteSkeleton from './components/RouteSkeleton'
+import Edition2027Loading from './components/Edition2027Loading'
+import { PrGoLaunchOwnerProvider, usePrGoOwnerEdition } from './lib/prGoLaunchOwner'
+import { isEdition2027Route, isCachedOwnerCandidate, editionGate } from './lib/owner2027'
+import './styles/edition-2027.css'
 import PRGo from './pages/PRGo'
 import AdminActividadUsuarios from './pages/AdminActividadUsuarios'
 import ConversometroPage from './features/conversometro/ConversometroPage'
@@ -30,7 +34,7 @@ import RollerMap from './pages/RollerMap'
 import PRKidsClub from './pages/PRKidsClub'
 import AdminKidsSolicitudes from './pages/AdminKidsSolicitudes'
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom'
-import { lazy, Suspense, useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
 const Wrapped = lazy(() => import('./pages/Wrapped'))
 const Cartas = lazy(() => import('./pages/Cartas'))
 const AdminPRGoControl = lazy(() => import('./pages/AdminPRGoControl'))
@@ -81,22 +85,36 @@ function AppRoutes(){return <><ScrollToTop/><TransitionRouteGate><Routes><Route 
 const CHRISTMAS_INTRO_MS = 2300
 
 function EntryRoutes() {
-  const { pathname } = useLocation()
+  const { pathname,search,hash } = useLocation()
   const { loading } = useAuth()
+  const { status, retry } = usePrGoOwnerEdition()
+  const [cachedOwner] = useState(() => {try{return isCachedOwnerCandidate(window.localStorage)}catch{return false}})
+  const params = new URLSearchParams(search)
+  const classic = params.get('vista')==='clasica'
+  const editionRoute = isEdition2027Route(pathname)
+  const active = editionRoute && !classic && status==='allowed'
   const isEntry = pathname === '/' || pathname === '/login' || pathname === '/app' || pathname === '/app/perfil' || pathname === '/app/actividad'
-  // The minimum is per document entry, not per SPA route or saved tab session.
   const [holdIntro, setHoldIntro] = useState(() => isEntry)
   useEffect(() => {
     if (!holdIntro) return
-    if (!isEntry) {
-      setHoldIntro(false)
-      return
-    }
+    if (!isEntry) { setHoldIntro(false); return }
     const timer = window.setTimeout(() => setHoldIntro(false), CHRISTMAS_INTRO_MS)
     return () => window.clearTimeout(timer)
   }, [holdIntro, isEntry])
-
-  return isEntry && (loading || holdIntro) ? <LoadingScreen /> : <AppRoutes />
+  useLayoutEffect(() => {
+    const root=document.documentElement
+    root.classList.toggle('pr-edition-2027',active)
+    if(active) root.dataset.prEditionScope = pathname==='/pr-awards'?'awards':pathname==='/app/pr-go'?'game':'platform'
+    else delete root.dataset.prEditionScope
+    return ()=>{root.classList.remove('pr-edition-2027');delete root.dataset.prEditionScope}
+  },[active,pathname])
+  const gate=editionGate({editionRoute,classic,loading,cachedOwner,status})
+  if(gate==='checking') return <Edition2027Loading/>
+  if(gate==='unavailable'){
+    params.set('vista','clasica')
+    return <Edition2027Loading unavailable onRetry={retry} classicHref={pathname+'?'+params+hash}/>
+  }
+  return !active && isEntry && (loading || holdIntro) ? <LoadingScreen /> : <AppRoutes />
 }
 
 export default function App() {
@@ -105,6 +123,6 @@ export default function App() {
     document.documentElement.classList.toggle('pr-rollerween', active)
     return () => document.documentElement.classList.remove('pr-rollerween')
   }, [])
-  return <AuthProvider><PRUsageTracker /><EntryRoutes /></AuthProvider>
+  return <AuthProvider><PrGoLaunchOwnerProvider><PRUsageTracker /><EntryRoutes /></PrGoLaunchOwnerProvider></AuthProvider>
 }
 
