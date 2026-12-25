@@ -23,7 +23,7 @@ console.log('RollerFeed identity wiring checks passed. Live permissions still re
 for (const legacySurface of [activity,read('src/pages/Profile2026.jsx'),read('src/pages/FriendProfile.jsx')]) {
   assert.doesNotMatch(legacySurface,/RollerClipsPreview|RollerClipsButton|rc-community-launch/,'Do not mount RClips on the current platform')
 }
-assert.match(activity,/summerOwner\s*&&\s*summerParams\.get\('vista'\)\s*===\s*'verano-2027'/)
+assert.match(activity,/isOwner2027Layout\(summerOwner, summerParams\)/)
 assert.match(read('src/components/RollerFeedSummer2027.jsx'),/clipsOnPhone&&<><RollerClipsPreview/)
 assert.match(read('src/components/profile/ProfileSummer2027.jsx'),/view==='RClips'&&clipsOnPhone/)
 console.log('RClips 2027 preview isolation checks passed.')

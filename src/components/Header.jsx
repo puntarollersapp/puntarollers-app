@@ -15,9 +15,10 @@ function RollerFeedIcon() {
   return <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round"><path d="M4.5 14.8h9.7a4 4 0 0 0 4-4V8.5"/><path d="m7 12 3.3-3.3 2.5 2.5 4.6-4.6"/><path d="M4.5 14.8h-1.5"/><circle cx="7" cy="18.5" r="1.55"/><circle cx="13.5" cy="18.5" r="1.55"/></svg>
 }
 
-export default function Header({ title, showBack = false, onBack }) {
+export default function Header({ title, showBack = false, onBack, summer2027 = false }) {
   const { user, logout } = useAuth()
-  const christmasNav = useDecemberNavigation(user?.id==='admin-claudio'&&user?.role==='admin')
+  const decemberNav = useDecemberNavigation(user?.id==='admin-claudio'&&user?.role==='admin')
+  const christmasNav = decemberNav && !summer2027
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [familyProfile, setFamilyProfile] = useState(null)

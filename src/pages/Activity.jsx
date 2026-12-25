@@ -1,6 +1,7 @@
 import HolidaySnowGlobe from '../components/HolidaySnowGlobe'
 import { Link, useSearchParams } from 'react-router-dom'
 import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
+import { isOwner2027Layout } from '../lib/owner2027.js'
 import RollerFeedSummer2027 from '../components/RollerFeedSummer2027'
 import ProfileAccessory from '../components/ProfileAccessory'
 import {SocialLaunchButton,useSocialStatus} from '../components/community/PRSocial2'
@@ -606,7 +607,7 @@ export default function Activity() {
   const { user } = useAuth()
   const [summerParams] = useSearchParams()
   const summerOwner = usePrGoLaunchOwner(user, true)
-  const summerView = summerOwner && summerParams.get('vista') === 'verano-2027'
+  const summerView = isOwner2027Layout(summerOwner, summerParams)
   const socialVisualStatus=useSocialStatus()
   // Owner preview now; permanent public layout from Dec 1, Uruguay time.
   const [feedReleased,setFeedReleased]=useState(()=>Date.now()>=DECEMBER_NAV_START)
@@ -1177,7 +1178,7 @@ export default function Activity() {
   if (summerView) {
     const own = findProfile(profilesByAnyId, profileId)
     const tracks = feedItems.filter(item => item.type === 'Entrenamiento').slice(0, 12)
-    return <AppLayout title="RollerFeed 2027"><RollerFeedSummer2027 officialClips={summerOwner} socialEnabled={socialVisualStatus?.enabled} avatar={getProfilePhoto(own || {})} birthdays={todaysBirthdays} upcoming={upcomingBirthdays} renderBirthday={item=><><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></>} posts={socialPosts} albums={shifterAlbums} tracks={tracks} renderTrack={item=><SummerTrackCard item={item} commentSlot={<RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/>} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/>} formatDistance={formatDistance} formatDuration={formatDuration}/>{reactionModalItem&&<ReactionsModal item={reactionModalItem} reactions={getItemReactions(reactionModalItem)} profilesByAnyId={profilesByAnyId} onClose={()=>setReactionModalItem(null)}/>}</AppLayout>
+    return <AppLayout title="RollerFeed 2027"><RollerFeedSummer2027 officialClips={summerOwner} socialEnabled={socialVisualStatus?.enabled&&!socialVisualStatus?.preview} avatar={getProfilePhoto(own || {})} birthdays={todaysBirthdays} upcoming={upcomingBirthdays} renderBirthday={item=><><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></>} posts={socialPosts} albums={shifterAlbums} tracks={tracks} renderTrack={item=><SummerTrackCard item={item} commentSlot={<RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/>} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/>} formatDistance={formatDistance} formatDuration={formatDuration}/>{reactionModalItem&&<ReactionsModal item={reactionModalItem} reactions={getItemReactions(reactionModalItem)} profilesByAnyId={profilesByAnyId} onClose={()=>setReactionModalItem(null)}/>}</AppLayout>
   }
 
   const emptyState =
@@ -1187,7 +1188,7 @@ export default function Activity() {
     <AppLayout title="RollerFeed ⚡️">
       <div className={"pr-page pr-desktop-feed space-y-5 animate-page-enter "+(socialVisualStatus?.enabled?"pr-social-first":"")+(feedDecember?" rf-december-layout":"")}>
         <div className="rf-feed-opening">
-        {summerOwner&&<Link className="inline-flex min-h-10 items-center rounded-xl border border-[#7fffd4]/50 bg-[#191970] px-3 text-xs font-bold text-[#7fffd4]" to="/app/actividad?vista=verano-2027">Abrir vista privada · RollerFeed 2027 ↗</Link>}
+        {summerOwner&&<Link className="inline-flex min-h-10 items-center rounded-xl border border-[#7fffd4]/50 bg-[#191970] px-3 text-xs font-bold text-[#7fffd4]" to="/app/actividad">Volver a RollerFeed 2027 ↗</Link>}
         <section className="rf-hero relative overflow-hidden rounded-[30px] border border-[#FF0055]/25 bg-[#0D0303] px-5 py-6 text-center shadow-[0_22px_60px_rgba(0,0,0,.48)] sm:p-7">
           <RollerFeedNotifications />
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(255,0,85,.08),transparent_65%),radial-gradient(ellipse_at_50%_100%,rgba(187,255,31,.035),transparent_55%)]" />

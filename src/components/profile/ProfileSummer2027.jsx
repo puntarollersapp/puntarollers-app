@@ -1,4 +1,5 @@
 import RollerClipsPreview from '../RollerClipsPreview'
+import { SocialProfileGallery, useSocialStatus } from '../community/PRSocial2'
 import {isRollerClipsPhone} from '../../lib/rollerClipsDevice'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -114,11 +115,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
   }, [workshopJump])
   const wheelNotice=workshop.due?<button className="pr-wheelReminder" type="button" onClick={()=>{setView('Muro');setWorkshopJump(value=>value+1)}}>Te toca revisar tus ruedas <span aria-hidden="true">↗</span></button>:null
   const pilot=useProfilePilot(authId)
-  const [draft, setDraft] = useState('')
-  const [feeling, setFeeling] = useState('')
-  const [example, setExample] = useState(null)
-  const [liked, setLiked] = useState(false)
-  const [composing, setComposing] = useState(false)
+  const socialStatus = useSocialStatus()
   const photo = useRef(null)
   const name = [profile.nombre, profile.apellido].filter(Boolean).join(' ') || 'Mi perfil'
   const initials = name.split(/\s+/).slice(0, 2).map(word => word[0]).join('')
@@ -130,8 +127,8 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
   const picture = profile.foto || ''
   const cover = profile.banner || ''
   return <div className="pr-summer27">
-    <div className="pr-summer27-toolbar"><span><i/> VISTA PRIVADA</span><Link to="/app/perfil">Perfil actual <span aria-hidden="true">↗</span></Link></div>
-    <PilotFrame authId={authId} setFrame={pilot.setFrame}/><header className="pr-summer27-hero"><Link className="pr-summer27-editOverlay" to="/app/perfil?vista=verano-2027&editar=1"><Icon name="edit"/>Editar perfil</Link>
+    <div className="pr-summer27-toolbar"><span><i/> TEMPORADA 2027</span><Link to="/app/perfil?vista=clasica">Versión anterior <span aria-hidden="true">↗</span></Link></div>
+    <PilotFrame authId={authId} setFrame={pilot.setFrame}/><header className="pr-summer27-hero"><Link className="pr-summer27-editOverlay" to="/app/perfil?editar=1"><Icon name="edit"/>Editar perfil</Link>
       <div className="pr-summer27-cover">{cover && <img src={cover} alt="Tu portada"/>}<div className="pr-summer27-coverTint"/>
         <div className="pr-summer27-light" aria-hidden="true"/><div className="pr-summer27-coverGrain" aria-hidden="true"/><div className="pr-summer27-sweep" aria-hidden="true"/><div className="pr-summer27-seasonOverlay" aria-hidden="true">2027</div>
         <div className="pr-summer27-edition"><Icon name="wave"/><span>PUNTA ROLLERS<small>VERANO · PUNTA DEL ESTE</small></span></div>
@@ -151,14 +148,11 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
       <div className="pr-summer27-main">
         {view === 'Muro' ? <>
           <section className="pr-summer27-wall">
-            <div className="pr-summer27-sectionTop"><h2>Mi muro</h2><span>PRUEBA · SIN PUBLICAR</span></div><p className="pr-summer27-wallIntro">Contá cómo te sentís o compartí algo de tu día. Tus publicaciones se podrán ver dentro de la comunidad de patinadores de PR.</p>
-            {!composing ? <button type="button" className="pr-summer27-openComposer" onClick={() => setComposing(true)}>{picture ? <img src={picture} alt=""/> : <Icon name="wall"/>}<span>Escribí una publicación</span><b aria-hidden="true">+</b></button> :
-              <form className="pr-summer27-form" onSubmit={event => {event.preventDefault(); if (!draft.trim()) return; setExample({ text: draft.trim(), feeling }); setDraft(''); setFeeling(''); setLiked(false); setComposing(false)}}>
-                <textarea autoFocus aria-label="Tu publicación" maxLength={500} rows={3} value={draft} onChange={event => setDraft(event.target.value)} placeholder="Escribí acá…"/>
-                <div className="pr-summer27-composeActions"><label>Me siento… <select value={feeling} onChange={event => setFeeling(event.target.value)}><option value="">Opcional</option><option>Con energía ⚡</option><option>Feliz 😊</option><option>Orgulloso/a ✨</option><option>Con ganas de rodar 🛼</option></select></label><button type="button" className="pr-summer27-outline" onClick={() => setComposing(false)}>Cerrar</button><button type="submit" disabled={!draft.trim()}>Ver en mi muro</button></div>
-              </form>}
+            <div className="pr-summer27-sectionTop"><h2>Mi muro</h2><span>COMUNIDAD PR</span></div>
+            <p className="pr-summer27-wallIntro">Compartí tus momentos con la comunidad de patinadores de Punta Rollers.</p>
+            {socialStatus?.enabled && !socialStatus.preview ? <button type="button" className="pr-summer27-openComposer" onClick={()=>window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind:'post',feedTheme:'summer'}}))}>{picture ? <img src={picture} alt=""/> : <Icon name="wall"/>}<span>Escribí una publicación</span><b aria-hidden="true">+</b></button> : <Link className="pr-summer27-textlink" to="/app/actividad">Crear publicación en RollerFeed ↗</Link>}
           </section>
-          {example && <article className="pr-summer27-post" aria-live="polite"><p className="pr-summer27-kicker">VISTA PREVIA</p><h3>{name}</h3>{example.feeling && <p>Se siente {example.feeling}</p>}<p className="pr-summer27-postText">{example.text}</p><button type="button" className="pr-summer27-outline" aria-pressed={liked} onClick={() => setLiked(value => !value)}>{liked ? '♥ Te gusta' : '♡ Me gusta'}</button></article>}
+          <SocialProfileGallery/>
           <WheelWorkshop workshop={workshop} blockRef={workshopBlock}/>
         </> : view==='RClips'&&clipsOnPhone?<><RollerClipsPreview surface="profile" shared target={profile.id} official={profile.id==='admin-claudio'}/>{profile.id==='admin-claudio'&&<details className="rc-private-gallery"><summary>Mis clips de prueba · solo yo</summary><RollerClipsPreview surface="profile" name={name}/></details>}</>:view==='Rendimiento'?<RecentPerformance recent={recent} stats={stats}/>:view==='Historial'?<SummerHistory/>:<>{wheelNotice}<SummerNotices profileId={profile.id}/></>}
       </div>

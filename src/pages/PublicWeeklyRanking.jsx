@@ -1,5 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
+import { isOwner2027Layout } from '../lib/owner2027.js'
 import PublicLayout from '../layouts/PublicLayout'
 import AppLayout from '../layouts/AppLayout'
 import { useAuth } from '../lib/auth'
@@ -324,34 +326,12 @@ export default function PublicWeeklyRanking() {
   useEffect(()=>{const update=()=>setRangeDay(montevideoToday().date);const timer=setInterval(update,30000);window.addEventListener('focus',update);return()=>{clearInterval(timer);window.removeEventListener('focus',update)}},[])
   const ranges = useMemo(() => dateRanges(), [rangeDay])
   const [params, setParams] = useSearchParams()
-  const isPreviewOwner = user?.id === 'admin-claudio' && user?.role === 'admin'
-  const [previewAccess, setPreviewAccess] = useState(null)
-  useEffect(() => {
-    if (!isPreviewOwner || !user?.authUserId) return
-    const controller = new AbortController()
-    async function verify() {
-      try {
-        const { data } = await supabase.auth.getSession()
-        const session = data?.session
-        if (controller.signal.aborted || session?.user?.id !== user.authUserId) return
-        const response = await fetch('/api/la-vuelta-preview', {
-          headers: { Authorization: `Bearer ${session.access_token}` }, cache: 'no-store', signal: controller.signal,
-        })
-        const result = response.ok ? await response.json() : null
-        if (!controller.signal.aborted) setPreviewAccess(result?.allowed === true ? user.authUserId : null)
-      } catch {
-        if (!controller.signal.aborted) setPreviewAccess(null)
-      }
-    }
-    verify()
-    return () => { controller.abort(); setPreviewAccess(null) }
-  }, [isPreviewOwner, user?.authUserId])
-  const showPreviewButton = isPreviewOwner && Boolean(previewAccess) && previewAccess === user?.authUserId
-  const showingPreview = showPreviewButton && params.get('vista') === 'la-vuelta'
+  const showPreviewButton = usePrGoLaunchOwner(user,true)
+  const showingPreview = isOwner2027Layout(showPreviewButton,params)
   function toggleVuelta(open) {
     const next = new URLSearchParams(params)
-    if (open) next.set('vista', 'la-vuelta')
-    else next.delete('vista')
+    if (open) next.delete('vista')
+    else next.set('vista', 'clasica')
     setParams(next)
   }
   const requested = params.get('period')
@@ -370,7 +350,7 @@ export default function PublicWeeklyRanking() {
   const [novemberResult,setNovemberResult]=useState(null)
   function changePeriod(next) {
     setPeriod(next)
-    setParams({ period: next })
+    setParams(previous=>{const changed=new URLSearchParams(previous);changed.set('period',next);return changed})
   }
 
   useEffect(() => {
@@ -503,8 +483,8 @@ export default function PublicWeeklyRanking() {
     <Shell>
       <div className="pr-ranking-workspace mx-auto w-full max-w-4xl px-4 pb-28 pt-6 text-[#f3f1e9]">
         {showPreviewButton && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200/25 bg-teal-950 px-4 py-3 text-sm text-teal-100">
-          <div><strong>Solo vos · Vista privada</strong><p className="mt-0.5 text-xs">El ranking actual sigue visible para el resto.</p></div>
-          <button type="button" onClick={() => toggleVuelta(!showingPreview)} className="min-h-11 rounded-xl bg-teal-200 px-4 font-black text-teal-950">{showingPreview ? 'Volver al ranking actual' : 'Probar La Vuelta'}</button>
+          <div><strong>La Vuelta · Comunidad PR</strong><p className="mt-0.5 text-xs">Kilómetros registrados del mes en curso.</p></div>
+          <button type="button" onClick={() => toggleVuelta(!showingPreview)} className="min-h-11 rounded-xl bg-teal-200 px-4 font-black text-teal-950">{showingPreview ? 'Ver ranking anterior' : 'Volver a La Vuelta'}</button>
         </div>}
         {showingPreview ? <Suspense fallback={<p className="p-4">Cargando La Vuelta…</p>}><LaVueltaPreview participants={rankingRows.month} liveReady={!loading && !message} viewer={{name:profileName(previewViewerProfile),photo:profilePhoto(previewViewerProfile)||profilePhoto(user)}} /></Suspense> : <>
         <section className="relative isolate overflow-hidden rounded-[30px] border border-[#c9fb60]/20 bg-[#111419] px-5 pb-6 pt-7 shadow-[0_25px_80px_rgba(0,0,0,.38)] sm:px-8 sm:py-9">

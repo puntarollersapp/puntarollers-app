@@ -10,11 +10,6 @@ import {SocialComposer} from './community/SocialComposer'
 import {SocialDaily} from './community/PRSocial2'
 import './rollerfeed-summer-2027.css'
 
-const demoSignals=[
- ['Azul','Claudinio','está conquistando una zona','blue'],
- ['Verde','Patinador de ejemplo','está explorando en PR GO','green'],
- ['Rosado','Patinadora de ejemplo','está conquistando una zona','pink'],
-]
 const initial=name=>(name||'PR').trim().split(/\s+/).slice(0,2).map(part=>part[0]).join('')
 function Pulse({name='wave'}){
  const shapes={wave:'M1 21h15l5-10 8 20 9-24 7 14h22',chat:'M10 7h43a7 7 0 0 1 7 7v9a7 7 0 0 1-7 7H27l-11 7v-7h-6a7 7 0 0 1-7-7v-9a7 7 0 0 1 7-7ZM19 19h4m8 0h4m8 0h4',flag:'M15 36V6m0 3h35l-7 9 7 9H15'}
@@ -77,24 +72,6 @@ function BirthdayStage({birthdays,upcoming,renderBirthday}){
  </section>
  {birthdays.length>0&&renderBirthday&&<details className="rf27-party-greetings"><summary>Dejar un saludo</summary>{birthdays.map(person=><div key={person.id}>{renderBirthday(person)}</div>)}</details>}
  </>
-}
-function DemoSignals(){
- const rail=useRef(null)
- function step(dir){
-  const el=rail.current
-  if(el)el.scrollBy({left:dir*el.clientWidth,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})
- }
- return <section className="rf27-signal" aria-label="Demostración de PR GO en vivo">
-  <div className="rf27-signal-head"><span className="rf27-live-dot"/><strong>PR GO · EN JUEGO</strong><span className="rf27-demo">SIMULACIÓN</span><div><button type="button" aria-label="Señal anterior" onClick={()=>step(-1)}>‹</button><button type="button" aria-label="Señal siguiente" onClick={()=>step(1)}>›</button></div></div>
-  <div className="rf27-signal-rail" ref={rail} tabIndex={0}>{demoSignals.map(([team,name,action,tone])=><div key={team} data-team={tone}><i aria-hidden="true"/><p><strong>{name} · Equipo {team}</strong><br/>{action}</p><Pulse/></div>)}</div>
- </section>
-}
-function DemoPosts(){
- const [joined,setJoined]=useState(false)
- return <section className="rf27-demos" aria-label="Ejemplos de publicaciones futuras">
-  <article className="rf27-conquest"><Pulse name="flag"/><div><span className="rf27-demo">EJEMPLO · NO ES UNA CONQUISTA REAL</span><h3>Claudinio conquistó Los Dedos</h3><p>Equipo Azul · Así aparecería una conquista confirmada.</p></div></article>
-  <article className="rf27-invite"><div><span className="rf27-demo">EJEMPLO · INVITACIÓN</span><h3>¿Nos juntamos a rodar?</h3></div><button type="button" aria-pressed={joined} onClick={()=>setJoined(v=>!v)}>{joined?'✓ Me sumé':'Me sumo'}</button></article>
- </section>
 }
 function TrackRail({entries,renderTrack}){
  const {rail,position,step,onScroll}=useHorizontalRail(entries.length)
@@ -203,7 +180,7 @@ export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, 
  </div>
  return <div className="pr-page rf27 rf27-first-post rf27-editorial rf27-together" ref={feed}>
   <FeedProgress feed={feed}/>
-  <div className="rf27-private"><span>VISTA PRIVADA · 2027</span><Link to="/app/actividad">Volver al feed actual ↗</Link></div>
+  <div className="rf27-private"><span>TEMPORADA 2027</span><Link to="/app/actividad?vista=clasica">Versión anterior ↗</Link></div>
   <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>La pista sigue acá.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
   <RollerFeedOnline summer/>
   {clipsOnPhone&&<><RollerClipsPreview/><RollerClipsPreview shared official={officialClips}/></>}
@@ -212,9 +189,5 @@ export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, 
   <SocialDaily featuredOnly/>
   {legacy&&<LegacyCreate onClose={()=>setLegacy(false)}/>}
 
-  <aside className="rf27-extra">
-   <DemoSignals/>
-   <DemoPosts/>
-  </aside>
  </div>
 }

@@ -78,44 +78,27 @@ function VueltaMap({ km }) {
 }
 
 
-const DEMO = [
-  ['Ari',21],['Belén',17],['Cami',12],['Dani',11],['Emi',22],['Fran',16],['Gabi',14],['Juli',5],['Leo',18],
-  ['Lu',15],['Mati',14],['Mica',8],['Nico',20],['Paz',6],['Romi',12],['Santi',24],['Sofi',9],['Vale',4],
-]
-const DEMO_TOTAL = DEMO.reduce((sum,[,km])=>sum+km,0)
-
 export default function LaVueltaPreview({ participants = [], liveReady = false, viewer }) {
-  const [mode,setMode] = useState('demo')
-  const [extra,setExtra] = useState(0)
-  const isDemo = mode === 'demo' || !liveReady
-  const roster = useMemo(()=>(isDemo
-    ? DEMO.map(([name,km],i)=>({alumnoId:'demo-'+i,name,km:km+(i===0?extra:0)}))
-    : participants.filter(row=>Number.isFinite(Number(row.km)) && Number(row.km)>0).slice()
-  ).sort((a,b)=>String(a.name).localeCompare(String(b.name),'es-UY')), [participants,isDemo,extra])
+  const roster = useMemo(()=>liveReady
+    ? participants.filter(row=>Number.isFinite(Number(row.km)) && Number(row.km)>0).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'es-UY'))
+    : [],[participants,liveReady])
   const km = roster.reduce((sum,row)=>sum+Number(row.km),0)
   return <div className="vuelta">
     <header className="vuelta-hero">
       <span className="vuelta-kicker">PUNTA ROLLERS / DESAFÍO COLECTIVO</span>
       <h1>La Vuelta<span>.</span></h1>
-      <p>Cada salida nos lleva más lejos.</p><span className="vuelta-tag">Edición de enero · Punta Rollers</span>
+      <p>Cada salida nos lleva más lejos.</p><span className="vuelta-tag">Mes en curso · Punta Rollers</span>
     </header>
-    <div className="vuelta-tools" aria-label="Modo de vista previa">
-      <button type="button" aria-pressed={isDemo} onClick={()=>setMode('demo')}>Simulación de enero</button>
-      <button type="button" aria-pressed={!isDemo} disabled={!liveReady} onClick={()=>setMode('live')}>Probar con el mes en curso</button>
-    </div>
-    <p className="vuelta-notice">{isDemo ? 'Datos de ejemplo · No suma kilómetros reales.' : 'Ensayo con los datos del ranking de este mes · No cuenta para enero.'}</p>
-    <VueltaMap km={km}/>
-    <VueltaGuide/>
-    <VueltaCommunity key={isDemo?'demo':'live'} roster={roster} km={km} goal={GOAL} isDemo={isDemo} countGoal={COMMUNITY_GOAL}>
-      {isDemo && <div className="vuelta-demo-actions">
-        <button type="button" disabled={km>=GOAL} onClick={()=>setExtra(v=>Math.min(v+4,GOAL-DEMO_TOTAL))}>Simular salida de +4 km</button>
-        {extra>0 && <button type="button" onClick={()=>setExtra(0)}>Reiniciar</button>}
-      </div>}
-    </VueltaCommunity>
-    <VueltaCuriosities km={km} viewer={viewer}/>
-    <VueltaRewardLine km={km} milestones={MILESTONES} people={roster.length} countGoal={COMMUNITY_GOAL}/>
+    {!liveReady ? <p className="vuelta-notice" role="status">Esperando los kilómetros confirmados del mes. No mostramos datos de ejemplo.</p> : <>
+      <p className="vuelta-notice">Kilómetros reales del mes en curso · La edición de enero todavía no comenzó.</p>
+      <VueltaMap km={km}/>
+      <VueltaGuide/>
+      <VueltaCommunity roster={roster} km={km} goal={GOAL} isDemo={false} countGoal={COMMUNITY_GOAL}/>
+      <VueltaCuriosities km={km} viewer={viewer}/>
+      <VueltaRewardLine km={km} milestones={MILESTONES} people={roster.length} countGoal={COMMUNITY_GOAL}/>
+    </>}
     <VueltaHistory/>
-    <VueltaGyms key={isDemo ? 'demo-gym' : 'live-gym'} isDemo={isDemo}/>
+    <VueltaGyms isDemo={false}/>
   </div>
 }
 

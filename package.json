@@ -13,7 +13,7 @@
     "check:admin-routes": "node scripts/check-admin-routes.mjs",
     "check:wrapped": "node scripts/check-wrapped.mjs",
     "check:collectibles-art": "node scripts/check-collectibles-art.mjs",
-    "prebuild": "npm run check:admin-routes && npm run check:wrapped && npm run check:collectibles-art && npm run check:rollerfeed && npm run check:live-presence && npm run check:pr-check && node --test scripts/check-duo-sync.mjs",
+    "prebuild": "npm run check:admin-routes && npm run check:wrapped && npm run check:collectibles-art && npm run check:rollerfeed && node --test scripts/check-owner-2027.mjs scripts/check-pr-go-launch-owner.mjs && npm run check:live-presence && npm run check:pr-check && node --test scripts/check-duo-sync.mjs",
     "check:rollerfeed": "node scripts/check-rollerfeed.mjs",
     "check:live-presence": "node --test scripts/check-live-presence.mjs",
     "check:pr-check": "node --test scripts/check-pr-check-fixed-qr.mjs scripts/check-pr-check-reader.mjs scripts/check-pr-check-feedback.mjs"
