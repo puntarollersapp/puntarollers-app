@@ -1,3 +1,4 @@
+import { useEditionBrand } from './EditionBrand'
 import ProfileAccessory from './ProfileAccessory'
 import {useEffect,useRef,useState} from 'react'
 import {useNavigate} from 'react-router-dom'
@@ -9,22 +10,22 @@ function DeviceIcon({mobile=false}){
  return <svg aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">{mobile?<><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></>:<><rect x="3" y="3" width="18" height="13" rx="2"/><path d="M12 16v5m-4 0h8"/></>}</svg>
 }
 function NextIntro({onClose}){
- const ref=useRef(null),{desktop,available,toggle}=useDesktopEdition()
+ const brand=useEditionBrand(); const ref=useRef(null),{desktop,available,toggle}=useDesktopEdition()
  useEffect(()=>{const node=ref.current;if(!node)return;node.showModal();return()=>{if(node.open)node.close()}},[])
  return <dialog ref={ref} onCancel={onClose} onClose={onClose} onClick={e=>{if(e.target===e.currentTarget)onClose()}} className="m-auto w-[calc(100%_-_32px)] max-w-[470px] max-h-[85dvh] overflow-y-auto rounded-[28px] border border-amber-300/30 bg-[#16151d] p-0 text-white shadow-2xl backdrop:bg-black/75">
   <div className="relative p-6 sm:p-8">
-   <button autoFocus type="button" aria-label="Cerrar presentación PR NEXT" onClick={onClose} className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-white/5 text-lg focus-visible:outline focus-visible:outline-2">×</button>
+   <button autoFocus type="button" aria-label={"Cerrar presentación "+brand} onClick={onClose} className="absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-white/5 text-lg focus-visible:outline focus-visible:outline-2">×</button>
    <div className="mb-5 grid h-14 w-14 place-items-center rounded-2xl border border-amber-300/40 bg-amber-300/10 text-amber-200"><svg aria-hidden="true" viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4m-5 0h10M7 10h10"/></svg></div>
-   <p className="text-[11px] font-bold uppercase tracking-[.2em] text-amber-200">PR NEXT · DESKTOP EDITION</p>
+   <p className="text-[11px] font-bold uppercase tracking-[.2em] text-amber-200">{brand} · DESKTOP EDITION</p>
    <h2 className="mt-2 font-display text-3xl leading-tight">Tu experiencia PR, llevada al siguiente nivel<span className="text-[#ff0055]">.</span></h2>
    <p className="mt-4 text-sm leading-6 text-white/75">Descubrí una nueva manera de vivir Punta Rollers desde tu computadora. Más espacio, nuevas composiciones y todo tu ecosistema deportivo en una experiencia diseñada especialmente para escritorio.</p>
-   {desktop?<p className="mt-5 rounded-xl bg-amber-300/10 p-3 text-sm font-bold text-amber-100">Ya estás viviendo la experiencia PR NEXT.</p>:available?<button type="button" className="mt-5 min-h-11 w-full rounded-xl bg-amber-200 px-4 font-bold text-[#17151a]" onClick={()=>{toggle();onClose()}}>Descubrir PR NEXT</button>:<p className="mt-5 rounded-xl bg-white/5 p-3 text-sm text-amber-100">Ingresá a www.puntarollers.com desde tu computadora y descubrí una nueva experiencia. Si ya estás en una computadora, ampliá la ventana.</p>}
+   {desktop?<p className="mt-5 rounded-xl bg-amber-300/10 p-3 text-sm font-bold text-amber-100">Ya estás viviendo la experiencia {brand}.</p>:available?<button type="button" className="mt-5 min-h-11 w-full rounded-xl bg-amber-200 px-4 font-bold text-[#17151a]" onClick={()=>{toggle();onClose()}}>Descubrir {brand}</button>:<p className="mt-5 rounded-xl bg-white/5 p-3 text-sm text-amber-100">Ingresá a www.puntarollers.com desde tu computadora y descubrí una nueva experiencia. Si ya estás en una computadora, ampliá la ventana.</p>}
   </div>
  </dialog>
 }
 
 export default function RollerFeedOnline({summer=false}={}){
- const {desktop}=useDesktopEdition()
+ const brand=useEditionBrand(); const {desktop}=useDesktopEdition()
  const [people,setPeople]=useState([]),[failed,setFailed]=useState(false),[loading,setLoading]=useState(true),[canScroll,setCanScroll]=useState(false),[intro,setIntro]=useState(false),navigate=useNavigate(),rail=useRef(null)
  useEffect(()=>{let active=true,inFlight=false,pending=false,useV2=LIVE_PRESENCE_ENABLED
  async function load(){
@@ -66,14 +67,14 @@ export default function RollerFeedOnline({summer=false}={}){
  <span className={'w-full truncate font-semibold text-white/85 '+(summer||desktop?'text-xs':'text-[10px]')}>{p.nombre||name}</span>
  </button>
  {!summer&&LIVE_PRESENCE_ENABLED&&!failed&&!modes.length&&<span className="text-[9px] leading-tight text-white/35">Sin registrar</span>}
- {!summer&&modes.map(mode=>mode==='pr_next'?<button key={mode} type="button" onClick={()=>setIntro(true)} aria-label={'Descubrir PR NEXT Desktop Edition · '+name} className="flex w-full min-w-0 flex-col items-center rounded-lg border border-amber-300/45 bg-gradient-to-br from-amber-300/15 to-black/20 px-1 py-1.5 text-amber-200 shadow-[0_0_12px_#e7be4920] transition hover:border-amber-200 focus-visible:outline focus-visible:outline-2"><DeviceIcon/>{!p.is_online&&<span className="text-[9px] leading-tight text-white/65">Última de hoy</span>}<span className="text-[10px] font-black tracking-wide">PR NEXT</span><span className="text-[9px] leading-tight">Desktop Edition</span></button>:<span key={mode} className="flex flex-col items-center gap-0.5 text-[10px] leading-tight text-white/65"><DeviceIcon mobile={mode==='mobile'}/>{!p.is_online&&<span className="text-[9px]">Última de hoy</span>}{mode==='mobile'?'Celular':'Computadora'}</span>)}
+ {!summer&&modes.map(mode=>mode==='pr_next'?<button key={mode} type="button" onClick={()=>setIntro(true)} aria-label={'Descubrir '+brand+' Desktop Edition · '+name} className="flex w-full min-w-0 flex-col items-center rounded-lg border border-amber-300/45 bg-gradient-to-br from-amber-300/15 to-black/20 px-1 py-1.5 text-amber-200 shadow-[0_0_12px_#e7be4920] transition hover:border-amber-200 focus-visible:outline focus-visible:outline-2"><DeviceIcon/>{!p.is_online&&<span className="text-[9px] leading-tight text-white/65">Última de hoy</span>}<span className="text-[10px] font-black tracking-wide">{brand}</span><span className="text-[9px] leading-tight">Desktop Edition</span></button>:<span key={mode} className="flex flex-col items-center gap-0.5 text-[10px] leading-tight text-white/65"><DeviceIcon mobile={mode==='mobile'}/>{!p.is_online&&<span className="text-[9px]">Última de hoy</span>}{mode==='mobile'?'Celular':'Computadora'}</span>)}
  </div>
  })}
  </div>
  {canScroll&&<button type="button" aria-label="Ver más perfiles" onClick={()=>{const el=rail.current;if(!el)return;el.scrollTo({left:el.scrollLeft+el.clientWidth>=el.scrollWidth-4?0:el.scrollLeft+el.clientWidth*.8,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}} className="absolute right-0 top-2 grid h-7 w-7 place-items-center rounded-full border border-white/20 bg-[#242b32]/95 text-sm font-bold text-white shadow-lg">›</button>}
  </div>:<p className="mt-2 text-[11px] text-white/50">{loading?'Cargando perfiles…':failed?'No se pudo actualizar la actividad.':'Todavía no hay perfiles activos hoy.'}</p>}
  {!summer&&<div className="rf-presence-legend mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-white/65"><span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#bbff1f]"/>{failed||loading?'—':online} en línea ahora</span><span className="flex items-center gap-1"><span className="h-1.5 w-1.5 rounded-full bg-[#55d5ff]"/>{failed||loading?'—':people.length-online} estuvieron en línea</span>{failed&&people.length>0&&<span>No se pudo actualizar</span>}</div>}
- {!summer&&LIVE_PRESENCE_ENABLED&&<p className="mt-2 text-[10px] text-white/50">¡PR NEXT ya está acá! 🖥️ Probá la nueva versión de Punta Rollers desde tu computadora.</p>}
+ {!summer&&LIVE_PRESENCE_ENABLED&&<p className="mt-2 text-[10px] text-white/50">¡{brand} ya está acá! 🖥️ Probá la nueva versión de Punta Rollers desde tu computadora.</p>}
  {intro&&<NextIntro onClose={()=>setIntro(false)}/>}
  </section>
 }

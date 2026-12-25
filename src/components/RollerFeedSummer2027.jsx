@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react'
-import {Link} from 'react-router-dom'
+import {Link,useSearchParams} from 'react-router-dom'
 import {supabase} from '../lib/supabase'
 import RollerFeedOnline from './RollerFeedOnline'
 import RollerFeedNotifications from './RollerFeedNotifications'
@@ -159,14 +159,26 @@ function LegacyCreate({onClose}){
    <div className="rf27-legacy-inner"><SocialComposer visualKind="post" onPublished={onClose}/></div>
  </dialog>
 }
-export default function RollerFeedSummer2027({socialEnabled, avatar, birthdays, upcoming, renderBirthday, posts, albums, tracks, renderTrack,officialClips=false}){
+export default function RollerFeedSummer2027({socialEnabled,socialStatusReady, avatar, birthdays, upcoming, renderBirthday, posts, albums, tracks, renderTrack,officialClips=false}){
  const [legacy,setLegacy]=useState(false)
+ const [quickParams,setQuickParams]=useSearchParams()
  const clipsOnPhone=isRollerClipsPhone()
  const feed=useRef(null)
  function publish(kind='choose'){
   if(socialEnabled)window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind,feedTheme:'summer'}}))
   else setLegacy(true)
  }
+ // Shortcut requests the composer; it never submits a post or bypasses the
+ // existing authenticated publishing flow. Wait briefly for the real feature status.
+ useEffect(()=>{
+  if(quickParams.get('publicar')!=='1')return
+  const timer=window.setTimeout(()=>{
+   if(socialEnabled)window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind:'choose',feedTheme:'summer'}}))
+   else setLegacy(true)
+   const next=new URLSearchParams(quickParams);next.delete('publicar');setQuickParams(next,{replace:true})
+  },socialStatusReady?50:1200)
+  return()=>window.clearTimeout(timer)
+ },[quickParams,socialEnabled,socialStatusReady,setQuickParams])
  const afterFirst=<div key="rf-feature-create-and-distance" className="rf27-quick-pair"><section className="rf27-create" aria-label="Crear en RollerFeed">
    <CreateArt/>
    <div className="rf27-create-copy"><span className="rf27-eyebrow">EL FEED LO HACEMOS ENTRE TODOS</span><h2 className="font-display">Esto merece<br className="rf27-create-break"/> un post<i>.</i></h2><p>Una foto de la rodada, un logro o una invitación para salir a patinar.</p>

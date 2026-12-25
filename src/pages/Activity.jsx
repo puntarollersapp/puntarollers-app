@@ -1178,7 +1178,7 @@ export default function Activity() {
   if (summerView) {
     const own = findProfile(profilesByAnyId, profileId)
     const tracks = feedItems.filter(item => item.type === 'Entrenamiento').slice(0, 12)
-    return <AppLayout title="RollerFeed 2027"><RollerFeedSummer2027 officialClips={summerOwner} socialEnabled={socialVisualStatus?.enabled&&!socialVisualStatus?.preview} avatar={getProfilePhoto(own || {})} birthdays={todaysBirthdays} upcoming={upcomingBirthdays} renderBirthday={item=><><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></>} posts={socialPosts} albums={shifterAlbums} tracks={tracks} renderTrack={item=><SummerTrackCard item={item} commentSlot={<RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/>} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/>} formatDistance={formatDistance} formatDuration={formatDuration}/>{reactionModalItem&&<ReactionsModal item={reactionModalItem} reactions={getItemReactions(reactionModalItem)} profilesByAnyId={profilesByAnyId} onClose={()=>setReactionModalItem(null)}/>}</AppLayout>
+    return <AppLayout title="RollerFeed 2027"><RollerFeedSummer2027 officialClips={summerOwner} socialEnabled={socialVisualStatus?.enabled&&!socialVisualStatus?.preview} socialStatusReady={socialVisualStatus!==null} avatar={getProfilePhoto(own || {})} birthdays={todaysBirthdays} upcoming={upcomingBirthdays} renderBirthday={item=><><BirthdayCard item={item} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/><RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/></>} posts={socialPosts} albums={shifterAlbums} tracks={tracks} renderTrack={item=><SummerTrackCard item={item} commentSlot={<RollerFeedComments feedKey={item.id} currentProfileId={currentReactionProfileId} canModerate={['admin','profesor'].includes(user?.role)}/>} reactions={getItemReactions(item)} profilesByAnyId={profilesByAnyId} currentProfileId={currentReactionProfileId} savingReactionKey={savingReactionKey} onReact={selectReaction} onOpenReactions={()=>setReactionModalItem(item)}/>} formatDistance={formatDistance} formatDuration={formatDuration}/>{reactionModalItem&&<ReactionsModal item={reactionModalItem} reactions={getItemReactions(reactionModalItem)} profilesByAnyId={profilesByAnyId} onClose={()=>setReactionModalItem(null)}/>}</AppLayout>
   }
 
   const emptyState =
@@ -1335,17 +1335,17 @@ export default function Activity() {
 
 
         {feedDecember&&<div className="rf-december-priority space-y-5">
-          <OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>
+          {!summerView&&<OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>}
           <ConversometroBanner />
         </div>}
 
         {!socialVisualStatus?.enabled&&<button type="button" onClick={()=>socialVisualStatus?.enabled?window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind:'choose'}})):window.dispatchEvent(new Event('pr-social-open-composer'))} className="flex min-h-14 w-full items-center justify-between gap-3 rounded-2xl border border-[#FF0055]/35 bg-[#FF0055]/[.09] px-4 py-3 text-left text-white"><span className="text-sm font-bold">¿Qué querés compartir hoy?</span><span className="shrink-0 rounded-xl bg-[#FF0055] px-3 py-2 text-xs font-black">＋ Publicar</span></button>}
 
-        {!feedDecember&&!socialVisualStatus?.enabled&&<OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>}
+        {!feedDecember&&!socialVisualStatus?.enabled&&!summerView&&<OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>}
 
 
         <div className="pr-feed-desktop-rail">
-        {!feedDecember&&socialVisualStatus?.enabled&&<OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>}
+        {!feedDecember&&socialVisualStatus?.enabled&&!summerView&&<OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>}
         {!feedDecember&&<RollerFeedTopRanking profilesByAnyId={profilesByAnyId} profileId={profileId} />}
 
 
