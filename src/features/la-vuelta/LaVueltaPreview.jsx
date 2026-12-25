@@ -5,7 +5,6 @@ import { VueltaCommunity } from './VueltaCommunity'
 import VueltaRewardLine, {VueltaGuide} from './VueltaRewardLine'
 import './laVueltaExpansion.css'
 import VueltaHistory from './VueltaHistory'
-import VueltaGyms from './VueltaGyms'
 import './laVuelta.css'
 import './laVuelta2027.css'
 
@@ -92,14 +91,12 @@ export default function LaVueltaPreview({ participants = [], liveReady = false, 
     </header>
     {!liveReady ? <p className="vuelta-notice" role="status">Esperando los kilómetros confirmados del mes. No mostramos datos de ejemplo.</p> : <>
       <p className="vuelta-notice">Kilómetros reales del mes en curso · La edición de enero todavía no comenzó.</p>
-      <VueltaMap km={km}/>
-      <VueltaGuide/>
-      <VueltaCommunity roster={roster} km={km} goal={GOAL} isDemo={false} countGoal={COMMUNITY_GOAL}/>
-      <VueltaCuriosities km={km} viewer={viewer}/>
-      <VueltaRewardLine km={km} milestones={MILESTONES} people={roster.length} countGoal={COMMUNITY_GOAL}/>
+      <VueltaCommunity roster={roster} km={km} goal={GOAL} isDemo={false} countGoal={COMMUNITY_GOAL} afterEnergy={<VueltaRewardLine km={km} milestones={MILESTONES} people={roster.length} countGoal={COMMUNITY_GOAL}/>}/>
+      <VueltaHistory/>
+      <details className="lv-discover"><summary><span>01</span><div><strong>Recorrido de La Vuelta</strong><small>Mapa simbólico y cómo participás</small></div><b aria-hidden="true">+</b></summary><VueltaMap km={km}/><VueltaGuide/></details>
+      <details className="lv-discover"><summary><span>02</span><div><strong>Curiosidades</strong><small>El viaje en números y reacciones</small></div><b aria-hidden="true">+</b></summary><VueltaCuriosities km={km} viewer={viewer}/></details>
     </>}
-    <VueltaHistory/>
-    <VueltaGyms isDemo={false}/>
+    {!liveReady && <VueltaHistory/>}
   </div>
 }
 

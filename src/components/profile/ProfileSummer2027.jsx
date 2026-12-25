@@ -2,7 +2,7 @@ import RollerClipsPreview from '../RollerClipsPreview'
 import { SocialProfileGallery, useSocialStatus } from '../community/PRSocial2'
 import {isRollerClipsPhone} from '../../lib/rollerClipsDevice'
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import ProfileAvatar from '../ProfileAvatar'
 import ProfileAccessories from '../ProfileAccessories'
 import { PilotCover, PilotFrame, PilotPanel, SummerCard, SummerHistory, SummerNotices, SummerVector, useProfilePilot } from './ProfileSummer2027Extras'
@@ -104,16 +104,21 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
   const workshop=useWheelWorkshop(profile.id)
   const workshopBlock = useRef(null)
   const [workshopJump, setWorkshopJump] = useState(0)
+  const {hash:profileHash} = useLocation()
+  useEffect(() => { if(profileHash==='#pr-taller') setWorkshopJump(value=>value+1) }, [profileHash])
   useEffect(() => {
     if (!workshopJump) return
     const block = workshopBlock.current
     if (!block) return
     block.open = true
     block.querySelector('summary')?.focus({ preventScroll: true })
-    block.scrollIntoView({ block: 'start' })
-    setWorkshopJump(0)
+    const scrollFrame=requestAnimationFrame(()=>{
+      block.scrollIntoView({ block: 'start', behavior: 'instant' })
+      setWorkshopJump(0)
+    })
+    return()=>cancelAnimationFrame(scrollFrame)
   }, [workshopJump])
-  const wheelNotice=workshop.due?<button className="pr-wheelReminder" type="button" onClick={()=>{setView('Muro');setWorkshopJump(value=>value+1)}}>Te toca revisar tus ruedas <span aria-hidden="true">↗</span></button>:null
+  const wheelNotice=workshop.due?<button className="pr-wheelReminder" type="button" onClick={()=>{setWorkshopJump(value=>value+1)}}>Te toca revisar tus ruedas <span aria-hidden="true">↗</span></button>:null
   const pilot=useProfilePilot(authId)
   const socialStatus = useSocialStatus()
   const photo = useRef(null)
@@ -141,6 +146,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
       </div>
       <dialog className="pr-summer27-portrait" ref={photo} aria-label="Foto de perfil">{picture && <img src={picture} alt={'Foto de ' + name}/>}<form method="dialog"><button className="pr-summer27-outline">Cerrar foto</button></form></dialog>
     </header>
+    <WheelWorkshop workshop={workshop} blockRef={workshopBlock}/>
     <ProfileAccessories profile={profile} compact/>
     <Link to="/app/comunidad" className="pr-summer27-circle"><div><p className="pr-summer27-kicker">TU CÍRCULO</p><h2>Amigos roller</h2></div><div className="pr-summer27-faces">{friends.slice(0,5).map((friend,i) => <span className="pr-summer27-friendTile" style={{'--friend-i':i}} key={friend.id || i}><ProfileAvatar profile={friend} className="h-full w-full" rounded="rounded-[10px]" badge={false}/></span>)}{friends.length>5 && <b>+{friends.length-5}</b>}{!friends.length && <span className="pr-summer27-add" aria-hidden="true">+</span>}</div><span className="pr-summer27-circle-arrow"><Icon name="arrow"/></span></Link>
     {view!=='Muro'&&view!=='Avisos'&&wheelNotice}<div className="pr-summer27-switch" role="group" aria-label="Secciones de tu perfil">{['Muro',...(clipsOnPhone?['RClips']:[]),'Rendimiento','Historial','Avisos'].map(item => <button type="button" key={item} aria-pressed={view === item} onClick={() => setView(item)}>{item==='Avisos'?<SummerVector type="bell"/>:<Icon name={item==='Muro'?'wall':item==='Historial'?'list':'wave'}/>}{item}</button>)}</div>
@@ -153,7 +159,6 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
             {socialStatus?.enabled && !socialStatus.preview ? <button type="button" className="pr-summer27-openComposer" onClick={()=>window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind:'post',feedTheme:'summer'}}))}>{picture ? <img src={picture} alt=""/> : <Icon name="wall"/>}<span>Escribí una publicación</span><b aria-hidden="true">+</b></button> : <Link className="pr-summer27-textlink" to="/app/actividad">Crear publicación en RollerFeed ↗</Link>}
           </section>
           <SocialProfileGallery/>
-          <WheelWorkshop workshop={workshop} blockRef={workshopBlock}/>
         </> : view==='RClips'&&clipsOnPhone?<><RollerClipsPreview surface="profile" shared target={profile.id} official={profile.id==='admin-claudio'}/>{profile.id==='admin-claudio'&&<details className="rc-private-gallery"><summary>Mis clips de prueba · solo yo</summary><RollerClipsPreview surface="profile" name={name}/></details>}</>:view==='Rendimiento'?<RecentPerformance recent={recent} stats={stats}/>:view==='Historial'?<SummerHistory/>:<>{wheelNotice}<SummerNotices profileId={profile.id}/></>}
       </div>
       <aside className="pr-summer27-side">

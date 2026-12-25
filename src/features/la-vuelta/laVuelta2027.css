@@ -79,3 +79,16 @@ html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-core st
 html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-core span{font-size:clamp(6px,2.4cqw,9px)}
 html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-wheel-core .lv-core-cap{font-size:clamp(5px,2cqw,8px)}
 @container (min-width:560px){html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy-grid{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-energy-summary{border-top:0;border-left:1px solid #658fbd3f;padding:7px 0 7px 16px}}
+
+/* Secondary context is still accessible, but doesn't bury the progress, rewards or history. */
+html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-discover{margin:12px clamp(8px,2.7vw,25px);border:1px solid #7fffd42b;border-radius:18px;background:linear-gradient(110deg,#102d37,#10152f);overflow:hidden}
+.lv-discover>summary{display:flex;align-items:center;gap:12px;padding:16px 14px;list-style:none;cursor:pointer}
+.lv-discover>summary::-webkit-details-marker{display:none}
+.lv-discover>summary>span{flex:none;font-size:.74rem;font-weight:950;color:#7fffd4;letter-spacing:.12em}
+.lv-discover>summary>div{display:grid;gap:4px;flex:1;min-width:0}
+.lv-discover>summary strong{font-size:.95rem;color:#e9faff;font-weight:850}
+.lv-discover>summary small{font-size:.72rem;color:#a9bfd4;line-height:1.4}
+.lv-discover>summary>b{font-size:1.4rem;line-height:1;color:#7fffd4;transition:transform .2s}
+.lv-discover[open]>summary>b{transform:rotate(45deg)}
+.lv-discover>summary:focus-visible{outline:2px solid #7fffd4;outline-offset:-3px}
+@media(prefers-reduced-motion:reduce){.lv-discover>summary>b{transition:none}}

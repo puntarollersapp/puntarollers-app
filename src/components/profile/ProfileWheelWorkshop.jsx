@@ -115,27 +115,27 @@ function FlipArt(){
 
 function Guide({mode,setMode,pair,setPair}){
   return <>
-    <section className="pr-wheelPanel pr-wheelTutorial">
-      <header className="pr-wheelSectionHead"><span className="pr-wheelStepNo">01</span><div><p className="pr-wheelKicker">DIAGNÓSTICO · TOCÁ CADA EJEMPLO</p><h3>Leé tus ruedas</h3></div></header>
+    <details className="pr-wheelPanel pr-wheelTutorial pr-wheelGuideStep">
+      <summary className="pr-wheelSectionHead"><span className="pr-wheelStepNo">01</span><div><p className="pr-wheelKicker">DIAGNÓSTICO · TOCÁ CADA EJEMPLO</p><h3>Leé tus ruedas</h3></div><span className="pr-wheelGuideChevron" aria-hidden="true">⌄</span></summary>
       <p>Rotar distribuye el desgaste y ayuda a mantener un rodar uniforme. Mirá la rueda de frente, a la altura de la guía.</p>
       <WearInspector/>
-    </section>
-    <section className="pr-wheelPanel pr-wheelTutorial">
-      <header className="pr-wheelSectionHead"><span className="pr-wheelStepNo">02</span><div><p className="pr-wheelKicker">PREPARACIÓN · SIN APURARSE</p><h3>Prepará tu taller</h3></div></header>
+    </details>
+    <details className="pr-wheelPanel pr-wheelTutorial pr-wheelGuideStep">
+      <summary className="pr-wheelSectionHead"><span className="pr-wheelStepNo">02</span><div><p className="pr-wheelKicker">PREPARACIÓN · SIN APURARSE</p><h3>Prepará tu taller</h3></div><span className="pr-wheelGuideChevron" aria-hidden="true">⌄</span></summary>
       <AxleArt/>
       <ol className="pr-wheelChecks"><li><b>01</b><span><strong>Apoyá los patines:</strong> sobre una superficie firme. Sacá una foto del montaje y numerá las ruedas desde la punta.</span></li><li><b>02</b><span><strong>Elegí la llave:</strong> Allen o la herramienta del manual, del tamaño exacto. Algunos ejes requieren una segunda llave.</span></li><li><b>03</b><span><strong>Aflojá y retiralos:</strong> mantené la llave recta, sin forzar si el eje está trabado. Guardá ejes, arandelas y separadores en orden. Limpiá la guía en seco.</span></li></ol>
-    </section>
-    <section className="pr-wheelPanel pr-wheelTutorial">
-      <header className="pr-wheelSectionHead"><span className="pr-wheelStepNo">03</span><div><p className="pr-wheelKicker">MAPA INTERACTIVO</p><h3>Intercambiá las ruedas</h3></div></header>
+    </details>
+    <details className="pr-wheelPanel pr-wheelTutorial pr-wheelGuideStep">
+      <summary className="pr-wheelSectionHead"><span className="pr-wheelStepNo">03</span><div><p className="pr-wheelKicker">MAPA INTERACTIVO</p><h3>Intercambiá las ruedas</h3></div><span className="pr-wheelGuideChevron" aria-hidden="true">⌄</span></summary>
       <p>Primero elegí el montaje de tus patines. El ejemplo respeta un juego de cuatro ruedas iguales con las cuatro en contacto con el piso.</p>
       <div className="pr-wheelModes" role="group" aria-label="Configuración del patín">{modes.map(([key,label])=><button type="button" key={key} aria-pressed={mode===key} onClick={()=>{setMode(key);setPair(0)}}>{label}</button>)}</div>
       {mode==='four'?<><p className="pr-wheelNote">Método cruzado 1–3 / 2–4. Verificá que el manual y la configuración de tus patines permitan este patrón.</p><RotationDiagram current={pair}/><div className="pr-wheelMapButtons" role="group" aria-label="Intercambio de ruedas">{pairs.map(([from,to],i)=><button type="button" key={from} aria-pressed={pair===i} onClick={()=>setPair(i)} aria-label={'Izquierda '+from+' con derecha '+to}><small>IZQ. {from}</small><span aria-hidden="true">↔</span><small>DER. {to}</small></button>)}</div><p className="pr-wheelLivePair" aria-live="polite">Intercambiá la <strong>{pairs[pair][0]} del patín izquierdo</strong> con la <strong>{pairs[pair][1]} del derecho</strong>. Seleccioná cada par hasta completar los cuatro.</p><FlipArt/><p>Además de cambiar su posición, montá cada rueda con la cara que antes miraba hacia adentro ahora mirando hacia afuera. Si las ruedas tienen orientación específica, respetá el manual.</p></>:mode?<p className="pr-wheelNote">Las configuraciones de 3 ruedas, Hi-Lo, rocker o tamaños mixtos pueden necesitar otro patrón: no apliques las flechas de 4 ruedas. Revisá el diagrama del fabricante, conservá diámetros y posiciones compatibles; si dudás, consultale a tu profe.</p>:null}
-    </section>
-    <section className="pr-wheelPanel pr-wheelTutorial">
-      <header className="pr-wheelSectionHead"><span className="pr-wheelStepNo">04</span><div><p className="pr-wheelKicker">CHECK FINAL</p><h3>Volvé a rodar con confianza</h3></div></header>
+    </details>
+    <details className="pr-wheelPanel pr-wheelTutorial pr-wheelGuideStep">
+      <summary className="pr-wheelSectionHead"><span className="pr-wheelStepNo">04</span><div><p className="pr-wheelKicker">CHECK FINAL</p><h3>Volvé a rodar con confianza</h3></div><span className="pr-wheelGuideChevron" aria-hidden="true">⌄</span></summary>
       <ol className="pr-wheelChecks"><li><b>01</b><span>Volvé a colocar ruedas, separadores y ejes en su posición correcta. No fuerces ni cruces las roscas.</span></li><li><b>02</b><span>Apretá al par que indique el fabricante; no dejes los ejes flojos ni los sobreaprietes.</span></li><li><b>03</b><span>Con los patines fuera del pie, girá cada rueda: debe moverse libremente sin juego lateral, roce ni ruidos anormales.</span></li><li><b>04</b><span>Con protección, hacé una prueba suave en piso plano y seguro. Revisá los ejes otra vez al terminar. Si algo falla, no salgas a patinar.</span></li></ol>
       <p className="pr-wheelFineprint">Más información: <a href="https://www.rollerblade.com/international/en/maintenance/wheel-rotation" target="_blank" rel="noopener noreferrer">guía Rollerblade</a> · <a href="https://powerslide.com/pages/inline-speed-skates" target="_blank" rel="noopener noreferrer">patrones Powerslide</a>. Consultá siempre el manual de tu modelo.</p>
-    </section>
+    </details>
   </>
 }
 
@@ -145,6 +145,9 @@ export function WheelWorkshop({ workshop, blockRef }){
   const [logDay,setLogDay]=useState(workshop.current)
   const [planDay,setPlanDay]=useState(workshop.reminder)
   const [message,setMessage]=useState('')
+  const [planMessage,setPlanMessage]=useState('')
+  const recentRotation=workshop.records.find(row=>row.kind==='rotated')
+  const recentInspection=workshop.records.find(row=>row.kind==='inspected')
   const record=kind=>{
     const answer=workshop.add(kind,logDay)
     setMessage(answer==='saved'?(kind==='rotated'?'Rotación guardada.':'Revisión guardada.'):answer==='duplicate'?'Ese registro ya existe para esta fecha.':answer==='invalid'?'Elegí una fecha válida que no sea futura.':'No se pudo guardar en este navegador.')
@@ -152,32 +155,38 @@ export function WheelWorkshop({ workshop, blockRef }){
   const plan=clear=>{
     const answer=!clear&&!planDay?'invalid':workshop.plan(clear?'':planDay)
     if(clear&&answer==='saved')setPlanDay('')
-    setMessage(answer==='saved'?(clear?'Aviso quitado.':'Fecha de revisión guardada.'):answer==='invalid'?'Elegí hoy o una fecha futura.':'No se pudo guardar en este navegador.')
+    setPlanMessage(answer==='saved'?(clear?'Aviso quitado.':'Fecha de revisión guardada.'):answer==='invalid'?'Elegí hoy o una fecha futura.':'No se pudo guardar en este navegador.')
   }
-  return <details className="pr-wheel pr-wheelFeature" ref={blockRef}>
+  return <details id="pr-taller" className="pr-wheel pr-wheelFeature" ref={blockRef}>
     <summary className="pr-wheelHero">
       <span className="pr-wheelHero-copy">
         <span className="pr-wheelKicker">TALLER PR</span>
         <span className="pr-wheelFeature-title">¡Rotar tus <em>ruedas!</em></span>
-        <span className="pr-wheelFeature-intro">Guía visual, historial y avisos para cuidar tus patines.</span>
+        <span className="pr-wheelFeature-intro">Registrá tu mantenimiento y cuidá tus patines.</span>
         {workshop.due&&<span className="pr-wheelFeature-due">Te toca revisar tus ruedas</span>}
         <span className="pr-wheelFeature-cta"><span className="pr-wheelFeature-open">Abrir taller</span><span className="pr-wheelFeature-close">Cerrar taller</span> <span aria-hidden="true">↓</span></span>
       </span>
       <WheelArt/>
     </summary>
     <div className="pr-wheelFeature-body">
-    <div className="pr-wheelGuideIntro"><span>PR / WORKSHOP LAB</span><strong>01 — 04</strong><small>Tutorial visual interactivo de mantenimiento</small></div>
-    <Guide mode={mode} setMode={setMode} pair={pair} setPair={setPair}/>
-    <section className="pr-wheelPanel"><p className="pr-wheelKicker">MI REGISTRO · EN ESTE NAVEGADOR</p><h3>Lo que le hiciste a tus patines</h3><label>Fecha del mantenimiento<input type="date" max={workshop.current} value={logDay} onChange={event=>setLogDay(event.target.value)}/></label>
+    <div className="pr-wheelOverview" aria-label="Resumen del mantenimiento">
+      <div><span>ÚLTIMA ROTACIÓN</span><strong>{recentRotation?dateText(recentRotation.day):'Sin registro'}</strong></div>
+      <div><span>PRÓXIMA REVISIÓN</span><strong>{workshop.reminder?dateText(workshop.reminder):'Sin programar'}</strong></div>
+    </div>
+    <section className="pr-wheelPanel pr-wheelDashboard"><p className="pr-wheelKicker">MI REGISTRO · EN ESTE NAVEGADOR</p><h3>Guardá tu mantenimiento</h3><label>Fecha del mantenimiento<input type="date" max={workshop.current} value={logDay} onChange={event=>setLogDay(event.target.value)}/></label>
       <div className="pr-wheelActions"><button type="button" onClick={()=>record('inspected')}>Las revisé</button><button className="is-mint" type="button" onClick={()=>record('rotated')}>Las roté</button></div>
-      {workshop.records.length?<ul className="pr-wheelLog">{workshop.records.slice(0,8).map(row=><li key={row.kind+row.day}><span>{kinds[row.kind]}</span><time dateTime={row.day}>{dateText(row.day)}</time></li>)}</ul>:<p>Todavía no hay revisiones ni rotaciones registradas.</p>}
+      <p role="status" aria-live="polite" className="pr-wheelResult">{message}</p>
+      {recentInspection&&<p className="pr-wheelLastCheck">Última revisión: {dateText(recentInspection.day)}</p>}
+      {workshop.records.length?<><ul className="pr-wheelLog">{workshop.records.slice(0,2).map(row=><li key={row.kind+row.day}><span>{kinds[row.kind]}</span><time dateTime={row.day}>{dateText(row.day)}</time></li>)}</ul>{workshop.records.length>2&&<details className="pr-wheelMoreHistory"><summary>Ver historial anterior ({workshop.records.length-2}) <span aria-hidden="true">⌄</span></summary><ul className="pr-wheelLog">{workshop.records.slice(2).map(row=><li key={row.kind+row.day}><span>{kinds[row.kind]}</span><time dateTime={row.day}>{dateText(row.day)}</time></li>)}</ul></details>}</>:<p>Todavía no hay revisiones ni rotaciones registradas.</p>}
     </section>
-    <section className="pr-wheelPanel"><p className="pr-wheelKicker">PRÓXIMA REVISIÓN</p><h3>Elegí cuándo volver a mirar</h3><p>{workshop.due?'Ya llegó la fecha para revisar tus ruedas.':workshop.reminder?'Guardaste una revisión para el '+dateText(workshop.reminder)+'.':'Poné una fecha si querés que te lo recuerde.'}</p>
+    <section className="pr-wheelPanel pr-wheelDashboard"><p className="pr-wheelKicker">PRÓXIMA REVISIÓN</p><h3>Elegí cuándo volver a mirar</h3><p>{workshop.due?'Ya llegó la fecha para revisar tus ruedas.':workshop.reminder?'Guardaste una revisión para el '+dateText(workshop.reminder)+'.':'Poné una fecha si querés que te lo recuerde.'}</p>
       <label>Fecha del aviso<input type="date" min={workshop.current} value={planDay} onChange={event=>setPlanDay(event.target.value)}/></label>
       <div className="pr-wheelActions"><button className="is-mint" type="button" onClick={()=>plan(false)}>Guardar aviso</button>{workshop.reminder&&<button type="button" onClick={()=>plan(true)}>Quitar aviso</button>}</div>
+      <p role="status" aria-live="polite" className="pr-wheelResult">{planMessage}</p>
       <p className="pr-wheelNote">El aviso aparece en tu Perfil y en Avisos al entrar desde este navegador. No envía SMS ni notificaciones fuera de la página.</p>
     </section>
-    <p role="status" aria-live="polite" className="pr-wheelResult">{message}</p>
+    <div className="pr-wheelGuideIntro"><span>PR / GUÍA DEL TALLER</span><strong>01 — 04</strong><small>¿Cómo rotar tus ruedas? Abrí cada paso cuando lo necesites.</small></div>
+    <Guide mode={mode} setMode={setMode} pair={pair} setPair={setPair}/>
     </div>
   </details>
 }

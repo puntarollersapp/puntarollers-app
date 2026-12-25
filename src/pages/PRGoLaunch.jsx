@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import './pr-go-launch.css'
 import PRGoGuide from './PRGoGuide'
+import { projectGyms } from '../features/la-vuelta/VueltaGyms'
 
 const format = new Intl.NumberFormat('es-UY', { maximumFractionDigits: 1 })
 const km = value => Number.isFinite(value) && value >= 0 ? format.format(value / 1000) + ' km' : '—'
@@ -17,9 +18,9 @@ export function buildLaunchScoreboard(houses, result, zoneNames) {
   const seen = new Set()
   for (const zone of result?.zones || []) {
     const team = teams.find(entry => entry.id === teamKey(zone?.owner?.teamId))
-    if (!team || !Object.hasOwn(zoneNames, zone.id) || seen.has(zone.id)) continue
+    if (!team || typeof zone.id !== 'string' || !zone.id || seen.has(zone.id)) continue
     seen.add(zone.id)
-    team.zones.push({ id: zone.id, name: zoneNames[zone.id] })
+    team.zones.push({ id: zone.id, name: Object.hasOwn(zoneNames, zone.id) ? zoneNames[zone.id] : 'Zona activa del piloto' })
   }
   const byDistance = [...teams].sort((a, b) => (b.meters ?? -1) - (a.meters ?? -1))
   return { teams, byDistance, max: Math.max(1, ...teams.map(team => team.meters ?? 0)), flagCount: seen.size }
@@ -88,6 +89,8 @@ export default function PRGoLaunch({ ownerAuthId, allowed, houses, result, error
   const score = buildLaunchScoreboard(houses, result, zoneNames)
   const myGym = score.teams.find(team => team.id === teamKey(result?.me?.teamId))
   const active = score.teams.find(team => team.id === selected) || myGym || score.teams[0]
+  const projection = result ? projectGyms(result) : null
+  const total = score.teams.every(team => team.meters !== null) ? score.teams.reduce((sum,team)=>sum+team.meters,0) : null
   const knownZones = score.teams.flatMap(team => team.zones.map(zone => ({ ...zone, color: team.color })))
   return <div className="prgl prgl-cinema">
     <header className="prgl-hero">
@@ -97,7 +100,7 @@ export default function PRGoLaunch({ ownerAuthId, allowed, houses, result, error
         <p className="prgl-kicker">PUNTA ROLLERS / TEMPORADA 2027</p>
         <h1>Conquistá<br/><em>la ciudad.</em></h1>
         <p>Salí a rodar con tu gimnasio. Completá el recorrido y plantá tu bandera.</p>
-        <div className="prgl-links"><a href="#prgl-guia">Cómo conquistar ↘</a><a href="#prgl-marcador">Ver la contienda</a></div>
+        <div className="prgl-links"><a href="#prgl-marcador">Ver los gimnasios ↘</a><a href="#prgl-guia">Cómo conquistar</a></div>
       </div>
       <span className="prgl-hero-caption">Visualización del juego · mapa ilustrativo</span>
     </header>
@@ -108,20 +111,33 @@ export default function PRGoLaunch({ ownerAuthId, allowed, houses, result, error
       {allowed && error && <button type="button" onClick={retry}>Volver a intentar</button>}
     </section>
 
-    <PRGoGuide ownerAuthId={ownerAuthId}/>
-
-    <section id="prgl-marcador" className="prgl-section">
-      <p className="prgl-kicker">MARCADOR / POR EQUIPOS</p><h2>El pulso de los gimnasios</h2>
-      <p>{result?.teamTrainingMeters ? 'Kilómetros respaldados que sumaron al gimnasio.' : result ? 'Kilómetros de las salidas compartidas en PR GO.' : 'Los kilómetros aparecen al conectar. No estamos mostrando cifras de ejemplo.'} No suma kilómetros de La Vuelta ni de Strava.</p>
-      <div className="prgl-arena">
-        <div className="prgl-bars">{score.byDistance.map(team =>
-          <div key={team.id} className="prgl-bar" style={{'--team':team.color}}>
-            <div><strong>{team.name}</strong><span>{km(team.meters)}</span></div>
-            {team.meters === null ? <div className="prgl-unknown" aria-hidden="true"/> :
-              <progress aria-label={'Kilómetros de Gimnasio ' + team.name} value={team.meters} max={score.max}/>}
-          </div>)}</div>
-        <div className="prgl-chart"><Circuit zones={knownZones}/><span>Circuito ilustrado · no representa distancias</span></div>
+    <section id="prgl-marcador" className="prgl-section prgl-pulse">
+      <p className="prgl-kicker">PR GO / PULSO DE EQUIPOS</p><h2>Pulso de los gimnasios</h2>
+      <p>Tres equipos, una misma ciudad. {result?.teamTrainingMeters ? 'Kilómetros respaldados que sumaron al gimnasio.' : result ? 'Kilómetros compartidos en PR GO.' : 'Los kilómetros aparecen al conectar.'} No suma kilómetros de La Vuelta ni de Strava.</p>
+      <div className="prgl-pulse-overview" aria-live="polite">
+        <div><span>DATOS DEL PILOTO</span><strong>{total!==null?km(total):'— km'}</strong><small>Entre los tres gimnasios</small></div>
+        <div><span>TERRITORIOS ACTIVOS</span><strong>{result?score.flagCount:'—'}{projection&&!projection.territoryComplete?' · parcial':''}</strong><small>{projection&&!projection.territoryComplete?'Hay zonas sin atribución confirmada':'Banderas verificadas, no conquistas históricas'}</small></div>
       </div>
+      <ul className="prgl-pulse-grid" aria-label="Gimnasios de PR GO">{score.teams.map(team=>{
+        const row=projection?.rows[houses.findIndex(h=>h.id===team.id)]
+        const share=total>0&&team.meters!==null?team.meters/total*100:null
+        return <li className="prgl-pulse-team" key={team.id} style={{'--team':team.color}}>
+          <div className="prgl-pulse-portrait">
+            <img src={'/prgo-art/'+team.id+'.webp'} alt="" loading="lazy"/>
+            <span className="prgl-pulse-crest" aria-hidden="true">⚑</span>
+          </div>
+          <div className="prgl-pulse-copy">
+            <span>GIMNASIO {team.name.toUpperCase()}</span>
+            <h3>{team.coach}</h3>
+            <strong>{team.meters===null?'— km':km(team.meters)}</strong>
+            {share===null?<small>Sin porcentaje verificado</small>:<><small>{format.format(share)} % del total</small><progress aria-label={'Aporte de Gimnasio '+team.name} value={share} max={100}/></>}
+            <p>{row?'⚑ '+row.zones.length+' '+(row.zones.length===1?'territorio activo':'territorios activos')+(projection.territoryComplete?'':' · parcial'):'⚑ Territorios sin confirmar'}</p>
+          </div>
+        </li>
+      })}</ul>
+      <details className="prgl-pulse-circuit"><summary>Ver circuito ilustrativo <span aria-hidden="true">+</span></summary>
+        <div className="prgl-chart"><Circuit zones={knownZones}/><span>Circuito ilustrado · no representa distancias</span></div>
+      </details>
     </section>
 
     <section id="prgl-gimnasios" className="prgl-section">
@@ -148,6 +164,7 @@ export default function PRGoLaunch({ ownerAuthId, allowed, houses, result, error
         <div><dt>Km compartidos</dt><dd>{km(result?.me?.sharedMeters)}</dd></div></dl>
     </section>
 
+    <PRGoGuide ownerAuthId={ownerAuthId}/>
     <footer className="prgl-footer"><span>PR GO · PUNTA ROLLERS</span><Link to="/app/ecosistema">Volver a Ecosistema ↗</Link></footer>
   </div>
 }

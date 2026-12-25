@@ -86,3 +86,36 @@
   .pr-wheelFeature .pr-wheelHero-copy{max-width:none;padding:18px 19px 6px}
   .pr-wheelHero-photo{height:auto;min-height:0;aspect-ratio:900/418;object-fit:contain;mask-image:linear-gradient(180deg,transparent,#000 12%)}
 }
+
+/* Taller 2027: maintenance first, illustrated reference on demand. */
+.pr-wheelFeature>.pr-wheelHero{min-height:140px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+.pr-wheelFeature>.pr-wheelHero .pr-wheelHero-copy{max-width:none;padding:15px 16px;gap:5px}
+.pr-summer27 .pr-wheelFeature-title{font-size:clamp(1.55rem,4.6vw,2.8rem);letter-spacing:-.055em}
+.pr-wheelFeature>.pr-wheelHero .pr-wheelHero-photo{min-height:120px;max-height:180px;object-fit:contain;mask-image:none}
+.pr-wheelFeature>.pr-wheelHero .pr-wheelFeature-intro{font-size:.78rem}
+.pr-wheelOverview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pr-wheelOverview>div{display:grid;gap:6px;border:1px solid #86d4e452;border-radius:14px;padding:12px;background:linear-gradient(130deg,#14364e,#151d43)}
+.pr-wheelOverview span{color:#a6fff0;font-weight:850;font-size:.64rem;letter-spacing:.08em}
+.pr-wheelOverview strong{font-size:.83rem;color:#effaff;overflow-wrap:anywhere}
+.pr-wheelFeature .pr-wheelDashboard{padding:15px}
+.pr-wheelFeature .pr-wheelDashboard h3{font-size:1.18rem}
+.pr-wheelFeature .pr-wheelDashboard input{width:100%;max-width:100%;color-scheme:dark}
+.pr-wheelFeature .pr-wheelResult:empty{display:none}
+.pr-wheelFeature .pr-wheelResult:not(:empty){position:static;margin:8px 0}
+.pr-wheelFeature .pr-wheelGuideStep{padding:0;overflow:hidden}
+.pr-wheelFeature .pr-wheelGuideStep>summary{display:flex;min-height:72px;padding:12px;gap:10px;margin:0;align-items:center}
+.pr-wheelGuideStep summary h3{font-size:1rem;line-height:1.2}
+.pr-wheelGuideStep summary .pr-wheelKicker{font-size:.55rem}
+.pr-wheelGuideStep>summary>div{flex:1;min-width:0}
+.pr-wheelGuideStep[open]>summary{border-bottom:1px solid #8baace50}
+.pr-wheelGuideStep> :not(summary){margin-inline:12px}
+.pr-wheelGuideStep[open]{padding-bottom:12px}
+.pr-wheelGuideChevron{font-size:1.5rem;color:#a6fff0;transition:transform .2s}
+.pr-wheelGuideStep[open] .pr-wheelGuideChevron{transform:rotate(180deg)}
+.pr-wheelGuideStep .pr-wheelStepNo{width:37px;height:37px;border-radius:11px;font-size:1.13rem}
+.pr-wheelFeature .pr-wheelMoreHistory summary{display:flex;justify-content:space-between;min-height:44px;font-size:.76rem;color:#b7fff0;margin-top:8px;padding:5px 0}
+@media(max-width:530px){
+  .pr-wheelFeature>.pr-wheelHero{min-height:144px;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}
+  .pr-wheelFeature>.pr-wheelHero .pr-wheelHero-photo{object-fit:contain;aspect-ratio:auto;height:auto;width:100%;min-height:95px}
+  .pr-wheelFeature>.pr-wheelHero .pr-wheelHero-copy{padding:13px}
+}

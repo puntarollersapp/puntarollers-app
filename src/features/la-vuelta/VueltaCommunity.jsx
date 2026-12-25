@@ -18,7 +18,7 @@ function Photo({row,index}) {
     {src&&!bad?<img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" onError={()=>setBad(true)}/>:initials}
   </span>
 }
-export function VueltaCommunity({roster,km,goal,isDemo,countGoal,children}) {
+export function VueltaCommunity({roster,km,goal,isDemo,countGoal,children,afterEnergy}) {
   const uid=useId()
   const [selected,setSelected]=useState(null)
   const [all,setAll]=useState(false)
@@ -104,6 +104,7 @@ export function VueltaCommunity({roster,km,goal,isDemo,countGoal,children}) {
       </div>
       <p className="lv-spotlight" aria-live="polite">{picked?<><Photo row={picked.row} index={picked.i}/><strong>{picked.row.name}</strong><span>{fmt(picked.row.km)} km · {fmt(Number(picked.row.km)*100/km,2)} % del aporte grupal</span></>:roster.length?'Tocá una foto o un nombre para ver su aporte.':'Los primeros aportes van a encender la rueda.'}</p>
     </section>
+    {afterEnergy}
     <section className="vuelta-people lv-roster">
       <div className="lv-sectionhead"><span className="vuelta-kicker">LA COMUNIDAD EN MOVIMIENTO</span><h2>Rodaron con nosotros</h2><p>{isDemo?'Nombres y aportes de ejemplo.':'Aportes del mes en curso.'} Orden alfabético, sin puestos.</p></div>
       {roster.length>0 ? <ul className="lv-roster-list">
