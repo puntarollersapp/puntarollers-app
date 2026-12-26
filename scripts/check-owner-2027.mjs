@@ -75,7 +75,7 @@ test('2027 nav keeps equal feed and tasks halves, replaces Awards only for verif
   assert.match(nav,/if\(summer2027&&canPreviewPRGo&&!desktop\)return <SummerNavigation/)
   assert.match(nav,/pr27-nav-half pr27-nav-feed" to="\/app\/actividad"/)
   assert.match(nav,/pr27-nav-half pr27-nav-tasks" to="\/app\/tareas"/)
-  assert.match(header,/summer2027\?<div className="pr27-header-brand"/)
+  assert.match(header,/if\(summer2027\) return <OwnerHeader2027/);assert.match(read("src/components/OwnerHeader2027.jsx"),/aria-label="Abrir Tu Taller"/)
   assert.match(app,/<Route path="\/pr-awards" element=\{<PRAwards\/>\}/)
   assert.match(css,/grid-template-columns:minmax\(0,1fr\) minmax\(0,1fr\)/)
 })

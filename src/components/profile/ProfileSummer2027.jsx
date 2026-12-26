@@ -106,8 +106,8 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
   const workshop=useWheelWorkshop(profile.id)
   const workshopBlock = useRef(null)
   const [workshopJump, setWorkshopJump] = useState(0)
-  const {hash:profileHash} = useLocation()
-  useEffect(() => { if(profileHash==='#pr-taller') setWorkshopJump(value=>value+1) }, [profileHash])
+  const {hash:profileHash,key:profileLocationKey} = useLocation()
+  useEffect(() => { if(profileHash==='#pr-taller') setWorkshopJump(value=>value+1) }, [profileHash,profileLocationKey])
   useEffect(() => {
     if (!workshopJump) return
     const block = workshopBlock.current

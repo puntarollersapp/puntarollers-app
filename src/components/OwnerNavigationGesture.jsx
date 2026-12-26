@@ -1,12 +1,14 @@
 import {useEffect,useLayoutEffect,useRef} from 'react'
-import {useLocation,useNavigate} from 'react-router-dom'
+import {useLocation,useNavigate,useNavigationType} from 'react-router-dom'
+import {prBackHistory} from '../lib/pr27Back'
 import {usePrGoOwnerEdition} from '../lib/prGoLaunchOwner'
 import {editionTab,gestureIntent,tabProgress,swipeDestination,canSwipeFrom} from '../lib/pr27Navigation'
 
 // This component survives route transitions. Positions belong only to this verified owner session.
 export default function OwnerNavigationGesture(){
- const {pathname,search,hash}=useLocation(),navigate=useNavigate()
- const {status}=usePrGoOwnerEdition()
+ const {pathname,search,hash,key}=useLocation(),navigate=useNavigate(),navigationType=useNavigationType()
+ const {status,authId}=usePrGoOwnerEdition()
+ useLayoutEffect(()=>{prBackHistory.record(status==='allowed'?authId:null,window.history.state?.idx,pathname+search+hash,navigationType)},[authId,status,key,pathname,search,hash,navigationType])
  const active=status==='allowed'&&new URLSearchParams(search).get('vista')!=='clasica'
  const positions=useRef(new Map()),previous=useRef({path:null,active:false}),pending=useRef(null),latestY=useRef(0)
  useEffect(()=>{if(status!=='allowed')positions.current.clear()},[status])
@@ -59,6 +61,7 @@ export default function OwnerNavigationGesture(){
    let gesture=null,mouse=false
    function indicator(detail){window.dispatchEvent(new CustomEvent('pr27-swipe-progress',{detail}))}
    function start(x,y,target,isMouse=false){
+     if (x<22||x>window.innerWidth-22)return
      if (!document.querySelector('.pr27-bottom-nav')||!canSwipeFrom(target,document.querySelector('.app-shell main'))) return
      gesture={x,y,intent:'pending',dx:0,dy:0};mouse=isMouse
    }
