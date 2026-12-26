@@ -1,6 +1,6 @@
 // PR PWA: never serve outdated JavaScript after a production deployment.
-const CACHE_NAME = 'punta-rollers-navigation-20261103-v4'
-const APP_SHELL = ['/', '/manifest.webmanifest', '/pwa-192x192.png', '/pwa-512x512.png', '/pwa-maskable-512x512.png', '/apple-touch-icon.png', '/favicon-64x64.png']
+const CACHE_NAME = 'punta-rollers-navigation-20261226-v5'
+const APP_SHELL = ['/', '/manifest.webmanifest', '/manifest.json', '/pr-app-icons-2027/icon-192.png', '/pr-app-icons-2027/icon-512.png', '/pr-app-icons-2027/icon-maskable-512.png', '/pr-app-icons-2027/apple-touch-icon.png', '/pr-app-icons-2027/favicon-64.png']
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_SHELL)).then(() => self.skipWaiting()))
@@ -26,7 +26,12 @@ self.addEventListener('fetch', event => {
     event.respondWith(fetch(request).catch(() => caches.match(request).then(hit => hit || Response.error())))
     return
   }
-  // Cache-first only for stable static PWA images and manifest.
+  // Fetch the stable manifest from the network so installed apps discover new icon URLs.
+  if (url.pathname === '/manifest.webmanifest' || url.pathname === '/manifest.json') {
+    event.respondWith(fetch(request, {cache:'no-store'}).then(response => response.ok ? response : caches.match(request)).catch(() => caches.match(request)).then(response => response || Response.error()))
+    return
+  }
+  // Cache-first only for versioned static PWA artwork.
   if (APP_SHELL.includes(url.pathname)) {
     event.respondWith(caches.match(request).then(hit => hit || fetch(request)))
   }
