@@ -58,3 +58,50 @@ html.pr-edition-2027[data-pr-edition-scope="platform"] body .vuelta.vuelta .lv-p
 @keyframes rk27-travel{to{stroke-dashoffset:-32}}
 .rk27-marker[aria-pressed=true]>.rk27-avatar{transition:box-shadow .2s ease}
 @media(prefers-reduced-motion:reduce){.rk27-road>path:last-child{animation:none!important}.rk27-marker[aria-pressed=true]>.rk27-avatar{transition:none}}
+
+/* La Vuelta: layered, chromatic contour relief. Labels sit on two independent
+   rails and connect to the exact measured positions; no fake elevation/GPS. */
+.vuelta .rk27-roadmap.rk27-relief-map{
+ height:calc(var(--plot-height) + 94px);padding:38px 5px 56px 34px;
+ background:radial-gradient(ellipse at 56% 48%,#24301c33 0%,transparent 70%),#141714;
+ border-color:#eef3e322;border-radius:21px;overflow:hidden;
+}
+.rk27-relief-map .rk27-road-axis{top:38px;bottom:56px;left:3px;width:31px;border-color:#f5f6f32f}
+.rk27-relief-map .rk27-road-axis>span{right:4px;color:#e6ebdf;font-size:9px}
+.rk27-relief-map .rk27-road-axis i{font-size:7px;color:#c4cec0}
+.rk27-relief-map .rk27-road{overflow:visible}
+.rk27-relief-map .rk27-terrain-art{filter:drop-shadow(0 5px 11px #06090591)}
+.rk27-relief-map .rk27-position{
+ position:absolute;display:block;transform:translate(-50%,50%);z-index:2;width:7px;height:7px;border:1px solid #111411;
+ border-radius:50%;background:var(--point);outline:1px solid #f5f6f3bb;box-shadow:0 0 4px #161916;pointer-events:none
+}
+.rk27-relief-map .rk27-position[data-selected=true]{width:11px;height:11px;outline:2px solid #f5f6f3;box-shadow:0 0 0 4px #111411a8}
+.rk27-relief-map .rk27-marker.rk27-callout{
+ position:absolute;left:var(--rail);bottom:calc(var(--p)*100%);transform:translate(-50%,50%);
+ width:26%;min-width:0;max-width:105px;min-height:63px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:3px;padding:2px 0;color:#f5f6f3;background:transparent;border:0;z-index:3;text-align:center
+}
+.rk27-callout-photo{position:relative;display:grid;place-items:center;width:34px;height:34px;flex:none;border:1px solid var(--marker-color);border-radius:50%;background:#141714;box-shadow:0 0 0 2px #141714cc}
+.rk27-relief-map .rk27-callout-photo .rk27-avatar{width:30px;height:30px;border:0;box-shadow:none}
+.rk27-callout-photo>b{position:absolute;right:-4px;bottom:-1px;background:#111411;color:#f5f6f3;font-size:9px;padding:1px 3px;border-radius:99px;border:1px solid var(--marker-color)}
+.rk27-callout-name{display:grid;gap:1px;position:relative;z-index:1;width:100%;max-width:104px;min-width:0;color:#f5f6f3;text-align:center;padding:1px 2px;background:#141714d9;border-radius:4px}
+.rk27-callout-name strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:9px;line-height:1.12;font-weight:800;overflow-wrap:anywhere}
+.rk27-callout-name>span{color:var(--marker-color);font-size:9px;line-height:1;white-space:nowrap;font-weight:950;letter-spacing:-.035em}
+.rk27-relief-map .rk27-callout[aria-pressed=true] .rk27-callout-photo{box-shadow:0 0 0 3px var(--marker-color),0 0 13px var(--marker-color)}
+.rk27-relief-map .rk27-callout[aria-pressed=true] .rk27-callout-name{outline:1px solid var(--marker-color);background:#20251f}
+.rk27-relief-map .rk27-callout:hover .rk27-callout-photo{border-color:#fff}
+.rk27-relief-map .rk27-callout:focus-visible{outline:2px solid #dfff00;outline-offset:2px;border-radius:9px}
+.rk27-ribbon-motion{animation:rk27-ribbon-glide 14s linear infinite}
+@keyframes rk27-ribbon-glide{to{stroke-dashoffset:-112}}
+.rk27-empty-route{position:absolute;inset:35% 12%;text-align:center;color:#cbd0c5;font-size:12px;display:grid;place-items:center}
+@media(min-width:650px){.rk27-relief-map .rk27-marker.rk27-callout{max-width:133px}.rk27-callout-name strong{font-size:11px}.rk27-callout-name>span{font-size:10px}.rk27-callout-photo{width:39px;height:39px}.rk27-relief-map .rk27-callout-photo .rk27-avatar{width:34px;height:34px}}
+@media(max-width:355px){.vuelta .rk27-roadmap.rk27-relief-map{padding-left:29px;padding-right:4px}.rk27-relief-map .rk27-road-axis{width:25px}.rk27-callout-name strong{font-size:8px}.rk27-callout-name>span{font-size:8px}.rk27-callout-photo{width:31px;height:31px}.rk27-relief-map .rk27-callout-photo .rk27-avatar{width:27px;height:27px}}
+@media(prefers-reduced-motion:reduce){.rk27-ribbon-motion{animation:none!important}}
+.rk27-graph-controls{display:flex;gap:5px;align-items:center;justify-content:flex-start;margin-top:-6px}
+.rk27-graph-toggle{min-height:36px;border:1px solid #f5f6f32d;border-radius:999px;color:#d7e0d3;padding:7px 11px;font-size:10px;font-weight:850;background:#111411;white-space:nowrap}
+.rk27-graph-toggle[aria-pressed=true]{background:#f5f6f3;color:#111411;border-color:#f5f6f3}
+.rk27-callout-photo[data-group=true]{width:47px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:flex-start;padding-left:2px}
+.rk27-callout-stack{position:absolute;display:flex;align-items:center;left:20px;top:6px}
+.rk27-relief-map .rk27-callout-stack .rk27-avatar{width:21px;height:21px;border:1px solid #141714}
+.rk27-callout-stack .rk27-avatar+.rk27-avatar{margin-left:-8px}
+.rk27-callout-photo[data-group=true]>b{right:-5px;bottom:-4px;z-index:2}

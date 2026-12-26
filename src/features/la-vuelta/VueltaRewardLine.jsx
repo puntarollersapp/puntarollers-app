@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import VueltaIcon from './VueltaIcon'
 import './vueltaRoute2027.css'
+import './goalsPremium2027.css'
 
 const levels=[
   {title:'Primer impulso',icon:'bolt'},
@@ -30,44 +31,47 @@ export default function VueltaRewardLine({km,milestones,people,countGoal}){
   const current=statuses[active]
   if(!current)return null
   const completed=statuses.filter(s=>s.open).length
-  return <section className="vuelta-milestones lv-reward-line lv-premium-route" aria-label="Metas Punta Rollers en Calle">
-    <div className="lv-sectionhead"><span className="vuelta-kicker">OBJETIVOS DE LA COMUNIDAD</span><h2>Metas Punta Rollers en Calle</h2><p>Un recorrido, tres hitos y un equipo.</p></div>
-    <div className="lv-route-console">
-      <div><span>DISTANCIA COLECTIVA</span><strong>{fmt(km)} <small>km</small></strong></div>
-      <div className="lv-route-count"><span>{completed} / {statuses.length}</span><small>Hitos alcanzados</small></div>
-    </div>
-    <div className="lv-route-stations" role="group" aria-label="Elegí un hito de la ruta">
+  return <section className="lv-goals-premium" aria-label="Metas Punta Rollers en Calle">
+    <header className="lv-goals-header">
+      <div><span className="lv-goals-kicker"><i/> RUMBO A LA META</span><h2>Metas Punta Rollers en Calle</h2></div>
+      <div className="lv-goals-count"><strong>{completed}<span> / {statuses.length}</span></strong><small>METAS LOGRADAS</small></div>
+    </header>
+    <div className="lv-goals-total"><span>Distancia colectiva</span><strong>{fmt(km)} <small>km</small></strong></div>
+    <div className="lv-goals-board" role="group" aria-label="Elegí una meta de la comunidad">
       {statuses.map(({m,open,distance,progress},i)=>{
         const phase=open?'open':distance?'participation':'locked'
-        return <button type="button" className="lv-route-station" key={m} data-phase={phase} aria-pressed={active===i} aria-label={`${levels[i].title}, ${m} km, ${open?'meta lograda':distance?'distancia cumplida, falta participación':'en camino'}`} onClick={()=>setSelected(i)}>
-          <span className="lv-route-index" aria-hidden="true">0{i+1}</span>
-          <span className="lv-route-badge" aria-hidden="true"><VueltaIcon name={levels[i].icon} size={26}/></span>
-          <span className="lv-route-station-copy">
-            <span>{levels[i].title}</span>
-            <strong>{m} <small>km</small></strong>
-            <span className="lv-route-state"><i aria-hidden="true"/>{open?'Hito logrado':distance?'Falta participación':'En camino'}</span>
+        return <button type="button" className="lv-goals-level" key={m} data-level={i} data-phase={phase} aria-pressed={active===i} aria-label={`${levels[i].title}, ${m} km, ${open?'meta lograda':distance?'distancia cumplida, falta participación':'en camino'}`} onClick={()=>setSelected(i)}>
+          <span className="lv-goals-stage">NIVEL 0{i+1}</span>
+          <span className="lv-goals-insignia" aria-hidden="true">
+            <svg className="lv-goals-emblem" viewBox="0 0 100 106" fill="none">
+              <path className="lv-goals-shield" d="M50 5 87 23 90 66 50 96 10 66 13 23Z"/>
+              <path className="lv-goals-bevel" d="M50 12 80 27 83 63 50 88 17 63 20 27Z"/>
+              <path className="lv-goals-wings" d="M5 38H16M5 46H13M84 38H95M87 46H95M33 91 50 103 67 91"/>
+              <circle className="lv-goals-ring-track" cx="50" cy="49" r="30"/>
+              <circle className="lv-goals-ring-value" cx="50" cy="49" r="30" pathLength="100" transform="rotate(-90 50 49)" strokeDasharray={`${progress*100} 100`}/>
+              <path className="lv-goals-tick" d="M50 5v6M13 23l5 3m69-3-5 3"/>
+            </svg>
+            <span className="lv-goals-symbol"><VueltaIcon name={levels[i].icon} size={27} strokeWidth={2.3}/></span>
+            {open&&<span className="lv-goals-done">✓</span>}
           </span>
-          <span className="lv-route-rail" aria-hidden="true"><i style={{width:`${progress*100}%`}}/></span>
+          <strong>{m}<small> km</small></strong>
+          <span className="lv-goals-name">{levels[i].title}</span>
+          <span className="lv-goals-status"><i/>{open?'Lograda':distance?'Participación':'En camino'}</span>
         </button>
       })}
     </div>
-    <div className="lv-route-detail" key={active} data-phase={current.open?'open':current.distance?'participation':'locked'} aria-live="polite">
-      <div className="lv-route-detail-top">
-        <span className="lv-route-detail-tag"><span>HITO 0{active+1}</span><strong>{current.open?'LOGRADO':current.distance?'PARTICIPACIÓN PENDIENTE':'EN CAMINO'}</strong></span>
-        <VueltaIcon name={current.open?'sparkle':'flag'} size={28}/>
-      </div>
-      <h3>{levels[active].title}</h3>
-      <p>{current.open?'¡Hito logrado en equipo!':km<current.m?`Faltan ${fmt(current.m-km)} km${active===2?` y la meta final pide ${countGoal} personas en total`:''}.`:`Distancia cumplida. Faltan ${countGoal-people} personas.`}</p>
-      <div className="lv-route-meter">
+    <div className="lv-goals-detail" key={active} data-level={active} data-phase={current.open?'open':current.distance?'participation':'locked'} aria-live="polite">
+      <div className="lv-goals-detail-top"><div><span className="lv-goals-detail-kicker">Nivel 0{active+1} <span>·</span> {current.open?'Meta lograda':current.distance?'Falta participación':'En camino'}</span><h3>{levels[active].title}</h3></div><strong className="lv-goals-percent" aria-label={Math.round(current.progress*100)+'% de distancia'}>{Math.round(current.progress*100)}<small>%</small><span className="lv-goals-percent-label">DISTANCIA</span></strong></div>
+      <p>{current.open?'¡Meta lograda en equipo!':km<current.m?`Faltan ${fmt(current.m-km)} km${active===2?` y la meta final pide ${countGoal} personas en total`:''}.`:`Distancia cumplida. Faltan ${countGoal-people} personas.`}</p>
+      <div className="lv-goals-meter">
         <div><span>Distancia</span><strong>{fmt(Math.min(km,current.m))} / {current.m} km</strong></div>
-        <progress max={current.m} value={Math.max(0,Math.min(km,current.m))} aria-label="Distancia del hito"/>
+        <progress max={current.m} value={Math.max(0,Math.min(km,current.m))} aria-label="Distancia de la meta"/>
       </div>
-      {active===2&&<div className="lv-route-meter">
+      {active===2&&<div className="lv-goals-meter">
         <div><span>Participación</span><strong>{people} / {countGoal} personas</strong></div>
-        <progress max={countGoal} value={Math.max(0,Math.min(people,countGoal))} aria-label="Participación del hito"/>
+        <progress max={countGoal} value={Math.max(0,Math.min(people,countGoal))} aria-label="Participación de la meta"/>
       </div>}
-
     </div>
-    <div className="lv-route-disclaimer"><VueltaIcon name="flag" size={15}/><small>Metas colectivas de distancia y participación. No otorgan premios.</small></div>
+    <footer className="lv-goals-foot"><VueltaIcon name="flag" size={15}/><small>Metas colectivas de distancia y participación. No otorgan premios.</small></footer>
   </section>
 }

@@ -1,0 +1,75 @@
+/* 2027 owner edition: self-contained milestone instrument panel. */
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-premium {
+  --goal-ink:#edf4e7;--goal-muted:#a3afa3;--goal-lime:#c8ff59;
+  position:relative;isolation:isolate;box-sizing:border-box;min-width:0;
+  margin-top:18px;padding:18px 14px 14px;
+  color:var(--goal-ink);
+  border:1px solid #354139;border-radius:24px;
+  background:radial-gradient(ellipse at 48% -18%,#46602b55,transparent 50%),linear-gradient(165deg,#151d1a,#0b100e 65%);
+  box-shadow:0 16px 36px #0004;
+  overflow:hidden;
+}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-premium * {box-sizing:border-box}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-header {display:flex;align-items:center;justify-content:space-between;gap:10px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-header h2 {font-size:clamp(18px,5vw,23px);font-weight:800;letter-spacing:-.04em;line-height:1.08;margin:8px 0 0;max-width:235px;color:var(--goal-ink)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-kicker {font-size:9px;letter-spacing:.14em;font-weight:800;color:var(--goal-lime);display:flex;align-items:center;gap:6px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-kicker i {width:6px;height:6px;background:currentColor;border-radius:50%;box-shadow:0 0 8px currentColor}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-count {flex:none;display:flex;flex-direction:column;align-items:flex-end;border-left:1px solid #50614470;padding-left:10px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-count strong {font-size:27px;font-weight:900;letter-spacing:-.08em;line-height:1;color:var(--goal-lime);font-variant-numeric:tabular-nums}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-count strong span {font-size:16px;color:#adb8a7}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-count small {font-size:8px;color:#becbb6;font-weight:700;letter-spacing:.03em;margin-top:5px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-total {display:flex;justify-content:space-between;align-items:center;margin:17px 0 9px;color:var(--goal-muted);border-top:1px solid #ffffff10;padding-top:12px;font-size:11px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-total strong {font-size:19px;color:var(--goal-ink);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-total strong small {font-size:11px;letter-spacing:0;color:var(--goal-muted)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-board {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;position:relative}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-board:before {content:"";position:absolute;top:75px;left:13%;right:13%;height:1px;background:linear-gradient(90deg,#ff9a42,#a9fb6a,#68dbea);opacity:.45;box-shadow:0 0 7px #c8ff59}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-premium [data-level="0"] {--level-color:#ffb35f;--level-wash:#ff9a4224}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-premium [data-level="1"] {--level-color:#c8ff59;--level-wash:#c8ff5921}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-premium [data-level="2"] {--level-color:#80e8f6;--level-wash:#68dbea22}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-level {appearance:none;cursor:pointer;font:inherit;text-align:center;padding:9px 3px 8px;background:#0c100f70;border:1px solid #ffffff0e;border-radius:14px;display:flex;align-items:center;flex-direction:column;min-width:0;color:var(--goal-ink);position:relative;transition:border-color .24s,background .24s,transform .24s}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-level[aria-pressed="true"] {border-color:var(--level-color);background:linear-gradient(160deg,var(--level-wash),#101611);box-shadow:inset 0 0 14px var(--level-wash)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-level:focus-visible {outline:2px solid white;outline-offset:2px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-stage {font-size:9px;letter-spacing:.1em;font-weight:750;color:var(--level-color)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-insignia {display:block;position:relative;width:min(100%,106px);aspect-ratio:100/106;margin:4px 0 3px;color:var(--level-color);filter:drop-shadow(0 3px 5px #000)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-emblem {position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-shield {fill:#18231d;stroke:currentColor;stroke-opacity:.82;stroke-width:1.2}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-bevel {fill:var(--level-wash);stroke:currentColor;stroke-opacity:.3;stroke-width:1}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-wings,html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-tick {stroke:currentColor;stroke-width:1.5;stroke-linecap:round;opacity:.6}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-ring-track {stroke:#fff2;stroke-width:3}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-ring-value {stroke:currentColor;stroke-width:3;stroke-linecap:round;animation:lvgoals-ring .65s ease-out both;filter:drop-shadow(0 0 3px currentColor)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-symbol {position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);display:grid;place-items:center;width:39%;aspect-ratio:1;border-radius:50%;color:var(--level-color);background:radial-gradient(circle,var(--level-wash),#0b1410 70%)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-level[aria-pressed="true"] .lv-goals-insignia {animation:lvgoals-breathe 3s ease-in-out infinite}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-done {position:absolute;right:9%;bottom:12%;border:2px solid #132014;border-radius:50%;width:20px;height:20px;background:#c8ff59;color:#101e0c;font-size:12px;font-weight:900;display:grid;place-items:center}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-level>strong {font-size:22px;font-weight:870;line-height:1.1;letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:var(--goal-ink)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-level>strong small {font-size:10px;letter-spacing:0;color:var(--goal-muted)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-name {font-size:10px;line-height:1.2;font-weight:700;margin:4px 0 6px;min-height:24px;display:grid;place-items:center;color:#d7e4d6}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-status {font-size:9px;font-weight:750;color:#b8c3b4;display:flex;align-items:center;gap:4px;letter-spacing:-.02em}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-status i {width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-level[data-phase="open"] .lv-goals-status {color:#c8ff59}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-level[data-phase="participation"] .lv-goals-status {color:#ffb35f}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-detail {position:relative;overflow:hidden;margin-top:10px;padding:14px 12px;background:radial-gradient(ellipse at 95% 0,var(--level-wash),transparent 60%),#121c17;border-radius:14px;border:1px solid #50614f66;animation:lvgoals-in .28s ease-out both}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-detail:before {position:absolute;content:"";width:35px;height:2px;top:0;left:12px;background:var(--level-color);box-shadow:0 0 12px var(--level-color)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-detail-top {display:flex;align-items:center;justify-content:space-between;gap:8px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-detail-kicker {font-size:10px;color:var(--level-color);font-weight:780}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-detail-kicker span {opacity:.6}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-detail h3 {font-size:18px;line-height:1.1;margin:5px 0 0;letter-spacing:-.04em;color:var(--goal-ink)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-percent {font-size:29px;line-height:1;font-weight:880;color:var(--level-color);letter-spacing:-.07em;font-variant-numeric:tabular-nums;white-space:nowrap}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-percent small {font-size:15px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-detail p {font-size:12px;color:#c0cbbf;line-height:1.4;margin:8px 0 13px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-meter {margin-top:9px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-meter>div {display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--goal-muted);margin-bottom:6px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-meter strong {color:#edf4e7;font-size:11px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-meter progress {display:block;width:100%;height:7px;appearance:none;accent-color:var(--level-color);background:#ffffff12;border:0;border-radius:8px;overflow:hidden}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-meter progress::-webkit-progress-bar {background:#ffffff12;border-radius:8px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-meter progress::-webkit-progress-value {background:linear-gradient(90deg,var(--level-color),#e7ffbc);border-radius:8px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-meter progress::-moz-progress-bar {background:var(--level-color);border-radius:8px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-foot {display:flex;align-items:center;gap:7px;margin-top:11px;color:#aab9a8}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-foot svg {flex:none;color:var(--goal-lime)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-foot small {font-size:10px;line-height:1.35}
+@keyframes lvgoals-ring {from{stroke-dasharray:0 100}}
+@keyframes lvgoals-breathe {0%,100%{filter:drop-shadow(0 3px 5px #000)}50%{filter:drop-shadow(0 0 8px var(--level-wash)) drop-shadow(0 3px 5px #000)}}
+@keyframes lvgoals-in {from{opacity:.4;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-premium *,html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-premium *:before {animation:none!important;transition:none!important}}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-percent-label{
+ display:block;text-align:right;color:var(--goal-muted);font-weight:750;font-size:8px;line-height:1.1;letter-spacing:.105em;margin-top:3px;
+}
