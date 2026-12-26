@@ -2,6 +2,7 @@ import {useLayoutEffect,useRef} from 'react'
 import {Link,useLocation,useNavigate} from 'react-router-dom'
 import {usePrGoOwnerEdition} from '../lib/prGoLaunchOwner'
 import {prBackHistory,prBackFallback,hasStandaloneOwnerBar} from '../lib/pr27Back'
+import rolli from '../assets/mascot/rolli.webp'
 import workshopPhoto from '../assets/workshop/wheel-service-cover.webp'
 import './owner-header-2027.css'
 
@@ -43,6 +44,7 @@ export default function OwnerHeader2027({user,title,onLogout}){
       <span className="pr27-top-workshop-label"><small>MANTENIMIENTO PR</small><strong>Tu Taller</strong></span>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
     </Link>
+    <Link to="/app/rolli" aria-label="Buscar con Rolli" title="Buscar con Rolli" className="pr27-top-mascot" aria-current={location.pathname==='/app/rolli'?'page':undefined}><img src={rolli} alt=""/><span aria-hidden="true">⌕</span></Link>
     <button type="button" onClick={onLogout} aria-label="Cerrar sesión" title="Cerrar sesión" className="pr27-top-logout"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6"/></svg></button>
    </div>
    {title&&<div className="pr27-top-title">{title}</div>}

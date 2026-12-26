@@ -104,3 +104,5 @@ html.pr-edition-2027[data-pr-edition-scope] .pr27-command-drawer .prcmd-connecti
 .prcmd-metric-top>.prcmd-go-brand{display:flex;align-items:center;gap:3px;margin-left:0;min-width:0;color:#f5f6f3}
 .prcmd-go-brand img{width:31px;height:28px;max-width:none;flex:none;object-fit:contain}
 .prcmd-go-brand b{font-weight:950;font-style:italic;white-space:nowrap;letter-spacing:-.06em;font-size:12px;color:#F5F6F3}
+
+.prcmd-rolli{margin:13px 0;display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #dfff0066;border-radius:15px;background:#dfff0016;color:#f5f6f3;text-decoration:none}.prcmd-rolli img{width:50px;height:50px;object-fit:contain}.prcmd-rolli div{min-width:0;flex:1}.prcmd-rolli small{display:block;color:#dfff00;font-size:9px;font-weight:900;letter-spacing:.06em}.prcmd-rolli strong{display:block;font-size:13px;line-height:1.2;font-weight:900;margin-top:4px}.prcmd-rolli b{color:#dfff00}

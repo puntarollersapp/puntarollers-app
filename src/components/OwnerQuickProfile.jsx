@@ -4,6 +4,7 @@ import {Link} from 'react-router-dom'
 import {supabase} from '../lib/supabase'
 import {combineSkatingSources,readPrGoActivities} from '../lib/prSkatingSources'
 import {PilotFrame,useProfilePilot,GO_MARK} from './profile/ProfileSummer2027Extras'
+import rolli from '../assets/mascot/rolli.webp'
 import PRWeather from './PRWeather'
 import VerifiedBadge from './VerifiedBadge'
 import {useOwnerFamily} from '../lib/useOwnerFamily'
@@ -92,6 +93,7 @@ export default function OwnerQuickProfile({user,onClose}){
        <Link to="/app/qr-id" onClick={onClose} className="prcmd-qr"><span><Icon d={glyphs.qr}/><b>↗</b></span><strong>QR de clase</strong><small>Tu asistencia</small></Link>
        <Link to="/app/mi-pr" onClick={onClose} className="prcmd-mi"><span><Icon d={glyphs.mypr}/><b>↗</b></span><strong>Mi PR</strong><small>Tu mundo PR</small></Link>
       </nav>
+      <Link to="/app/rolli" className="prcmd-rolli" onClick={onClose}><img src={rolli} alt=""/><div><small>NUEVO · TU GUÍA PR</small><strong>¿Qué buscás? Preguntale a Rolli</strong></div><b aria-hidden="true">↗</b></Link>
       <div className="prcmd-section-head"><span>EN MOVIMIENTO</span><i/></div>
       <div className="pr27-drawer-metrics prcmd-metrics">
        <Link to="/app/pr-go?vista=lanzamiento" onClick={onClose} style={team?{'--prcmd-team':team.color}:undefined}><div className="prcmd-metric-top"><span className="prcmd-go-brand"><img src={GO_MARK} alt=""/><b>PR GO</b></span><span aria-hidden="true">↗</span></div><strong className="prcmd-gym" style={{color:team?.color}}>{team?'Gym '+team.name:pilot.state.status==='ok'?'Sin gimnasio':pilot.state.status==='loading'?'Consultando…':'No verificado'}</strong><small>Tu gimnasio</small></Link>
