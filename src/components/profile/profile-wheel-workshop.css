@@ -119,3 +119,54 @@
   .pr-wheelFeature>.pr-wheelHero .pr-wheelHero-photo{object-fit:contain;aspect-ratio:auto;height:auto;width:100%;min-height:95px}
   .pr-wheelFeature>.pr-wheelHero .pr-wheelHero-copy{padding:13px}
 }
+
+/* Owner Summer 2027: a single, detailed equipment photo rather than paired boots. */
+.pr-summer27 .pr-wheelFeature > summary.pr-wheelHero--editorial{
+  min-height:172px;display:grid;grid-template-columns:minmax(0,1fr) 43%;align-items:center;
+  overflow:hidden;isolation:isolate;border-radius:23px;
+}
+/* The photo has a dark workshop backdrop; blend it into the same full-card backdrop. */
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-wheelFeature > summary.pr-wheelHero--editorial{
+  background:radial-gradient(ellipse at 10% -20%,#283d64 0%,transparent 66%),#071522;
+  border-color:#7fffd44a;box-shadow:inset 0 1px 0 #a4fff413;
+}
+.pr-summer27 .pr-wheelFeature > summary.pr-wheelHero--editorial::before{display:none}
+.pr-summer27 .pr-wheelFeature > summary.pr-wheelHero--editorial .pr-wheelHero-copy{
+  grid-column:1;align-self:center;gap:6px;padding:17px 0 17px 19px;min-width:0;max-width:none;z-index:2;
+}
+.pr-summer27 .pr-wheelHero--editorial .pr-wheelKicker{
+  color:#a1ffe4;letter-spacing:.17em;font-weight:850;font-size:.65rem;
+}
+.pr-summer27 .pr-wheelHero--editorial .pr-wheelFeature-title{
+  max-width:12ch;font-size:clamp(1.5rem,5vw,2.1rem);line-height:1.03;color:#f7fcff;
+}
+.pr-summer27 .pr-wheelHero--editorial .pr-wheelFeature-title em{color:#95ffe0;font-style:normal}
+.pr-summer27 .pr-wheelHero--editorial .pr-wheelFeature-intro{color:#c8d9e6;line-height:1.4;max-width:28ch}
+.pr-summer27 .pr-wheelHero--editorial .pr-wheelFeature-cta{color:#b4ffec}
+.pr-summer27 .pr-wheelHero--editorial .pr-wheelHero-visual{
+  grid-column:2;position:relative;align-self:stretch;min-width:0;pointer-events:none;
+  overflow:hidden;
+}
+.pr-summer27 .pr-wheelHero--editorial .pr-wheelHero-detail{
+  position:absolute;inset:auto 0 0 auto;width:100%;height:100%;object-fit:contain;object-position:right bottom;
+  mask-image:radial-gradient(ellipse at 67% 65%,#000 32%,#000b 57%,transparent 91%);
+  filter:brightness(1.08);
+}
+@media(max-width:430px){
+  .pr-summer27 .pr-wheelFeature > summary.pr-wheelHero--editorial{grid-template-columns:minmax(0,1fr) 42%;min-height:167px}
+  .pr-summer27 .pr-wheelFeature > summary.pr-wheelHero--editorial .pr-wheelHero-copy{padding:15px 0 15px 14px}
+  .pr-summer27 .pr-wheelHero--editorial .pr-wheelFeature-title{font-size:clamp(1.35rem,5.6vw,1.65rem)}
+}
+/* Integrate the macro photo into the card itself: feather both exposed edges,
+   avoid a visible pasted rectangular thumbnail. The one wheel stays intact. */
+.pr-summer27 .pr-wheelHero--editorial .pr-wheelHero-detail{
+ inset:0;width:100%;height:100%;object-fit:cover;object-position:57% 55%;
+ mask-image:linear-gradient(90deg,transparent 0%,#000 27%),linear-gradient(180deg,transparent 0%,#000 20%,#000 90%,transparent 100%);
+ mask-composite:intersect;
+ -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 27%),linear-gradient(180deg,transparent 0%,#000 20%,#000 90%,transparent 100%);
+ -webkit-mask-composite:source-in;
+ filter:none;
+}
+.pr-summer27 .pr-wheelHero--editorial .pr-wheelFeature-title{font-size:clamp(1.55rem,6.4vw,2.15rem);line-height:1.02}
+.pr-summer27 .pr-wheelHero--editorial .pr-wheelFeature-title em{display:block;font-style:italic}
+@media(max-width:360px){.pr-summer27 .pr-wheelHero--editorial .pr-wheelFeature-title{font-size:1.38rem}}

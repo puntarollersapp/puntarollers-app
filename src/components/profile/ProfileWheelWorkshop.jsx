@@ -4,7 +4,7 @@ import wheelNew from '../../assets/workshop/wheel-new.webp'
 import wheelWorn from '../../assets/workshop/wheel-worn.webp'
 import wheelDamaged from '../../assets/workshop/wheel-damaged.webp'
 import skateAxle from '../../assets/workshop/skate-axle.webp'
-import skatesHero from '../../assets/workshop/skates-hero.webp'
+import wheelServiceCover from '../../assets/workshop/wheel-service-cover.webp'
 import skateMap from '../../assets/workshop/skate-map.webp'
 
 const kinds={inspected:'Revisaste las ruedas',rotated:'Rotaste las ruedas'}
@@ -54,7 +54,7 @@ export function useWheelWorkshop(ownerId){
 }
 
 function WheelArt(){
-  return <img src={skatesHero} className="pr-wheelHero-photo" alt="" width="900" height="418" decoding="async"/>
+  return <span className="pr-wheelHero-visual" aria-hidden="true"><img src={wheelServiceCover} className="pr-wheelHero-detail" alt="" width="355" height="265" decoding="async"/></span>
 }
 
 const wearStates=[
@@ -158,7 +158,7 @@ export function WheelWorkshop({ workshop, blockRef }){
     setPlanMessage(answer==='saved'?(clear?'Aviso quitado.':'Fecha de revisión guardada.'):answer==='invalid'?'Elegí hoy o una fecha futura.':'No se pudo guardar en este navegador.')
   }
   return <details id="pr-taller" className="pr-wheel pr-wheelFeature" ref={blockRef}>
-    <summary className="pr-wheelHero">
+    <summary className="pr-wheelHero pr-wheelHero--editorial">
       <span className="pr-wheelHero-copy">
         <span className="pr-wheelKicker">TALLER PR</span>
         <span className="pr-wheelFeature-title">¡Rotar tus <em>ruedas!</em></span>
