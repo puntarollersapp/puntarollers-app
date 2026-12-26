@@ -100,7 +100,8 @@ function EntryRoutes() {
   const [holdIntro, setHoldIntro] = useState(() => isEntry)
   // One branded intro per document, never per route or session refresh.
   const [ownerIntroDone,setOwnerIntroDone]=useState(false)
-  const ownerIntro=active&&!loading&&!ownerIntroDone
+  const ownerEntry=(editionRoute||isEntry)&&!classic&&status==='allowed'
+  const ownerIntro=ownerEntry&&!loading&&!ownerIntroDone
   useEffect(()=>{
     if(!ownerIntro)return
     setHoldIntro(false)
@@ -127,8 +128,11 @@ function EntryRoutes() {
     params.set('vista','clasica')
     return <Edition2027Loading unavailable onRetry={retry} classicHref={pathname+'?'+params+hash}/>
   }
+  // The signed-in director never falls through to the holiday loader, even
+  // when opening the public start URL from the installed web app.
+  if(!classic&&isEntry&&((loading&&cachedOwner)||status==='checking'))return <Edition2027Loading/>
   if(ownerIntro)return <Edition2027Loading verified/>
-  return !active && isEntry && (loading || holdIntro) ? <LoadingScreen /> : <AppRoutes />
+  return !ownerEntry && isEntry && (loading || holdIntro) ? <LoadingScreen /> : <AppRoutes />
 }
 
 export default function App() {

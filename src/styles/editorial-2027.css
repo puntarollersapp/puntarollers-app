@@ -154,16 +154,6 @@ html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-mi-hub .pr27-mi-qr{
 }
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-mi-hub .pr27-mi-tool--card{background:linear-gradient(130deg,#262b23,#1a1e18);border-color:#dfff0049}
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-mi-hub .pr27-mi-tool--medal{background:linear-gradient(130deg,#262b23,#1a1e18);border-color:#cbd0c551}
-html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-welcome{
- background:#1a1e18;border-color:#dfff0050;box-shadow:0 14px 48px #10140eb8
-}
-html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-welcome-scene{
- background:linear-gradient(132deg,#262b23,#262b23);border-color:#cbd0c52e
-}
-html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-welcome-art span{color:#e8f4ba}
-html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-welcome-eyebrow,
-html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-welcome-count b{color:#dfff00}
-html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-welcome-next{background:linear-gradient(110deg,#dfff00,#dfff00);color:#1a1e18}
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-cover{
  background:linear-gradient(132deg,#262b23,#262b23 65%,#262b23)
 }
@@ -218,9 +208,6 @@ html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-quick-panel a:first
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-page :is(.pr-card,.pr-panel,.glass,.glass-dark){background:#21251f;border-color:#f5f6f325;box-shadow:none}
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-page :is(input,textarea):not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]){background-color:#171b16;border-color:#f5f6f337}
 html.pr-edition-2027[data-pr-edition-scope="platform"] :is(button,a,input,textarea,select):focus-visible{outline-color:#dfff00}
-html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-welcome{background:#21251f;border-color:#f5f6f345}
-html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-welcome-scene{background:repeating-linear-gradient(135deg,#23291f 0 19px,#293025 19px 20px)}
-html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-welcome-next{background:#dfff00;color:#141710}
 .pr27-loading{background:#111411;color:#f5f6f3}
 .pr27-loading-mark{background:#21251f;border-color:#dfff004a;box-shadow:0 0 0 10px #dfff0009,0 0 0 20px #dfff0005}
 .pr27-loading-mark i,.pr27-loading-kicker{color:#dfff00}
