@@ -6,8 +6,15 @@ export const MEMBERSHIP_PLANS=[
 ]
 export const membershipPlan=id=>MEMBERSHIP_PLANS.find(p=>p.id===id)||null
 export function membershipForDue(due){
- if(!due||due.periodo<MEMBERSHIP_START||!['pagado','bonificado','acuerdo'].includes(due.estado))return null
+ if(!due||typeof due.periodo!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(due.periodo)||due.periodo<MEMBERSHIP_START||!['pagado','bonificado','acuerdo'].includes(due.estado))return null
  return membershipPlan(due.modalidad_2027)
+}
+// The profile is a credential, not a catalog. An explicit active due is the
+// only source of a named plan; never substitute a demonstration or infer by amount.
+export function membershipCardState(due,paymentStatus){
+ if(paymentStatus?.personal)return {kind:'personal',plan:null}
+ const plan=paymentStatus?.badge==='ACTIVA'?membershipForDue(due):null
+ return plan?{kind:'active',plan}:{kind:'status',plan:null}
 }
 export function paymentAmountForPlan(id,standardAmount){
  const plan=membershipPlan(id);if(!plan)return null

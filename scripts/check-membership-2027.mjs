@@ -7,3 +7,23 @@ test('plan is explicit and active only in January or later',()=>{assert.equal(me
 test('Saturday remains one class across all plans',()=>{for(const p of ['standard','libre','vip'])assert.match(membershipPlan(p).description,/1 clase los sábados/);assert.equal(membershipPlan('vip').turn,'Con cambio de turno');assert.equal(membershipPlan('libre').turn,'Sin cambio de turno')})
 
 test('optional class price uses four weeks and real amounts',()=>{assert.deepEqual(approximateClassValue('standard',1200),{fee:1200,classes:8,value:150});assert.equal(approximateClassValue('standard',1500).value,188);assert.equal(approximateClassValue('standard',1700).value,213);assert.equal(approximateClassValue('libre',2000).value,167);assert.equal(approximateClassValue('vip',2200).value,183);assert.equal(approximateClassValue('standard',0),null)})
+
+test('profile credential never invents a plan for an unassigned, blocked or personal profile',async()=>{
+ const {membershipCardState}=await import('../src/lib/membership2027.js'),active={badge:'ACTIVA'},due={periodo:'2027-01-01',estado:'pagado',monto:2000}
+ assert.equal(membershipCardState(due,active).plan,null)
+ assert.equal(membershipCardState({...due,modalidad_2027:'standard'},active).plan.id,'standard')
+ assert.equal(membershipCardState({...due,modalidad_2027:'libre'},active).plan.id,'libre')
+ assert.equal(membershipCardState({...due,modalidad_2027:'vip'},{badge:'VENCIDA'}).plan,null)
+ assert.equal(membershipCardState({...due,modalidad_2027:'vip'},{badge:'ACTIVA',personal:true}).kind,'personal')
+ assert.equal(membershipCardState({...due,periodo:undefined,modalidad_2027:'vip'},active).plan,null)
+})
+test('private profile renders only the active credential and no modality picker',async()=>{
+ const {readFileSync}=await import('node:fs')
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+ const card=read('src/components/profile/Membership2027.jsx')
+ assert.doesNotMatch(card,/MEMBERSHIP_PLANS|setSample|Ver modalidades|membership-picker|plan.price/)
+ assert.match(card,/if\(!plan\)/);assert.match(card,/plan.days.map/);assert.match(card,/amount=\{due\?\.monto\}/)
+ assert.match(card,/id="pr-membresia"/)
+ assert.match(read('src/components/profile/ProfileSummer2027.jsx'),/profileHash!=='#pr-membresia'/)
+ assert.match(read('src/components/MembershipLaunch2027.jsx'),/MEMBERSHIP_PLANS/)
+})

@@ -1,5 +1,5 @@
 import Membership2027 from './Membership2027'
-import {membershipForDue} from '../../lib/membership2027'
+import {membershipCardState} from '../../lib/membership2027'
 import RollerClipsPreview from '../RollerClipsPreview'
 import { SocialProfileGallery, useSocialStatus } from '../community/PRSocial2'
 import {isRollerClipsPhone} from '../../lib/rollerClipsDevice'
@@ -107,6 +107,8 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
   const workshopBlock = useRef(null)
   const [workshopJump, setWorkshopJump] = useState(0)
   const {hash:profileHash,key:profileLocationKey} = useLocation()
+  const personalPlan=membershipCardState(membershipDue,paymentStatus).plan
+  useEffect(()=>{if(profileHash!=='#pr-membresia')return;const frame=requestAnimationFrame(()=>document.getElementById('pr-membresia')?.scrollIntoView({block:'start',behavior:'instant'}));return()=>cancelAnimationFrame(frame)},[profileHash,profileLocationKey])
   useEffect(() => { if(profileHash==='#pr-taller') setWorkshopJump(value=>value+1) }, [profileHash,profileLocationKey])
   useEffect(() => {
     if (!workshopJump) return
@@ -143,7 +145,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
       </div>
       <div className="pr-summer27-identity">
         <div className="pr-summer27-avatarWrap"><button type="button" aria-label="Ampliar foto de perfil" disabled={!picture} className="pr-summer27-photo" onClick={() => photo.current?.showModal()}>{picture ? <img src={picture} alt=""/> : initials}</button><span className="pr-summer27-avatarShine" aria-hidden="true"/>{accessory}</div>
-        <div className="pr-summer27-person"><p className="pr-summer27-kicker">TEMPORADA 2027</p><div className="pr-summer27-name"><h1>{name}</h1>{(profile.verificado === true || profile.verified === true) && <VerifiedBadge size={27}/>}</div><p className={'pr-summer27-status'+(paymentStatus.badge==='VENCIDA'?' pr-summer27-status--late':paymentStatus.badge==='REVISAR'?' pr-summer27-status--review':'')}><i/>{paymentStatus.title}{membershipForDue(membershipDue)?': '+membershipForDue(membershipDue).name:''}</p></div>
+        <div className="pr-summer27-person"><p className="pr-summer27-kicker">TEMPORADA 2027</p><div className="pr-summer27-name"><h1>{name}</h1>{(profile.verificado === true || profile.verified === true) && <VerifiedBadge size={27}/>}</div><p className={'pr-summer27-status'+(paymentStatus.badge==='VENCIDA'?' pr-summer27-status--late':paymentStatus.badge==='REVISAR'?' pr-summer27-status--review':'')}><i/>{paymentStatus.title}{personalPlan?': '+personalPlan.name:''}</p></div>
         <div className="pr-summer27-about">{bio && <p>{bio}</p>}<div className="pr-summer27-identityRow">{links.length > 0 && <nav aria-label="Mis redes sociales">{links.map(link => <a className={'pr-summer27-social pr-summer27-social--'+link.key} key={link.key} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label} title={link.label}><SocialMark name={link.key}/></a>)}</nav>}<PilotCover state={pilot.state}/></div></div>
       </div>
       <dialog className="pr-summer27-portrait" ref={photo} aria-label="Foto de perfil">{picture && <img src={picture} alt={'Foto de ' + name}/>}<form method="dialog"><button className="pr-summer27-outline">Cerrar foto</button></form></dialog>

@@ -7,7 +7,7 @@ const entries = [
  ['feed','RollerFeed','Mirá las novedades y publicaciones de la comunidad.','Comunidad','/app/actividad','noticias publicaciones feed rollerfeed fotos historias comunidad novedades'],
  ['publish','Publicar en RollerFeed','Compartí una foto o una publicación.','Comunidad','/app/actividad?publicar=1','publicar compartir subir foto post video crear publicacion'],
  ['profile','Mi perfil','Tu identidad, foto, datos y membresía.','Identidad','/app/perfil','perfil foto nombre datos cuenta miembro mensualidad membresia cuota pago cambiar contraseña pin'],
- ['membership','Mi membresía','Consultá tu modalidad y cuota en tu perfil.','Identidad','/app/perfil','membresia pago mensualidad cuota precio importe pase libre vip standard estandar vencimiento'],
+ ['membership','Mi membresía','Consultá tu modalidad y cuota en tu perfil.','Identidad','/app/perfil#pr-membresia','membresia pago mensualidad cuota precio importe pase libre vip standard estandar vencimiento'],
  ['mypr','Mi PR','Tus herramientas y beneficios en un solo lugar.','Identidad','/app/mi-pr','mi pr herramientas identidad credenciales beneficios'],
  ['go','PR GO','Descubrí el juego, gimnasios y conquistas.','Patinaje','/app/pr-go?vista=lanzamiento','pr go prgo juego gimnasios equipo conquista territorio xp monedas niveles roller dex cromos postales'],
  ['ranking','La Vuelta y metas','Seguí los kilómetros y objetivos compartidos.','Entrenamiento','/ranking-semanal','ranking vuelta kilometros km metas energia colectiva grupo distancia participacion'],
