@@ -110,7 +110,7 @@ html.pr-edition-2027 .pr-desk-switch:hover,html.pr-edition-2027 .pr-desktop-rest
 .pr27-nav-half svg{width:23px;height:23px}
 .pr27-nav-half[aria-current="page"]::after{position:absolute;content:"";bottom:3px;width:20px;height:2px;background:currentColor;border-radius:3px}
 .pr27-nav-badge{position:absolute;right:0;top:-4px;background:#dfff00;color:#1a1e18;padding:2px 4px;min-width:14px;border:1px solid #1a1e18;border-radius:999px;font-size:8px;line-height:1.1;font-weight:950}
-.pr27-nav-feed .pr27-nav-badge{top:-6px;right:-1px;background:#fff;color:#1a1e18;font-size:9px;border:1px solid #dfff00}
+.pr27-nav-feed .pr27-nav-badge{top:-6px;left:4px;right:auto;z-index:6;background:#fff;color:#1a1e18;font-size:9px;border:1px solid #dfff00}
 .pr27-nav-tools{display:flex;gap:5px;min-height:31px;align-items:stretch;margin-top:5px;background:#1a1e18a8;border:1px solid #dfff001d;border-radius:12px}
 .pr27-nav-tools a{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;color:#cbd0c5;font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;border-radius:11px}
 .pr27-nav-tools a[aria-current="page"]{background:#dfff001d;color:#e8f4ba}

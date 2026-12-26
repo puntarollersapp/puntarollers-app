@@ -1,3 +1,5 @@
+import Membership2027 from './Membership2027'
+import {membershipForDue} from '../../lib/membership2027'
 import RollerClipsPreview from '../RollerClipsPreview'
 import { SocialProfileGallery, useSocialStatus } from '../community/PRSocial2'
 import {isRollerClipsPhone} from '../../lib/rollerClipsDevice'
@@ -98,7 +100,7 @@ function ProfileClub({ profile, loading, stravaConnected, stravaConnecting, stra
     {observations&&<details id="observaciones" className="pr-summer27-clubCard pr-summer27-observations"><summary><span className="pr-summer27-observationIcon"><SummerVector type="note"/></span><span><strong>Observaciones de clase</strong><small>Acá tus profes te dejan devoluciones para ayudarte a seguir mejorando.</small></span></summary>{observations}</details>}
   </section></div>
 }
-export default function ProfileSummer2027({ profile, stats, badges = [], friends = [], paymentStatus, accessory, recent = [], loading, stravaConnected, stravaConnecting, stravaError, onConnectStrava, observations, referral, authId }) {
+export default function ProfileSummer2027({ profile, stats, badges = [], friends = [], paymentStatus, membershipDue, accessory, recent = [], loading, stravaConnected, stravaConnecting, stravaError, onConnectStrava, observations, referral, authId }) {
   const [view, setView] = useState('Muro')
   const clipsOnPhone=isRollerClipsPhone()
   const workshop=useWheelWorkshop(profile.id)
@@ -141,7 +143,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
       </div>
       <div className="pr-summer27-identity">
         <div className="pr-summer27-avatarWrap"><button type="button" aria-label="Ampliar foto de perfil" disabled={!picture} className="pr-summer27-photo" onClick={() => photo.current?.showModal()}>{picture ? <img src={picture} alt=""/> : initials}</button><span className="pr-summer27-avatarShine" aria-hidden="true"/>{accessory}</div>
-        <div className="pr-summer27-person"><p className="pr-summer27-kicker">TEMPORADA 2027</p><div className="pr-summer27-name"><h1>{name}</h1>{(profile.verificado === true || profile.verified === true) && <VerifiedBadge size={27}/>}</div><p className={'pr-summer27-status'+(paymentStatus.badge==='VENCIDA'?' pr-summer27-status--late':paymentStatus.badge==='REVISAR'?' pr-summer27-status--review':'')}><i/>{paymentStatus.title}</p></div>
+        <div className="pr-summer27-person"><p className="pr-summer27-kicker">TEMPORADA 2027</p><div className="pr-summer27-name"><h1>{name}</h1>{(profile.verificado === true || profile.verified === true) && <VerifiedBadge size={27}/>}</div><p className={'pr-summer27-status'+(paymentStatus.badge==='VENCIDA'?' pr-summer27-status--late':paymentStatus.badge==='REVISAR'?' pr-summer27-status--review':'')}><i/>{paymentStatus.title}{membershipForDue(membershipDue)?': '+membershipForDue(membershipDue).name:''}</p></div>
         <div className="pr-summer27-about">{bio && <p>{bio}</p>}<div className="pr-summer27-identityRow">{links.length > 0 && <nav aria-label="Mis redes sociales">{links.map(link => <a className={'pr-summer27-social pr-summer27-social--'+link.key} key={link.key} href={link.href} target="_blank" rel="noopener noreferrer" aria-label={link.label} title={link.label}><SocialMark name={link.key}/></a>)}</nav>}<PilotCover state={pilot.state}/></div></div>
       </div>
       <dialog className="pr-summer27-portrait" ref={photo} aria-label="Foto de perfil">{picture && <img src={picture} alt={'Foto de ' + name}/>}<form method="dialog"><button className="pr-summer27-outline">Cerrar foto</button></form></dialog>
@@ -150,6 +152,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
       {authId&&<Link to="/app/qr-id" className="pr-summer27-essentialsQR"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="M5 17V5h12M31 5h12v12M43 31v12H31M17 43H5V31"/><path d="M13 13h8v8h-8zM27 13h7v8h-7zM13 27h8v7h-8zM27 27h3v3h-3zM34 28v6h-5"/></svg><span><small>ASISTENCIA</small><strong>Mi QR ID</strong></span><b aria-hidden="true">↗</b></Link>}
       <Link to="/app/prcard" className="pr-summer27-essentialsCard"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="6"/><path d="M5 19h38M13 29h11m4 0h7"/></svg><span><small>BENEFICIOS</small><strong>PR Card</strong></span><b aria-hidden="true">↗</b></Link>
     </nav>
+    <Membership2027 due={membershipDue} paymentStatus={paymentStatus}/>
     <WheelWorkshop workshop={workshop} blockRef={workshopBlock}/>
     <ProfileAccessories profile={profile} compact/>
     <Link to="/app/comunidad" className="pr-summer27-circle"><div><p className="pr-summer27-kicker">TU CÍRCULO</p><h2>Amigos roller</h2></div><div className="pr-summer27-faces">{friends.slice(0,5).map((friend,i) => <span className="pr-summer27-friendTile" style={{'--friend-i':i}} key={friend.id || i}><ProfileAvatar profile={friend} className="h-full w-full" rounded="rounded-[10px]" badge={false}/></span>)}{friends.length>5 && <b>+{friends.length-5}</b>}{!friends.length && <span className="pr-summer27-add" aria-hidden="true">+</span>}</div><span className="pr-summer27-circle-arrow"><Icon name="arrow"/></span></Link>

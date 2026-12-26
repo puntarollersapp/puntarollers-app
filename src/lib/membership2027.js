@@ -1,0 +1,18 @@
+export const MEMBERSHIP_START='2027-01-01'
+export const MEMBERSHIP_PLANS=[
+ {id:'standard',name:'Standard',price:null,days:['Miércoles','Sábado'],turn:'Sin cambio de turno',description:'Tenés acceso a la clase de los miércoles y a 1 clase los sábados, sin cambio de horario.'},
+ {id:'libre',name:'Pase Libre',price:2000,days:['Lunes','Miércoles','Sábado'],turn:'Sin cambio de turno',description:'Tenés acceso a las clases de los lunes y miércoles y a 1 clase los sábados, sin cambio de turno.'},
+ {id:'vip',name:'Pase Libre VIP',price:2200,days:['Lunes','Miércoles','Sábado'],turn:'Con cambio de turno',description:'Tenés acceso a las clases de los lunes y miércoles y a 1 clase los sábados, con cambio de turno.'}
+]
+export const membershipPlan=id=>MEMBERSHIP_PLANS.find(p=>p.id===id)||null
+export function membershipForDue(due){
+ if(!due||due.periodo<MEMBERSHIP_START||!['pagado','bonificado','acuerdo'].includes(due.estado))return null
+ return membershipPlan(due.modalidad_2027)
+}
+export function paymentAmountForPlan(id,standardAmount){
+ const plan=membershipPlan(id);if(!plan)return null
+ return plan.price??standardAmount
+}
+export function validMembershipAmount(id,amount){
+ const plan=membershipPlan(id);return Boolean(plan&&Number.isFinite(Number(amount))&&Number(amount)>0&&Number(amount)<=1000000&&(plan.price===null||Number(amount)===plan.price))
+}
