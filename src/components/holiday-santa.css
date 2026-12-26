@@ -1,3 +1,4 @@
+/* Preserve the Christmas post and media, but its special skin is classic-only. */
 .pr-santa-hero{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(160px,.85fr);align-items:center;gap:clamp(4px,1vw,14px);padding:clamp(18px,3vw,40px);overflow:hidden;scroll-margin-top:94px;border:1px solid #c8ac754d;border-radius:28px;background:radial-gradient(ellipse at 86% 39%,#214d6e 0%,#102c4b 35%,transparent 72%),linear-gradient(145deg,#0b172b,#0b2540 70%,#4e202f);color:#f3f9ff;box-shadow:0 16px 48px #06121e66}
 .pr-santa-hero::before{position:absolute;inset:0;z-index:-1;content:"";pointer-events:none;opacity:.28;background:radial-gradient(circle at 19% 27%,#fbebc1 0 1px,transparent 2px),radial-gradient(circle at 60% 63%,#e2f4ff 0 1px,transparent 1.7px),radial-gradient(circle at 83% 32%,#d7f2ff 0 1px,transparent 2px);background-size:55px 57px,71px 53px,89px 92px}
 .pr-santa-hero::after{position:absolute;inset:8px;content:"";border:1px solid #e0c88c2c;border-radius:21px;pointer-events:none}
@@ -11,17 +12,17 @@
 .pr-santa-globe{width:min(100%,365px);height:auto;justify-self:center;filter:drop-shadow(0 10px 22px #0007)}
 .pr-header-seasonal.pr-header-seasonal--snow{position:relative;color:#fff1cb;background:radial-gradient(ellipse at 75% -10%,#437b9e,transparent 65%),linear-gradient(135deg,#122b4e,#16436c 76%,#472c46);border-color:#e8c888a6}
 .pr-header-seasonal--snow svg{color:#d6f0ff;filter:drop-shadow(0 0 6px #9fdcff99)}
-#social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f{border-color:#edcf9266!important;background:radial-gradient(ellipse at right top,#244b6b,transparent 62%),linear-gradient(155deg,#0f2943,#0c182b 75%,#321b2a)!important;box-shadow:0 16px 46px #04132255!important}
-#social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px 13px}
-#social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button{border:1px solid #efd6a47a;border-radius:12px;box-shadow:inset 0 0 0 3px #0c2037;isolation:isolate;background:#122741}
-#social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button:first-child{grid-column:1/-1;aspect-ratio:16/9}
-#social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame img{object-fit:contain}
-#social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button::after{content:"✦";position:absolute;top:5px;right:8px;color:#ffe5ab;filter:drop-shadow(0 1px 3px #172235);pointer-events:none}
+html:not(.pr-edition-2027[data-pr-edition-scope="platform"]) #social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f{border-color:#edcf9266!important;background:radial-gradient(ellipse at right top,#244b6b,transparent 62%),linear-gradient(155deg,#0f2943,#0c182b 75%,#321b2a)!important;box-shadow:0 16px 46px #04132255!important}
+html:not(.pr-edition-2027[data-pr-edition-scope="platform"]) #social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:0 12px 13px}
+html:not(.pr-edition-2027[data-pr-edition-scope="platform"]) #social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button{border:1px solid #efd6a47a;border-radius:12px;box-shadow:inset 0 0 0 3px #0c2037;isolation:isolate;background:#122741}
+html:not(.pr-edition-2027[data-pr-edition-scope="platform"]) #social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button:first-child{grid-column:1/-1;aspect-ratio:16/9}
+html:not(.pr-edition-2027[data-pr-edition-scope="platform"]) #social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame img{object-fit:contain}
+html:not(.pr-edition-2027[data-pr-edition-scope="platform"]) #social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button::after{content:"✦";position:absolute;top:5px;right:8px;color:#ffe5ab;filter:drop-shadow(0 1px 3px #172235);pointer-events:none}
 @media(max-width:520px){.pr-santa-hero{min-height:175px;grid-template-columns:minmax(0,1fr) minmax(100px,.68fr);padding:18px 12px 18px 16px}.pr-santa-hero h2{font-size:clamp(24px,7.5vw,36px)}.pr-santa-kicker{font-size:9px;letter-spacing:.08em}.pr-santa-description{font-size:11.5px}.pr-santa-cta{padding:7px 9px;font-size:11px}.pr-santa-globe{width:112%;max-width:none}}
 
 /* The feed previews are cropped; the photo viewer keeps the original framing. */
-#social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button{aspect-ratio:16/10}
-#social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button:first-child{aspect-ratio:1.94}
-#social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame img{object-fit:cover;object-position:50% 53%}
-#social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button:first-child img{transform:scale(1.12);transform-origin:43% 56%}
-#social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button::after{inset:0;z-index:2;border-radius:inherit;text-align:right;padding:4px 8px;font-size:11px;box-shadow:inset 0 0 0 3px #0c2037cc,inset 0 0 0 4px #f5dda52e}
+html:not(.pr-edition-2027[data-pr-edition-scope="platform"]) #social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button{aspect-ratio:16/10}
+html:not(.pr-edition-2027[data-pr-edition-scope="platform"]) #social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button:first-child{aspect-ratio:1.94}
+html:not(.pr-edition-2027[data-pr-edition-scope="platform"]) #social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame img{object-fit:cover;object-position:50% 53%}
+html:not(.pr-edition-2027[data-pr-edition-scope="platform"]) #social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button:first-child img{transform:scale(1.12);transform-origin:43% 56%}
+html:not(.pr-edition-2027[data-pr-edition-scope="platform"]) #social-post-4ea66c4a-4e6a-436d-be57-d4156b13e74f .pr-santa-photo-frame>button::after{inset:0;z-index:2;border-radius:inherit;text-align:right;padding:4px 8px;font-size:11px;box-shadow:inset 0 0 0 3px #0c2037cc,inset 0 0 0 4px #f5dda52e}
