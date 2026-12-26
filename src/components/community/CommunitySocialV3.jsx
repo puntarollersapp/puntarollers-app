@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import CommunitySocialV2 from './CommunitySocialV2'
 
-export default function CommunitySocialV3({view='legacy'}={}){
+export default function CommunitySocialV3({view='legacy',edition=false}={}){
   const navigate=useNavigate()
   const root=useRef(null)
 
@@ -59,7 +59,7 @@ export default function CommunitySocialV3({view='legacy'}={}){
     }
   },[navigate,view])
 
-  return <div ref={root} className={"community-social-v3 "+(view==='legacy'?'':'pr-network-social')}><CommunitySocialV2 view={view}/><style>{`
+  return <div ref={root} className={"community-social-v3 "+(view==='legacy'?'':'pr-network-social')}><CommunitySocialV2 view={view} edition={edition}/><style>{`
     .pr-network-social .pr-messages-banner{display:none!important}.pr-network-social [hidden]{display:none!important}
     .pr-messages-banner{position:relative;isolation:isolate;display:flex;width:100%;min-height:72px;align-items:center;gap:12px;overflow:hidden;border:1px solid rgba(52,211,153,.25);border-radius:24px;padding:11px 14px;text-align:left;background:radial-gradient(circle at 12% 50%,rgba(52,211,153,.20),transparent 30%),linear-gradient(100deg,#06251c 0%,#0a1715 52%,#07110f 100%);box-shadow:0 16px 38px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.04);color:white}
     .pr-messages-banner:after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.07) 50%,transparent 65%);transform:translateX(-120%);animation:prMsgSweep 5.8s ease-in-out infinite;pointer-events:none}
