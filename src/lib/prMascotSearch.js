@@ -35,23 +35,43 @@ const entries = [
  ['uniform','Uniformes','Consultá la indumentaria de la escuela.','Patinaje','/uniformes','uniforme uniforme ropa indumentaria remera'],
  ['evolution','Mi evolución','Consultá tu evolución deportiva.','Entrenamiento','/app/evolucion','evolucion nivel progreso entrenamiento'],
  ['voice','PR Voice','Explorá PR Voice.','Comunidad','/app/voice','voz voice audio'],
+ ['strava','Conectar Strava','Consultá tu conexión en Apps, dentro del perfil.','Entrenamiento','/app/perfil','strava sincronizar vincular conexion conectar desvincular'],
+ ['move','PR MOVE','Conocé el estado de nuestra futura app de actividad.','Entrenamiento','/app/perfil','pr move prmove app gps desarrollo'],
+ ['notices','Mis avisos','Encontrá las notificaciones de tu cuenta en el perfil y RollerFeed.','Comunidad','/app/perfil','notificaciones avisos campana alertas mensaje invitacion'],
+ ['observations','Observaciones de clase','Revisá las devoluciones de tus profes en el perfil.','Entrenamiento','/app/perfil','observaciones devoluciones profesor profe correccion clase'],
+ ['referral','Amigos PR','Consultá tu código y beneficios por invitar amigos en el perfil.','Identidad','/app/perfil','amigos pr referido referidos invitar codigo descuento'],
+ ['editprofile','Editar mi perfil','Abrí las opciones de edición de tu cuenta.','Identidad','/app/perfil?editar=1','editar cambiar modificar foto nombre datos perfil'],
  ['terms','Términos de uso','Consultá las condiciones de uso de la plataforma.','Identidad','/terminos','terminos condiciones privacidad'],
 ].map(([id,title,description,category,path,keywords,feature])=>Object.freeze({id,title,description,category,path,keywords,feature}))
 export const MEMBER_DIRECTORY=Object.freeze(entries)
-const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
-const stop=new Set('pr el la las los un una unos unas a al con de del en por para y o mi mis tu tus me como donde puedo quiero necesito saber hacer ver tengo que cual cuanto cuando es esta estan'.split(' '))
+export const fold=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()
+const stop=new Set('pr el la las los un una unos unas a al con de del en por para y o mi mis tu tus me como donde puedo quiero necesito saber hacer ver tengo que cual cuanto cuando es esta estan buscar busca buscame encontrar encuentro funciona usar ayuda explicame dime decime mostrar mostrame hago'.split(' '))
+export const isAdminQuery=q=>/\b(?:admin\w*|administraci\w*|tesoreri\w*|superadmin\w*|panel de control|pr control|base de datos|supabase|service role|sql|credenciales de otros|datos de otros|contrasena de otro)\b/.test(fold(q))
+export const queryWords=q=>fold(q).split(/\s+/).filter(w=>w&&!stop.has(w))
+function nearTypo(a,b){
+ if(a.length<4||b.length<4||Math.abs(a.length-b.length)>1)return false
+ if(a.length===b.length){
+  const d=[];for(let i=0;i<a.length;i++)if(a[i]!==b[i])d.push(i)
+  return d.length===1||(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])
+ }
+ const longer=a.length>b.length?a:b,shorter=a.length>b.length?b:a
+ for(let i=0;i<longer.length;i++)if(longer.slice(0,i)+longer.slice(i+1)===shorter)return true
+ return false
+}
+export const wordMatch=(word,term,fuzzy=false)=>word===term||(word.length>=4&&term.length>=4&&(term.startsWith(word)||word.startsWith(term)))||(fuzzy&&nearTypo(word,term))
+
 export function memberDirectory({cards=false,family=false}={}){
  return MEMBER_DIRECTORY.filter(e=>!e.feature||(e.feature==='cards'&&cards)||(e.feature==='family'&&family))
 }
 export function searchPR(query,options={}){
- const q=fold(query).slice(0,160), words=q.split(/\s+/).filter(w=>w&&!stop.has(w))
+ const q=fold(query).slice(0,160), words=queryWords(q)
  const available=memberDirectory(options)
  if(!q)return []
  // Reject explicit attempts to find administrator-only tools. A normal
  // membership query remains valid; no admin route is ever indexed.
- if(/\b(admin|administrador|administracion|tesoreria|superadmin|panel de control|pr control|base de datos|supabase)\b/.test(q))return []
- const match=(word,term)=>word===term||(word.length>=4&&term.length>=4&&(term.startsWith(word)||word.startsWith(term)))
- return available.map(item=>{
+ if(isAdminQuery(q))return []
+ const ranked=(fuzzy=false)=>available.map(item=>{
+  const match=(word,term)=>wordMatch(word,term,fuzzy)
   const title=fold(item.title), onTitle=title.split(' '), keywords=fold(item.keywords+' '+item.description).split(' ')
   let score=title===q?40:title.includes(q)?18:0
   const matched=words.filter(w=>onTitle.some(t=>match(w,t))||keywords.some(t=>match(w,t)))
@@ -61,4 +81,5 @@ export function searchPR(query,options={}){
   score+=matched.reduce((n,w)=>n+(onTitle.some(t=>match(w,t))?7:3),0)
   return {item,score:score+matched.length/Math.max(words.length,1)}
  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.item.title.localeCompare(b.item.title,'es')).slice(0,10).map(x=>x.item)
+ const exact=ranked();return exact.length?exact:ranked(true)
 }

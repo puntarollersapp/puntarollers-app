@@ -21,3 +21,37 @@ test('the private member guide uses existing owner verification and normal sessi
  assert.doesNotMatch(page,/fetch\(|localStorage|sessionStorage|supabase/)
  assert.match(read('src/pages/pr-mascot.css'),/prefers-reduced-motion/)
 })
+
+test('practical guidance, direct destinations, and typo handling',async()=>{
+ const {resolvePR,HELP_TOPICS}=await import('../src/lib/prMascotHelp.js')
+ for(const [q,id,target] of [
+  ['No me marca el dúo','duo','tasks'],['¿Cómo roto mis ruedas?','workshop','workshop'],['¿Cuánto pago?','membership','membership'],['Mis kilómetros','activity','activity'],['Organizar una salida','community','community'],['rolerfeed','feed','feed'],['membresiaa','membership','membership'],['PR MOVE','move','move'],['PR GO','go','go'],['Conectar Strava','strava','strava'],['Cambiar foto','editprofile','editprofile'],['pr card','pass','pass']
+ ]){
+  const result=resolvePR(q,{family:true,cards:true})
+  assert.equal(result.help?.id,id,q);assert.equal(result.results[0]?.id,target,q)
+  assert.equal(result.help.path,result.results[0].path)
+ }
+ for(const h of HELP_TOPICS)assert.ok(MEMBER_DIRECTORY.some(e=>e.id===h.routeId),h.id)
+})
+test('admin, other users credentials and gated family content cannot become assistant results',async()=>{
+ const {resolvePR}=await import('../src/lib/prMascotHelp.js')
+ for(const q of ['ADMIN','abrir panel de administrador','administradores','Tesorería','PR Control','base de datos','credenciales de otros','service role','supabase','sql']){
+  const a=resolvePR(q,{family:true,cards:true});assert.deepEqual(a,{help:null,results:[],blocked:true},q)
+ }
+ for(const q of ['mis hijos','coleccionables']){
+  const a=resolvePR(q);assert.ok(!a.help?.routeId||!['kids','collectibles'].includes(a.help.routeId))
+  assert.ok(!a.results.some(x=>['kids','collectibles'].includes(x.id)))
+ }
+ assert.equal(resolvePR('mis hijos',{family:true}).help?.id,'kids')
+ assert.equal(resolvePR('coleccionables',{cards:true}).help?.id,'collectibles')
+ assert.deepEqual(resolvePR('zzzzzyyy').results,[])
+})
+test('mascot identity has one source and movement rail is directly after online presence',()=>{
+ const brand=read('src/lib/prMascotBrand.js')
+ assert.match(brand,/name:'Rolli'/)
+ for(const p of ['src/components/OwnerHeader2027.jsx','src/components/OwnerQuickProfile.jsx','src/pages/PRMascot.jsx'])assert.match(read(p),/PR_MASCOT.image/)
+ const feed=read('src/components/RollerFeedSummer2027.jsx')
+ assert.match(feed,/<RollerFeedOnline summer\/>\s*<TrackRail entries=\{tracks\} renderTrack=\{renderTrack\}\/>/)
+ assert.equal((feed.match(/<TrackRail entries=\{tracks\}/g)||[]).length,1)
+ assert.match(read('src/pages/Activity.jsx'),/<RollerFeedOnline\/>/)
+})

@@ -186,13 +186,13 @@ export default function RollerFeedSummer2027({socialEnabled,socialStatusReady, a
   </section><FeedTotals/></div>
  const afterSecond=<div key="rf-feature-cumples-y-rodadas" className="rf27-social-features">
   <div className="rf27-feature-pair"><BirthdayStage birthdays={birthdays} upcoming={upcoming} renderBirthday={renderBirthday}/><section className="rf27-converso-feature" aria-label="Conversómetro"><ConversometroBanner/></section></div>
-  <TrackRail entries={tracks} renderTrack={renderTrack}/>
  </div>
  return <div className="pr-page rf27 rf27-first-post rf27-editorial rf27-together" ref={feed}>
   <FeedProgress feed={feed}/>
   <div className="rf27-private"><span>TEMPORADA 2027</span><Link to="/app/actividad?vista=clasica">Versión anterior ↗</Link></div>
   <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>La pista sigue acá.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
   <RollerFeedOnline summer/>
+  <TrackRail entries={tracks} renderTrack={renderTrack}/>
   {clipsOnPhone&&<><RollerClipsPreview/><RollerClipsPreview shared official={officialClips}/></>}
   <div className={clipsOnPhone?"rf27-feed-quick rf27-clips-quick":"rf27-feed-quick"}><p><span aria-hidden="true"/> Publicaciones</p><div className="rf27-clips-actions">{clipsOnPhone&&<RollerClipsButton shared upload/>}<button type="button" aria-haspopup="dialog" onClick={()=>publish()}><b aria-hidden="true">＋</b> Publicar</button></div></div>
   {membershipOwnerPreview===true&&<MembershipLaunch2027 ownerPreview={membershipOwnerPreview}/>}
