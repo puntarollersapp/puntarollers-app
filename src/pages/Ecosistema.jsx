@@ -30,7 +30,7 @@ async function loadAllActivities(profileId){
  return {data:rows,error:null,truncated:true}
 }
 export default function Ecosistema(){
- const {user}=useAuth(); const [params]=useSearchParams(); const summer=isOwner2027Layout(usePrGoLaunchOwner(user,true),params); const tileOptions=summer?tiles.map(t=>({...t,color:({active:'#7FFFD4',orbit:'#BAA5FF',patch:'#91D6FF'})[t.id]})):tiles
+ const {user}=useAuth(); const [params]=useSearchParams(); const summer=isOwner2027Layout(usePrGoLaunchOwner(user,true),params); const tileOptions=summer?tiles.map(t=>({...t,color:({active:'#DFFF00',orbit:'#F5F6F3',patch:'#A8B99D'})[t.id]})):tiles
  const [state,setState]=useState({loading:true,error:'',activities:[],profile:null})
  const [revision,setRevision]=useState(0)
  useEffect(()=>{if(!user?.id)return;let mounted=true;async function load(){

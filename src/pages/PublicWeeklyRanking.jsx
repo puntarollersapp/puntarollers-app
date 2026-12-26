@@ -482,7 +482,7 @@ export default function PublicWeeklyRanking() {
   return (
     <Shell>
       <div className="pr-ranking-workspace mx-auto w-full max-w-4xl px-4 pb-28 pt-6 text-[#f3f1e9]">
-        {showPreviewButton && <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200/25 bg-teal-950 px-4 py-3 text-sm text-teal-100">
+        {showPreviewButton && <div className="lv-owner-preview-bar mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200/25 bg-teal-950 px-4 py-3 text-sm text-teal-100">
           <div><strong>La Vuelta · Comunidad PR</strong><p className="mt-0.5 text-xs">Kilómetros registrados del mes en curso.</p></div>
           <button type="button" onClick={() => toggleVuelta(!showingPreview)} className="min-h-11 rounded-xl bg-teal-200 px-4 font-black text-teal-950">{showingPreview ? 'Ver ranking anterior' : 'Volver a La Vuelta'}</button>
         </div>}

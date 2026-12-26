@@ -76,3 +76,75 @@ html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hero{
 .pr27-mi-identity-mark{position:absolute;right:-4px;bottom:-5px;width:36px;height:36px;object-fit:contain;padding:6px;border-radius:50%;background:#141b27;border:1px solid #475861;box-shadow:none}
 @media(min-width:880px){html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hero{min-height:192px!important;padding:24px 28px!important;grid-template-columns:minmax(0,1fr) minmax(112px,24%)}.pr27-mi-content h1{font-size:58px}}
 @media(max-width:360px){html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hero{min-height:158px!important;grid-template-columns:minmax(0,1fr) minmax(78px,29%);gap:12px}.pr27-mi-content h1{font-size:35px}.pr27-mi-member{padding:7px 9px}}
+
+/* PR 2027 · graphic member hub.  All these controls live in the verified owner tree. */
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub{
+ --pr27-hub-lime:#dfff00;--pr27-hub-ink:#111411;--pr27-hub-paper:#f5f6f3;--pr27-hub-line:#444a40;gap:24px;color:#f5f6f3;
+}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-hero{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(92px,39%);min-height:190px!important;padding:22px 18px!important;gap:12px;
+ border:1px solid #444a40;border-radius:22px;box-shadow:none;background:#171a15;color:#f5f6f3;
+}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-hero::after{
+ display:block;z-index:-2;inset:0;background:linear-gradient(115deg,transparent 55%,#dfff00 55.2%,#dfff00 58%,transparent 58.2%,transparent 64%,#272c1b 64.2%,#272c1b 100%);opacity:.92;
+}
+.pr27-mi-hub .pr27-mi-hero::before{
+ content:"";position:absolute;inset:0;z-index:-3;background:repeating-linear-gradient(90deg,transparent 0 24px,#fff1 24px 25px,transparent 25px 50px);mask-image:linear-gradient(90deg,black,transparent 76%);pointer-events:none;
+}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-content h1{
+ font:950 clamp(47px,13.8vw,99px)/.92 Inter,system-ui,sans-serif;letter-spacing:-.1em;gap:.13em;margin:9px 0;text-shadow:none;white-space:nowrap;
+}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-word{color:#f5f6f3}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-word-accent{color:#dfff00}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-edition{color:#dfff00;font-size:9px;letter-spacing:.09em;white-space:nowrap}
+.pr27-mi-hub .pr27-mi-edition span{background:#dfff00;box-shadow:none;border-radius:1px;transform:rotate(-15deg)}
+.pr27-mi-hub .pr27-mi-sub{color:#d2d5cb;font-size:12px;font-weight:500;text-shadow:none}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-member{background:#f5f6f3;color:#111411;border:none;margin-top:16px;border-radius:11px;min-height:44px;padding:7px 12px;gap:13px;box-shadow:3px 3px #dfff00}
+.pr27-mi-hub .pr27-mi-member :is(strong,b){color:#111411}
+.pr27-mi-hub .pr27-mi-member small{color:#5c6355;letter-spacing:.08em}
+.pr27-mi-hub .pr27-mi-identity{max-width:210px;width:100%;isolation:isolate;padding:10px 5px 7px 2px;align-self:center}
+.pr27-mi-portrait-track{position:absolute;z-index:-1;width:111%;height:101%;inset:1% -6% auto auto;transform:skewX(-12deg);background:repeating-linear-gradient(145deg,#dfff0060 0 1px,transparent 1px 7px);mask-image:linear-gradient(135deg,transparent 8%,black 70%)}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-identity-photo{border:2px solid #dfff00;background:#262c1f;border-radius:14px;box-shadow:5px 5px #111411;aspect-ratio:4/5}
+.pr27-mi-hub .pr27-mi-identity-photo img{object-fit:cover;object-position:center 30%;filter:none}
+.pr27-mi-hub .pr27-mi-identity-mark{background:#111411;border:1px solid #dfff00;padding:7px;bottom:1px;right:0}
+.pr27-mi-season-tag{display:block;color:#111411;background:#dfff00;font-size:9px;font-weight:950;letter-spacing:.12em;text-align:center;padding:2px 6px;position:absolute;right:6px;top:3px;z-index:1;border-radius:4px}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-section-head>div>span{color:#b9bdb2;letter-spacing:.12em}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-index{color:#dfff00;border-color:#dfff00}
+.pr27-mi-hub .pr27-mi-section-head h2{color:#f5f6f3;letter-spacing:-.055em}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-qr{
+ min-height:96px;border:1px solid #dfff00;background:#dfff00;color:#111411;box-shadow:none;gap:13px;
+}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-qr-icon{width:58px;height:58px;border:2px solid #111411;color:#111411;background:transparent}
+.pr27-mi-hub .pr27-mi-qr-icon i{background:#111411;box-shadow:none}
+.pr27-mi-hub .pr27-mi-qr-copy small,.pr27-mi-hub .pr27-mi-qr-copy>span{color:#303813}
+.pr27-mi-hub .pr27-mi-qr-copy strong,.pr27-mi-hub .pr27-mi-qr-arrow{color:#111411}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-tool{
+ background:#20241d;border:1px solid #444a40;color:#dfff00;min-height:106px;box-shadow:none;border-radius:16px;
+}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-tool-grid:not(.pr27-mi-tool-grid--secondary) .pr27-mi-tool{
+ background:#f5f6f3;border-color:#f5f6f3;color:#111411;min-height:119px;padding:15px 10px;
+}
+.pr27-mi-hub .pr27-mi-tool-grid:not(.pr27-mi-tool-grid--secondary) .pr27-mi-tool-copy :is(strong,small){color:#111411}
+.pr27-mi-hub .pr27-mi-tool-grid:not(.pr27-mi-tool-grid--secondary) .pr27-mi-tool-copy>span{color:#555e4c}
+.pr27-mi-hub .pr27-mi-tool-grid--secondary .pr27-mi-tool-copy strong{color:#f5f6f3}
+.pr27-mi-hub .pr27-mi-tool-grid--secondary .pr27-mi-tool-copy>span{color:#b6bbae}
+.pr27-mi-hub .pr27-mi-tool-grid--secondary .pr27-mi-tool:last-child{grid-column:auto;min-height:106px}
+.pr27-mi-hub .pr27-mi-tool-grid--secondary .pr27-mi-tool:last-child .pr27-mi-tool-art{width:44px}
+.pr27-mi-hub .pr27-mi-tool-copy>span{font-size:11px}
+.pr27-mi-hub .pr27-mi-tool-copy strong{font-size:16px}
+.pr27-mi-hub :is(a,button):focus-visible{outline-color:#dfff00}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub [aria-label="PR Card 2027"]{background:#20241d!important;border-color:#444a40!important;box-shadow:none!important}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub [aria-label="PR Card 2027"] article{background:#272c23!important;border-color:#444a40!important}
+@media(min-width:880px){
+ html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-hero{min-height:232px!important;padding:30px 34px!important;grid-template-columns:minmax(0,1fr) minmax(140px,34%)}
+ .pr27-mi-hub .pr27-mi-identity{margin-right:22px;max-width:170px}
+}
+@media(max-width:360px){
+ html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-hero{min-height:164px!important;padding:17px 13px!important;gap:8px}
+ html.pr-edition-2027[data-pr-edition-scope=platform] .pr27-mi-hub.pr27-mi-hub .pr27-mi-content h1{font-size:43px}
+ .pr27-mi-hub .pr27-mi-tool-copy strong{font-size:14px}
+ .pr27-mi-hub .pr27-mi-tool-copy>span{font-size:10px}
+ .pr27-mi-hub .pr27-mi-tool-grid--secondary .pr27-mi-tool:last-child .pr27-mi-tool-art{width:35px}
+}
+.pr27-mi-hub .pr27-mi-feature-icon{display:block;width:34px;height:34px;color:#111411}
+@media(max-width:360px){.pr27-mi-hub .pr27-mi-sub{max-width:14ch}.pr27-mi-hub .pr27-mi-feature-icon{width:29px;height:29px}}

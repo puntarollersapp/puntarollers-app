@@ -3,34 +3,34 @@
 // medal artwork and the already approved Summer27 components retain their identity.
 import postcss from 'postcss'
 const accent = {
-  ff0055:['a876e9','7c4bc2'], ff477e:['bca0ff','8954c9'], ff78ac:['c8afff','a67ddd'],
-  ff8bae:['ceb9ff','a67ddd'], ff8bb0:['ceb9ff','a67ddd'], ff91b5:['d0beff','a67ddd'],
-  ff9bc4:['d6c5ff','a67ddd'], ff8daf:['ccb6ff','a67ddd'], ff4785:['bf9bff','914ad0'],
+  ff0055:['dfff00','526318'], ff477e:['dfff00','526318'], ff78ac:['dfff00','526318'],
+  ff8bae:['dfff00','526318'], ff8bb0:['dfff00','526318'], ff91b5:['dfff00','526318'],
+  ff9bc4:['dfff00','526318'], ff8daf:['dfff00','526318'], ff4785:['dfff00','526318'],
   // Additional decorative hot-pink / saturated brand variants, not error/status red.
-  ff2777:['ad9bff','8055d1'], ff3979:['b79fff','8662d5'],
-  ffb3cf:['e4d9ff','b4a0ed'], ff729b:['cdb9ff','a88ce5'], ff80a9:['d2bfff','ab8ce9'],
-  ff719e:['cdb9ff','a78be2'], ff72a6:['cdbeff','9d82da'], ff5da8:['c3b0ff','9072d8'],
-  ff9cbd:['d7c8ff','ad96eb'], ff9aba:['d8ceff','a98be7'], ff3c81:['bba2ff','9167d5'],
-  ff78aa:['cbb9ff','a384e2'], ff82b1:['d1c3ff','a68ee9'], ff93b7:['d8caff','b19be5'],
-  ff4d8a:['bfa6ff','9374df'], ff82c8:['d6ccff','a98ded'], ff609a:['c7b2ff','9778d6'],
-  ffacc9:['e2d5ff','b5a5ec'], ff91b4:['d6c6ff','a995e5'], ff7eaa:['cbbdff','a18be0'],
-  ff79a5:['c7b6ff','a085d8'], ff9abb:['d9caff','ad96e8'], ffdded:['ebe5ff','d4c8ee'],
-  ff7cac:['cebbff','a88ee7'], ff7aab:['cebcff','a78be2'], f50078:['bba5ff','8250ca'],
-  ff83aa:['d0beff','a68ee0'], ff83b2:['d3c1ff','ab91e9'], ffb6ce:['e0d6ff','b6a6eb'],
-  ff6a1a:['c8bdff','795dba'], ff875d:['d3c5ff','9a83d2'],
-  '57e7da':['7fffd4','7fffd4'],
-  beff37:['7fffd4','7fffd4'], bbff1f:['7fffd4','7fffd4'], c4ff24:['8bffe0','8bffe0'],
-  c9fb60:['91f4d6','91f4d6'], bef264:['7fffd4','7fffd4'], a3e635:['83f1d2','65d8b9'], d9f99d:['baffea','b9f5e4'], '84cc16':['8de8d3','49b7ad'], '65a30d':['81dace','3a8a8a'], d6ff63:['c9ffdd','a1f5c7'], d4ff37:['a4ffe4','a4ffe4'], '48d9dc':['83e9e7','65d8dc'],
-  c9a84c:['a6e4dc','71b9c1'], e8d48e:['d0eeeb','9bd1d2'], e6d58f:['d0eeeb','9bd1d2'],
+  ff2777:['dfff00','526318'], ff3979:['dfff00','526318'],
+  ffb3cf:['dfff00','526318'], ff729b:['dfff00','526318'], ff80a9:['dfff00','526318'],
+  ff719e:['dfff00','526318'], ff72a6:['dfff00','526318'], ff5da8:['dfff00','526318'],
+  ff9cbd:['dfff00','526318'], ff9aba:['dfff00','526318'], ff3c81:['dfff00','526318'],
+  ff78aa:['dfff00','526318'], ff82b1:['dfff00','526318'], ff93b7:['dfff00','526318'],
+  ff4d8a:['dfff00','526318'], ff82c8:['dfff00','526318'], ff609a:['dfff00','526318'],
+  ffacc9:['dfff00','526318'], ff91b4:['dfff00','526318'], ff7eaa:['dfff00','526318'],
+  ff79a5:['dfff00','526318'], ff9abb:['dfff00','526318'], ffdded:['dfff00','526318'],
+  ff7cac:['dfff00','526318'], ff7aab:['dfff00','526318'], f50078:['dfff00','526318'],
+  ff83aa:['dfff00','526318'], ff83b2:['dfff00','526318'], ffb6ce:['dfff00','526318'],
+  ff6a1a:['dfff00','526318'], ff875d:['dfff00','526318'],
+  '57e7da':['dfff00','526318'],
+  beff37:['dfff00','526318'], bbff1f:['dfff00','526318'], c4ff24:['dfff00','526318'],
+  c9fb60:['dfff00','526318'], bef264:['dfff00','526318'], a3e635:['dfff00','526318'], d9f99d:['dfff00','526318'], '84cc16':['dfff00','526318'], '65a30d':['dfff00','526318'], d6ff63:['dfff00','526318'], d4ff37:['dfff00','526318'], '48d9dc':['dfff00','526318'],
+  c9a84c:['e2e6d9','3c4631'], e8d48e:['e2e6d9','3c4631'], e6d58f:['e2e6d9','3c4631'],
 }
 const surfaces = {
-  '050508':'090c24','08080c':'0b1030','09090f':'0c1030','0a0a0f':'0c1030',
-  '0b0b10':'101634','0d0d1a':'12183b','101016':'141b3d','111120':'161f44',
-  '17131b':'1d2348','161622':'1b2249','191a20':'1a2248','23272a':'202c4e',
-  '101116':'111735','15161c':'141c3e','1c1d24':'1c254d','13141b':'131b3d',
-  '111118':'151d41','101014':'131b3b','18191d':'1b2348','191e25':'1b264b',
-  '0d0d12':'101735','1e1e35':'29365a','20242b':'202a50','22232b':'232c52',
-  '192419':'19284d','101713':'131e40','090b0e':'101532','1a2115':'1c2747','1c1423':'252047','101c20':'152747','0d0303':'121536','100d18':'171d3e','191629':'20234b','0b090d':'0e1331','09090d':'0e1536','101117':'11183a','272836':'243259','13151c':'151c41','1e2430':'232f58','22121d':'211b45','111017':'151a3b','161019':'201b43','39152b':'2c2257','2c141a':'211b45','4e1530':'33235b','20232d':'1e2951','232a2b':'23355a','1a2b18':'183653','14201b':'1b2b4c','0b0f13':'111b38','24162c':'292656','1b2515':'1b3354','16151d':'1b2349'
+  '050508':'171b15','08080c':'171b15','09090f':'171b15','0a0a0f':'171b15',
+  '0b0b10':'171b15','0d0d1a':'171b15','101016':'171b15','111120':'20251e',
+  '17131b':'20251e','161622':'20251e','191a20':'20251e','23272a':'20251e',
+  '101116':'171b15','15161c':'171b15','1c1d24':'20251e','13141b':'171b15',
+  '111118':'20251e','101014':'171b15','18191d':'20251e','191e25':'20251e',
+  '0d0d12':'171b15','1e1e35':'20251e','20242b':'20251e','22232b':'20251e',
+  '192419':'20251e','101713':'171b15','090b0e':'171b15','1a2115':'20251e','1c1423':'20251e','101c20':'20251e','0d0303':'171b15','100d18':'20251e','191629':'20251e','0b090d':'171b15','09090d':'171b15','101117':'171b15','272836':'20251e','13151c':'20251e','1e2430':'20251e','22121d':'20251e','111017':'20251e','161019':'20251e','39152b':'20251e','2c141a':'20251e','4e1530':'20251e','20232d':'20251e','232a2b':'20251e','1a2b18':'20251e','14201b':'20251e','0b0f13':'171b15','24162c':'20251e','1b2515':'20251e','16151d':'20251e'
 }
 const scope=':where(html.pr-edition-2027[data-pr-edition-scope="platform"])'
 const convert = (value,prop) => {
@@ -55,7 +55,7 @@ export default function edition2027() {
   postcssPlugin:'pr-edition-2027',
   OnceExit(root){
     const file=root.source?.input?.file||''
-    if(!file.includes('/src/')||file.includes('/apps/')||/edition-2027|summer-2027|laVuelta|prAwards|PRGo|pr-go|kids/i.test(file))return
+    if(!file.includes('/src/')||file.includes('/apps/')||/edition-2027|summer-2027|lime-2027|laVuelta|prAwards|PRGo|pr-go|kids/i.test(file))return
     const rules=[]
     root.walkRules(rule=>{
       if(rule.selector.includes('pr-edition-2027')||rule.selector.includes(':root')||/^html(?:[ .:#]|$)/.test(rule.selector))return

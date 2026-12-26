@@ -202,3 +202,90 @@
 .pr-referral27-progress li strong{font-size:.78rem}
 .pr-referral27-complete{margin:8px 0 0;color:#a9ffea;font-weight:850}
 @media(prefers-reduced-motion:reduce){.pr-referral27-tickets{animation:none}}
+
+/* Direction 2027: graphite / lime / matte paper. Keep the established cover geometry and real image. */
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 {
+ --base:#111411;--deep:#111411;--blue:#1d221a;--mint:#dfff00;--violet:#a6b58b;--ink:#f5f6f3;--muted:#bdc0b8;--line:#454a40;
+ color:#f5f6f3;
+}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 :is(.pr-summer27-hero,.pr-summer27-circle,.pr-summer27-wall,.pr-summer27-showcase,.pr-summer27-media,.pr-summer27-post,.pr-summer27-clubCard) {
+ background:#1e231c;border-color:#454a40;box-shadow:none;
+}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 .pr-summer27-cover {
+ background:linear-gradient(135deg,#333e23,#1d2418 100%);
+}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 .pr-summer27-coverTint{
+ background:linear-gradient(180deg,#151a1011,transparent 42%,#11141175);opacity:.75;
+}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 .pr-summer27-seasonOverlay{
+ color:#dfff0014;-webkit-text-stroke:1px #dfff00da;opacity:.92;filter:none;
+}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 .pr-summer27-tide{
+ stroke:#dfff00;opacity:.68;filter:none;animation:none;
+}
+.pr-summer27.pr-summer27 .pr-summer27-tide path:nth-child(3){stroke:#f5f6f3;opacity:.45}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 .pr-summer27-edition{
+ background:#111411db;border-color:#dfff0080;color:#f5f6f3;
+}
+.pr-summer27.pr-summer27 .pr-summer27-edition small{color:#d0d3c9}
+.pr-summer27.pr-summer27 .pr-summer27-editOverlay{background:#f5f6f3;color:#111411;border:1px solid #f5f6f3;box-shadow:none}
+.pr-summer27.pr-summer27 .pr-summer27-editOverlay svg{color:#111411}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 .pr-summer27-avatarWrap{
+ background:#dfff00;box-shadow:0 0 0 4px #111411;animation:none;
+}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 .pr-summer27-avatarWrap::before{background:none;border-color:#dfff0070;filter:none;}
+.pr-summer27.pr-summer27 .pr-summer27-photo{background:#20261c;border-color:#111411}
+.pr-summer27.pr-summer27 .pr-summer27-name h1{color:#f5f6f3;letter-spacing:-.07em}
+.pr-summer27.pr-summer27 .pr-summer27-about p{color:#d2d5ca}
+.pr-summer27.pr-summer27 :is(.pr-summer27-outline,.pr-summer27-about nav a){background:#262b22;border-color:#52584b;color:#f5f6f3;box-shadow:none}
+.pr-summer27.pr-summer27 .pr-summer27-portrait{background:#1e231c;border-color:#dfff00}
+.pr-summer27.pr-summer27 .pr-summer27-essentials{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:12px 0 13px}
+.pr-summer27.pr-summer27 .pr-summer27-essentials a{
+ display:flex;align-items:center;gap:10px;position:relative;padding:13px 10px;min-height:80px;border-radius:16px;color:#111411;
+ background:#f5f6f3;min-width:0;
+}
+.pr-summer27.pr-summer27 .pr-summer27-essentialsQR{background:#dfff00!important}
+.pr-summer27.pr-summer27 .pr-summer27-essentials svg{width:32px;height:32px;flex:none}
+.pr-summer27.pr-summer27 .pr-summer27-essentials a>span{min-width:0;display:grid;gap:4px}
+.pr-summer27.pr-summer27 .pr-summer27-essentials small{font-size:9px;letter-spacing:.075em;font-weight:850;color:#4d5742}
+.pr-summer27.pr-summer27 .pr-summer27-essentials strong{font-size:clamp(15px,4vw,22px);letter-spacing:-.055em;line-height:1.07;font-weight:900;white-space:nowrap}
+.pr-summer27.pr-summer27 .pr-summer27-essentials b{position:absolute;top:6px;right:8px;font-size:12px}
+.pr-summer27.pr-summer27 .pr-summer27-circle-arrow{color:#111411}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 .pr-summer27-faces>.pr-summer27-friendTile{border-color:#dfff0080;background:#262b22;box-shadow:none}
+.pr-summer27.pr-summer27 .pr-summer27-circle::after{display:none}
+.pr-summer27.pr-summer27 .pr-summer27-switch{margin:18px 0 14px;background:#20251d;border:1px solid #454a40;border-radius:16px;gap:4px;padding:4px;justify-content:flex-start}
+.pr-summer27.pr-summer27 .pr-summer27-switch button{padding:0 9px;border:none;border-radius:11px;min-height:42px;font-weight:780;white-space:nowrap;color:#bdc0b8}
+.pr-summer27.pr-summer27 .pr-summer27-switch button[aria-pressed=true]{background:#dfff00;color:#111411;filter:none}
+.pr-summer27.pr-summer27 .pr-summer27-openComposer{background:#292f24;color:#f5f6f3;border-color:#52584b}
+.pr-summer27.pr-summer27 .pr-summer27-openComposer b{background:#dfff00;color:#111411}
+.pr-summer27.pr-summer27 .pr-summer27-performance{background:#f5f6f3!important;color:#111411;border-color:#f5f6f3!important}
+.pr-summer27.pr-summer27 .pr-summer27-performance :is(.pr-summer27-sectionTop h2,.pr-summer27-stats dd,.pr-summer27-sectionTop svg){color:#111411;filter:none}
+.pr-summer27.pr-summer27 .pr-summer27-stats dt{color:#545c4b}
+.pr-summer27.pr-summer27 .pr-summer27-stats div{border-color:#cfd4c8}
+.pr-summer27.pr-summer27 .pr-summer27-graph{background:#171c14;border-color:#303a25;color:#f5f6f3}
+.pr-summer27.pr-summer27 .pr-summer27-barTrack{height:10px;background:#3d4635}
+.pr-summer27.pr-summer27 .pr-summer27-barTrack span{background:#dfff00;box-shadow:none}
+.pr-summer27.pr-summer27 .pr-summer27-performance .pr-summer27-textlink{color:#111411;text-decoration:underline;text-underline-offset:4px}
+.pr-summer27.pr-summer27 .pr-summer27-historyHero{background:#272c23;border-color:#454a40}
+.pr-summer27.pr-summer27 .pr-summer27-historyHero>span{-webkit-text-stroke:1px #dfff0080;animation:none}
+.pr-summer27.pr-summer27 .pr-summer27-historyGrid a,.pr-summer27.pr-summer27 .pr-summer27-notices li a{background:#262b22;border-color:#454a40}
+.pr-summer27.pr-summer27 .pr-summer27-accessoryDock{background:#20251d;border-color:#454a40;box-shadow:none}
+.pr-summer27.pr-summer27 .pr-summer27-accessoryTrack>button{background:#292f24;border-color:#454a40}
+.pr-summer27.pr-summer27 .pr-summer27-benefits li{background:#292f24;border-color:#454a40}
+.pr-summer27.pr-summer27 .pr-summer27-carouselTools button{background:#262b22;border-color:#52584b}
+.pr-summer27.pr-summer27 .pr-summer27-connection{filter:none}
+.pr-summer27.pr-summer27 .pr-summer27-sectionArt{background:#dfff001b;color:#dfff00;box-shadow:none}
+.pr-summer27.pr-summer27 .pr-wheelFeature{--wMint:#dfff00;--wInk:#f5f6f3;--wMuted:#bdc0b8;--wLine:#454a40}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 .pr-wheelFeature .pr-wheelPanel{background:#1e231c;border-color:#454a40;box-shadow:none}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 .pr-wheelFeature .pr-wheelGuideIntro{background:#262b22;border-color:#454a40;box-shadow:none}
+html.pr-edition-2027[data-pr-edition-scope=platform] .pr-summer27.pr-summer27 .pr-wheelFeature > summary.pr-wheelHero--editorial{background:#161b14;border-color:#454a40;box-shadow:none}
+.pr-summer27.pr-summer27 .pr-wheelHero--editorial .pr-wheelFeature-title em,.pr-summer27.pr-summer27 .pr-wheelHero--editorial .pr-wheelKicker{color:#dfff00}
+.pr-summer27.pr-summer27 .pr-wheelHero--editorial .pr-wheelFeature-intro{color:#bdc0b8}
+.pr-summer27.pr-summer27 .pr-wheelHero--editorial .pr-wheelFeature-cta{background:#dfff00;color:#111411;border-color:#dfff00}
+.pr-summer27.pr-summer27 .pr-wheelPanel :is(input,button){border-color:#69735e}
+.pr-summer27.pr-summer27 .pr-wheelPanel :is(input,button):not([aria-pressed=true]):not(.is-mint){background:#252b20;color:#f5f6f3}
+.pr-summer27.pr-summer27 .pr-wheelPanel :is(button[aria-pressed=true],button.is-mint){background:#dfff00;color:#111411}
+.pr-summer27.pr-summer27 .pr-wheelStepNo{background:#dfff00;color:#111411;border:none;box-shadow:none}
+.pr-summer27.pr-summer27 .pr-wheelResult:not(:empty){background:#262b22;border-color:#dfff00;color:#dfff00}
+.pr-summer27.pr-summer27 .pr-wheelGuideIntro>span,.pr-summer27.pr-summer27 .pr-wheelGuideIntro>strong{color:#dfff00}
+@media(max-width:360px){.pr-summer27.pr-summer27 .pr-summer27-essentials a{padding:12px 7px;gap:6px}.pr-summer27.pr-summer27 .pr-summer27-essentials svg{width:27px;height:27px}.pr-summer27.pr-summer27 .pr-summer27-essentials small{font-size:8px}}

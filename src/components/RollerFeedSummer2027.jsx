@@ -16,25 +16,21 @@ function Pulse({name='wave'}){
  return <svg viewBox="0 0 68 42" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d={shapes[name]}/></svg>
 }
 function FeedArtwork(){
- return <svg className="rf27-editorial-art" viewBox="0 0 620 270" aria-hidden="true" fill="none">
- <defs>
-  <linearGradient id="rfe-ribbon" x1="0%" x2="100%" y2="55%"><stop stopColor="#5878ee" stopOpacity="0"/><stop offset=".32" stopColor="#7684fa"/><stop offset=".68" stopColor="#a78cff"/><stop offset="1" stopColor="#92ffe2"/></linearGradient>
-  <linearGradient id="rfe-glass" x1="0%" x2="95%" y2="100%"><stop stopColor="#e5fff8"/><stop offset=".33" stopColor="#69e6dc"/><stop offset=".72" stopColor="#7376e5"/><stop offset="1" stopColor="#29215b"/></linearGradient>
-  <linearGradient id="rfe-violet" x2="100%" y2="100%"><stop stopColor="#e4c5ff"/><stop offset=".48" stopColor="#ae89f6"/><stop offset="1" stopColor="#4c4296"/></linearGradient>
- </defs>
- <path d="M-30 195c144-71 185 54 289 8 92-41 91-76 196-72 73 3 120 29 201-32" stroke="url(#rfe-ribbon)" strokeOpacity=".3" strokeWidth="25"/>
- <path d="M-30 194c144-71 185 54 289 8 92-41 91-76 196-72 73 3 120 29 201-32" stroke="url(#rfe-ribbon)" strokeWidth="1.5"/>
- <path className="rf27-art-path" d="M-30 218c144-71 185 38 289-8 92-41 91-76 196-72 73 3 120 29 201-32" stroke="#e2dbff" strokeOpacity=".53" strokeDasharray="1 14" strokeLinecap="round"/>
- <g transform="translate(371 10) rotate(-14)"><g className="rf27-art-float">
-  <path d="M15 37Q15 11 44 11h115q28 0 28 27v64q0 28-28 28h-53l-45 28 5-28H45q-30 0-30-29Z" fill="#201f59" stroke="#735fe2" strokeWidth="2"/>
-  <path d="M0 29Q0 3 29 3h115q29 0 29 27v64q0 28-29 28H89l-45 28 5-28H29q-29 0-29-29Z" fill="url(#rfe-glass)" fillOpacity=".87" stroke="#c1fff4" strokeWidth="1.6"/>
-  <path d="M11 33q0-18 22-18h112q16 0 16 17v55" stroke="#f1fffc" strokeOpacity=".7"/>
-  <path d="M28 65h26l12-17 13 35 17-52 16 34h32" stroke="#14264e" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round"/>
-  <path d="M28 63h26l12-17 13 35 17-52 16 34h32" stroke="#ecfff8" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
- </g></g>
- <g transform="translate(307 90) rotate(13)"><g className="rf27-art-float rf27-art-delay"><path d="M3 15Q3 0 19 0h66q16 0 16 16v32q0 16-16 16H60L38 83l2-19H19Q3 64 3 48Z" fill="url(#rfe-violet)" stroke="#efddff" strokeWidth="1.4"/><path d="M23 31h5m20 0h5m20 0h5" stroke="#faf1ff" strokeWidth="7" strokeLinecap="round"/></g></g>
- <path d="M301 34v20m-10-10h20M565 151v21m-11-10h22m-324-16v13m-7-7h14" stroke="#e8f7ff" strokeOpacity=".8" strokeWidth="1.5" strokeLinecap="round"/>
- <circle cx="348" cy="27" r="2.5" fill="#acffe9"/><circle cx="571" cy="56" r="3" fill="#9affde"/><circle cx="260" cy="92" r="3" fill="#d6bbff"/>
+ return <svg className="rf27-editorial-art" viewBox="0 0 260 220" aria-hidden="true" fill="none">
+  <g transform="translate(137 111)">
+   <circle r="94" stroke="#f5f6f3" strokeOpacity=".13" strokeDasharray="1 7" strokeWidth="3"/>
+   <circle r="72" stroke="#f5f6f3" strokeOpacity=".12"/>
+   <circle r="91" stroke="#dfff00" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="85 490" transform="rotate(-111)"/>
+   <circle r="48" fill="#dfff00"/>
+   <path d="M0 23-29-6C-47-25-22-43-5-28L0-22 5-28C22-43 47-25 29-6Z" fill="#111411" transform="scale(.74)"/>
+   <path d="M-38 3H-15l8-12 10 23 11-26 8 15h16" stroke="#dfff00" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+   <g className="rf27-art-path" stroke="#dfff00" strokeWidth="2">
+    <path d="M0-106v7M106 0h-7M0 106v-7M-106 0h7"/>
+   </g>
+   <circle cx="68" cy="-64" r="3.2" fill="#dfff00"/>
+   <circle cx="-73" cy="48" r="4.4" fill="#f5f6f3"/>
+  </g>
+  <path d="M15 187h51M15 194h30M203 29h42M225 36h20" stroke="#f5f6f3" strokeOpacity=".32" strokeWidth="1.2"/>
  </svg>
 }
 function useHorizontalRail(count){

@@ -5,8 +5,8 @@ import './pr-go-guide.css'
 const missions = [
   { icon:'pin', name:'Elegí zona', title:'Poné una zona en la mira', description:'En el mapa de PR GO elegís una zona libre o de otro gimnasio. Podés empezar por lugares como Los Dedos o la Torre del Vigía. Las conquistas se inician desde la app, con conexión.', label:'ELEGÍ TU OBJETIVO', effect:'Zona libre o rival' },
   { icon:'xp', name:'Conquistá', title:'Rodá por tu bandera', description:'Completá el recorrido que pide la zona. Si el juego lo valida, el territorio toma el color de tu gimnasio y la conquista te da XP. El equipo rival puede volver a disputarlo.', label:'EL CORAZÓN DEL JUEGO', effect:'Recorrido válido → bandera + XP' },
-  { icon:'deck', name:'Coleccioná', title:'Llená tu GoDex', description:'El GoDex es tu álbum de cromos. Encontrá PR Items, descubrí su rareza y completá tu colección. Cada Item tiene su propio arte; el visor lo muestra sin recortar.', label:'PR ITEMS', effect:'De común a mítico' },
-  { icon:'coin', name:'Canjeá', title:'Tus PR Coins valen premios', description:'Sumá PR Coins en salidas y actividades que cumplan las reglas. Guardalas para canjear premios disponibles en PR Store. Una bandera no genera monedas por sí sola.', label:'PR STORE', effect:'PR Coins → premios' },
+  { icon:'deck', name:'Coleccioná', title:'Llená tu RollerDex', description:'El RollerDex es tu álbum de cromos. Descubrí los PR Items, sus rarezas y tu colección. La búsqueda de hologramas permanece deshabilitada durante la prueba. Cada Item tiene su propio arte; el visor lo muestra sin recortar.', label:'PR ITEMS', effect:'De común a mítico' },
+  { icon:'coin', name:'Canjeá', title:'Tus PR Coins valen premios', description:'Sumá PR Coins en salidas y actividades que cumplan las reglas. Guardalas para futuros premios de PR Store. El canje permanece deshabilitado durante la prueba. Una bandera no genera monedas por sí sola.', label:'PR STORE', effect:'PR Coins → premios' },
 ]
 const tiers = [['Común','#c2d2e6'],['Raro','#71baff'],['Épico','#bc9aff'],['Legendario','#ffcb65'],['Mítico','#ff82d4']]
 
@@ -31,11 +31,11 @@ function ItemDemo({ ownerAuthId }) {
   function refresh(){setTurn(0);setFlipped(false);setFailure(null);reload()}
   return <div className="prgg-relic">
     <header className="prgg-dex-intro">
-      <div className="prgg-relic-caption"><span>GODEX / COLECCIÓN 001</span><span>PR ITEMS</span></div>
+      <div className="prgg-relic-caption"><span>ROLLERDEX / COLECCIÓN 001</span><span>PR ITEMS</span></div>
       <h3>Tu álbum de descubrimientos</h3>
-      <p>En el GoDex ves qué cromos encontraste y cuáles te faltan. Cuando desbloqueás uno, queda guardado en tu colección.</p>
+      <p>En el RollerDex ves qué cromos encontraste y cuáles te faltan. Cuando desbloqueás uno, queda guardado en tu colección.</p><p className="prgg-pilot-note">Búsqueda de cromos en pausa durante la prueba</p>
     </header>
-    <ol className="prgg-dex-flow" aria-label="Cómo sumar un cromo al GoDex">
+    <ol className="prgg-dex-flow" aria-label="Cómo sumar un cromo al RollerDex">
       <li><b>01</b><span><strong>Buscá</strong>Seguí la pista y encontrá el sticker en la ciudad.</span></li>
       <li><b>02</b><span><strong>Sacá una foto</strong>Usá la cámara de PR GO en el lugar. La app comprueba la foto y la ubicación.</span></li>
       <li><b>03</b><span><strong>Guardalo</strong>Si se valida, sumás el cromo y XP para subir de nivel. Algunos cromos también dan una bonificación temporal.</span></li>

@@ -8,9 +8,9 @@ test('migrate remaining decorative pink/orange while retaining warning red and o
  const css='.brand{background:#ff39795c;color:#ff79a5;border-color:#ff80a9;box-shadow:0 0 4px #ff875d} .warning{color:#ef4444;background:#fca5a5} .danger{color:#e62d24}'
  const result=(await postcss([edition2027()]).process(css,{from:'/test/src/styles.css'})).css
  assert.ok(result.includes(css.split(' .warning')[0]))
- assert.match(result,/background:#8662d55c/)
- assert.match(result,/color:#c7b6ff/)
- assert.match(result,/border-color:#ab8ce9/)
+ assert.match(result,/background:#5263185c/)
+ assert.match(result,/color:#dfff00/)
+ assert.match(result,/border-color:#526318/)
  assert.doesNotMatch(result,/platform"\]\) \.warning/)
  assert.doesNotMatch(result,/platform"\]\) \.danger/)
 })

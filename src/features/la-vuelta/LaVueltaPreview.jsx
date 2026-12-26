@@ -7,6 +7,7 @@ import './laVueltaExpansion.css'
 import VueltaHistory from './VueltaHistory'
 import './laVuelta.css'
 import './laVuelta2027.css'
+import './vueltaOrbit2027.css'
 
 const GOAL = 400
 const COMMUNITY_GOAL = 25
