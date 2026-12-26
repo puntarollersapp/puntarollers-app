@@ -36,3 +36,5 @@
 .pr27-membership-footer p{font-size:.7rem;line-height:1.45;margin:0;color:#d4d9d0}
 @media(max-width:560px){.pr27-membership-grid{grid-template-columns:minmax(0,1fr);gap:8px}.pr27-member-pass{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);align-items:start;column-gap:10px;row-gap:3px}.pr27-member-ticket{grid-row:span 2;min-height:125px;padding:9px}.pr27-member-pass>p{padding:6px 1px 0;font-size:.72rem}.pr27-member-flex{padding-top:5px;margin:0 1px 4px;font-size:.63rem}.pr27-member-ticket h3{font-size:clamp(1.1rem,4vw,1.48rem)}.pr27-member-price{font-size:clamp(.82rem,3.5vw,1.35rem)}}
 @media(max-width:340px){.pr27-membership-byline{gap:7px;padding:10px 9px}.pr27-membership-byline img{width:32px;height:32px}.pr27-membership-preview{font-size:.5rem;padding:4px}.pr27-member-pass{column-gap:7px}.pr27-member-ticket{padding:7px}.pr27-member-pass-head{font-size:.46rem}}
+
+.pr27-member-pass[data-tier=standard] .pr27-member-days span{max-width:none}

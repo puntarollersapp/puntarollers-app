@@ -4,7 +4,6 @@ import { MEMBERSHIP_PLANS } from '../lib/membership2027'
 const abbreviated={'Lunes':'Lun','Miércoles':'Mié','Sábado':'Sáb'}
 const subtitles=['TU RITMO','MÁS PISTA','MÁS FLEXIBILIDAD']
 const plans=MEMBERSHIP_PLANS.map((p,i)=>({id:p.id,number:'0'+(i+1),label:p.name,subtitle:subtitles[i],price:p.price?'$ '+p.price.toLocaleString('es-UY'):'Tu cuota habitual',days:p.days.map(d=>abbreviated[d]),benefit:p.description,saturday:p.id==='vip'?'Sábado · cambio de turno':'Sábado · turno fijo'}))
-const week=['Lun','Mié','Sáb']
 
 /** Preview only: no feed ID, publication, reaction, comment or notification. */
 export default function MembershipLaunch2027({ownerPreview=false}){
@@ -26,7 +25,7 @@ export default function MembershipLaunch2027({ownerPreview=false}){
           <div className="pr27-member-pass-head"><span>{plan.subtitle}</span><span>PR — {plan.number}</span></div>
           <h3>{plan.label}</h3>
           <p className="pr27-member-price">{plan.price}<small>{plan.id==='standard'?'':' / mes'}</small></p>
-          <div className="pr27-member-days" aria-label={'Días de clase: '+plan.days.join(', ')}>{week.map(day=><span className={plan.days.includes(day)?'pr27-member-day-on':''} key={day} aria-hidden="true">{day}</span>)}</div>
+          <div className="pr27-member-days" aria-label={'Días de clase: '+plan.days.join(', ')}>{plan.days.map(day=><span className="pr27-member-day-on" key={day} aria-hidden="true">{day}</span>)}</div>
         </div>
         <p>{plan.benefit}</p>
         <strong className="pr27-member-flex">{plan.saturday}</strong>
