@@ -98,3 +98,18 @@ test('production Vite pipeline includes the scoped palette plugin',()=>{
   assert.match(vite,/import edition2027 from '.\/scripts\/postcss-edition-2027.mjs'/)
   assert.match(vite,/scopedRollerMap, edition2027\(\)/)
 })
+
+test('holographic entry runs once per document only after the verified owner decision',()=>{
+ const app=read('src/App.jsx'),loader=read('src/components/Edition2027Loading.jsx'),welcome=read('src/components/EditionWelcome2027.jsx'),layout=read('src/layouts/AppLayout.jsx')
+ assert.match(app,/ownerIntro=active&&!loading&&!ownerIntroDone/)
+ assert.match(app,/if\(ownerIntro\)return <Edition2027Loading verified\/>/)
+ assert.match(app,/setTimeout\(\(\)=>setOwnerIntroDone\(true\)/)
+ assert.match(loader,/if\(!verified\) return/)
+ assert.match(loader,/\/pr-app-icons-2027\/icon-512.png/)
+ assert.match(layout,/!checkingAccess&&!accessBlocked&&!transitionStudent&&summer2027&&<OptionalExperienceBoundary><EditionWelcome2027/)
+ assert.match(welcome,/pr-edition-2027-welcome-v2/)
+ assert.match(welcome,/localStorage\.setItem\(editionKey\(id\),'1'\)/)
+ assert.match(welcome,/Bienvenido a 2027/)
+ assert.match(welcome,/siguen en desarrollo/)
+ assert.doesNotMatch(welcome,/recompensas del grupo/)
+})
