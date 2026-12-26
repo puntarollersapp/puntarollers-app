@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
 import { isOwner2027Layout } from '../lib/owner2027.js'
 import RollerFeedSummer2027 from '../components/RollerFeedSummer2027'
+import MeetupFeed2027 from '../components/community/MeetupFeed2027'
 import ProfileAccessory from '../components/ProfileAccessory'
 import {SocialLaunchButton,useSocialStatus} from '../components/community/PRSocial2'
 import RollerFeedOnline from '../components/RollerFeedOnline'
@@ -1217,6 +1218,7 @@ export default function Activity() {
         <section id="rollerfeed-novedades" aria-label="Novedades destacadas" className="rf-dc-front scroll-mt-36">
           <RollerFeedSeasonal currentOnly />
         </section>
+        <MeetupFeed2027 enabled={Boolean(socialVisualStatus?.enabled&&!socialVisualStatus?.preview)}/>
         
 
         <nav aria-label="Explorar RollerFeed" className={"w-full min-w-0 "+(socialVisualStatus?.enabled?"rf-quick-nav":"")}>

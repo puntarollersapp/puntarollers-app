@@ -115,3 +115,44 @@ html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-community-2027 .commu
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-community-2027 .pr27-social-reply{color:#DFFF00!important}
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-friend-network .pr27-social-gallery{background:#1b2018!important;border-color:#b8c4a833!important;box-shadow:none!important}
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-friend-network .pr27-gallery-tab[aria-pressed="true"]{background:#DFFF00!important;color:#111411!important}
+
+/* Social Club 2027: a full banner and a dedicated Meetup entry. */
+.pr-community-2027 .prc27-social-banner{position:relative;isolation:isolate;overflow:hidden;min-height:145px;border-radius:24px;border:1px solid #a0ad7d4d;background:#171b16;color:#F5F6F3;padding:18px 17px}
+.prc27-social-banner-copy{position:relative;z-index:2;max-width:76%}
+.prc27-banner-edition{display:inline-flex;gap:8px;align-items:center;font-size:9px;font-weight:900;letter-spacing:.19em;color:#e6edda}
+.prc27-banner-edition b{background:#DFFF00;border-radius:4px;padding:3px 5px;color:#111411;letter-spacing:.07em}
+.prc27-social-banner h2{font-size:clamp(32px,9vw,51px);font-weight:950;letter-spacing:-.065em;line-height:.9;margin:12px 0 8px;color:#F5F6F3}
+.prc27-social-banner h2 em{font-style:normal;color:#DFFF00}
+.prc27-social-banner p{font-size:11px;color:#c4cfb6;line-height:1.3}
+.prc27-banner-art{position:absolute;inset:0 0 0 25%;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 88% 35%,#405128,#171b16 67%)}
+.prc27-banner-art>span{position:absolute;right:-10px;bottom:-30px;font-size:clamp(120px,35vw,210px);font-weight:950;line-height:1;color:transparent;-webkit-text-stroke:1px #dfff0070;letter-spacing:-.16em;transform:rotate(-8deg);opacity:.65}
+.prc27-banner-stripe{position:absolute;right:-12%;top:-35%;height:175%;width:36%;transform:rotate(25deg);border-inline:1px solid #dfff006c;background:repeating-linear-gradient(90deg,#dfff0000 0 6px,#dfff0030 7px 8px)}
+.prc27-banner-orbit{position:absolute;border:1px solid #dfff005c;border-radius:50%;right:-15%;top:-35%;width:86%;aspect-ratio:1}
+.prc27-banner-orbit.two{right:-4%;top:-23%;width:65%}.prc27-banner-orbit.three{right:5%;top:-11%;width:46%}
+.prc27-banner-art>i{position:absolute;right:16%;top:17%;width:7px;height:7px;border-radius:50%;background:#DFFF00;box-shadow:0 0 13px #DFFF00}
+.prc27-meetup-feature{position:relative;isolation:isolate;overflow:hidden;padding:16px;border:1px solid #dfff0055;border-radius:23px;background:linear-gradient(120deg,#DFFF00 0%,#d7f32b 60%,#baca3c 100%);color:#111411}
+.prc27-meetup-copy{position:relative;z-index:1;max-width:81%}
+.prc27-meetup-label{font-size:10px;font-weight:950;letter-spacing:.15em;display:flex;align-items:center;gap:6px;color:#26331a}
+.prc27-meetup-copy h2{font-size:clamp(28px,8vw,45px);line-height:.98;letter-spacing:-.06em;font-weight:950;margin:8px 0;color:#111411}
+.prc27-meetup-copy p{font-size:11px;font-weight:650;max-width:230px;color:#28321f;line-height:1.4}
+.prc27-meetup-track{position:absolute;right:-30px;top:-10px;width:54%;height:126%;color:#596e1d91;opacity:.78;pointer-events:none;z-index:-1}
+.prc27-meetup-track-shine{color:#17230a;opacity:.85}
+.prc27-meetup-actions{position:relative;display:flex;gap:8px;align-items:center;margin-top:14px}
+.prc27-meetup-actions button{min-height:43px;display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 11px;font-size:12px;font-weight:850;border-radius:13px}
+.prc27-meetup-actions button:first-child{background:#111411;color:#F5F6F3;flex:1;box-shadow:0 5px 13px #11141124}
+.prc27-meetup-actions button:last-child{border:1px solid #11141175;color:#111411;background:#efffa947;flex:.8}
+.prc27-orbit{grid-template-columns:minmax(0,.82fr) minmax(0,1.2fr);min-height:194px}
+.prc27-orbit-graphic{aspect-ratio:1;min-height:0;max-height:none;width:calc(100% - 10px);max-width:235px;justify-self:center;margin:10px 8px 10px 2px}
+.prc27-orbit-wires{width:100%;height:100%}
+.prc27-orbit-me,.prc27-orbit-person{aspect-ratio:1!important;border-radius:50%!important;padding:2px;display:grid;place-items:center}
+.prc27-orbit-person{width:clamp(34px,10vw,47px);height:auto}
+.prc27-orbit-me{width:clamp(48px,13vw,64px);height:auto}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-community-2027 .prc27-orbit :is(.prc27-orbit-me,.prc27-orbit-person) .pr27-profile-avatar-face{border-radius:50%!important;overflow:hidden}
+.prc27-orbit :is(.prc27-orbit-person,.prc27-orbit-me) .pr27-profile-avatar{aspect-ratio:1;width:100%!important;height:100%!important;min-width:0}
+.prc27-orbit :is(.prc27-orbit-person,.prc27-orbit-me) .pr27-profile-avatar-face>img{object-fit:cover;object-position:center 33%;border-radius:50%!important}
+.prc27-orbit-copy button{white-space:normal}
+@media(min-width:600px){.prc27-orbit{grid-template-columns:1fr 1fr;min-height:237px}.prc27-orbit-graphic{max-width:235px}.prc27-social-banner{min-height:185px;padding:24px}.prc27-meetup-feature{padding:23px}.prc27-meetup-actions{max-width:460px}}
+@media(max-width:350px){.prc27-orbit{min-height:165px;grid-template-columns:minmax(0,.78fr) minmax(0,1.2fr)}.prc27-orbit-graphic{width:calc(100% - 5px);margin:6px 3px 6px 0}.prc27-orbit-person{width:30px;height:auto}.prc27-orbit-me{width:42px;height:auto}.prc27-meetup-actions button{padding-inline:7px;font-size:11px}}
+@media(prefers-reduced-motion:no-preference){.prc27-banner-art>i{animation:prc27-signal 3s ease-in-out infinite}.prc27-banner-stripe{animation:prc27-banner-shift 7s ease-in-out infinite alternate}.prc27-meetup-track-shine{animation:prc27-track-flow 6s linear infinite}}
+@keyframes prc27-banner-shift{to{transform:translateX(-8px) rotate(25deg)}}
+@keyframes prc27-track-flow{to{stroke-dashoffset:-172}}

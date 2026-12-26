@@ -6,6 +6,7 @@ import RollerFeedNotifications from './RollerFeedNotifications'
 import RollerClipsPreview,{RollerClipsButton} from './RollerClipsPreview'
 import {isRollerClipsPhone} from '../lib/rollerClipsDevice'
 import RollerFeedCommunity,{ConversometroBanner} from './RollerFeedCommunity'
+import MeetupFeed2027 from './community/MeetupFeed2027'
 import {SocialComposer} from './community/SocialComposer'
 import {SocialDaily} from './community/PRSocial2'
 import './rollerfeed-summer-2027.css'
@@ -193,6 +194,7 @@ export default function RollerFeedSummer2027({socialEnabled,socialStatusReady, a
   <RollerFeedOnline summer/>
   {clipsOnPhone&&<><RollerClipsPreview/><RollerClipsPreview shared official={officialClips}/></>}
   <div className={clipsOnPhone?"rf27-feed-quick rf27-clips-quick":"rf27-feed-quick"}><p><span aria-hidden="true"/> Publicaciones</p><div className="rf27-clips-actions">{clipsOnPhone&&<RollerClipsButton shared upload/>}<button type="button" aria-haspopup="dialog" onClick={()=>publish()}><b aria-hidden="true">＋</b> Publicar</button></div></div>
+  <MeetupFeed2027 ownerPreview enabled={Boolean(socialEnabled)}/>
   <RollerFeedCommunity summer initialPosts={posts} albums={albums} cleanDecember summerInsert={afterFirst} summerSecondInsert={afterSecond} summerClipsAction={clipsOnPhone?<RollerClipsButton shared/>:null}/>
   <SocialDaily featuredOnly/>
   {legacy&&<LegacyCreate onClose={()=>setLegacy(false)}/>}

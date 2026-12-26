@@ -1,0 +1,33 @@
+/* New private Meetup page and narrowly scoped, audience-checked feed card. */
+.prc27-meetup-page>section:first-child{background:linear-gradient(110deg,#232c20,#171c16)!important;border-color:#dfff0040!important}
+.prc27-meetup-page>section:first-child h2{font-size:clamp(30px,8vw,42px);font-weight:950;letter-spacing:-.065em;line-height:1}
+.prc27-meetup-page>section:first-child p:first-of-type{color:#DFFF00!important}
+.prc27-meetup-page>section:first-child>button:last-child,.prc27-meetup-page form>button[type="submit"]{background:#DFFF00!important;color:#111411!important;min-height:46px;border-radius:13px}
+.prc27-meetup-page form{background:#1a2018!important;border-color:#b8c4a838!important}
+.prc27-meetup-step{font-size:11px;font-weight:800;letter-spacing:.02em;color:#DFFF00}
+.prc27-meetup-audience{border:1px solid #dfff0040;border-radius:14px;background:#dfff000d;padding:12px;color:#dce4d5}
+.prc27-meetup-audience strong{font-size:12px;color:#DFFF00}
+.prc27-meetup-audience p{font-size:11px;line-height:1.5;margin-top:5px}
+.prc27-meetup-page article{background:#1d231b!important;border-color:#b8c4a83b!important}
+.prc27-feed-meetups{min-width:0;position:relative;isolation:isolate;padding:15px;border:1px solid #9fab8050;border-radius:23px;background:radial-gradient(ellipse at 100% 0%,#3b4924,#1d231b 55%,#171b16);color:#f5f6f3;text-align:left;margin:12px 0}
+.prc27-feed-meetups>header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.prc27-feed-meetups>header>div{min-width:0}
+.prc27-feed-meetup-kicker{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:900;color:#DFFF00;letter-spacing:.14em}
+.prc27-feed-meetup-kicker i{width:7px;height:7px;border-radius:50%;background:#DFFF00;box-shadow:0 0 8px #dfff00}
+.prc27-feed-meetups>header h2{font-size:clamp(19px,5.5vw,27px);letter-spacing:-.04em;font-weight:950;color:#f5f6f3;margin:5px 0;line-height:1.1}
+.prc27-feed-meetups>header p,.prc27-feed-meetup-empty{font-size:11px;color:#c3ceb7;line-height:1.4}
+.prc27-feed-meetups>header>a,.prc27-feed-meetup-bottom>a{flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;min-height:39px;background:#DFFF00;color:#111411!important;border-radius:11px;font-size:11px;font-weight:850;padding:8px 10px;text-decoration:none!important}
+.prc27-feed-meetup-card{padding:13px;margin:8px 0;border:1px solid #b8c4a833;background:#171c16;border-radius:17px;min-width:0}
+.prc27-feed-meetup-stats{display:flex;gap:5px;flex-wrap:wrap}
+.prc27-feed-meetup-stats span{padding:4px 7px;border:1px solid #b8c4a82c;border-radius:6px;background:#283323;color:#e9efd9;font-size:9px;font-weight:800}
+.prc27-feed-meetup-date{font-size:10px;font-weight:800;text-transform:capitalize;color:#DFFF00;margin-top:7px}
+.prc27-feed-meetup-card h3{font-size:20px;font-weight:900;line-height:1.15;letter-spacing:-.035em;margin:5px 0;overflow-wrap:anywhere;color:#F5F6F3}
+.prc27-feed-meetup-card>p{font-size:12px;line-height:1.4;color:#d0d9c9;overflow-wrap:anywhere}
+.prc27-feed-meetup-bottom{display:flex;align-items:center;gap:10px;justify-content:space-between;margin-top:12px;flex-wrap:wrap}
+.prc27-feed-meetup-bottom>div{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.prc27-feed-meetup-bottom>div>span:last-child{display:flex;min-width:0;flex-direction:column;gap:4px}
+.prc27-feed-meetup-bottom img,.prc27-feed-meetup-initial{display:grid;place-items:center;width:38px;height:38px;aspect-ratio:1;flex:none;border-radius:50%;border:1px solid #dfff005c;object-fit:cover;object-position:center 30%;background:#2c3725;color:#DFFF00;font-size:11px;font-weight:800}
+.prc27-feed-meetup-bottom b{font-size:11px;color:#F5F6F3;overflow-wrap:anywhere}
+.prc27-feed-meetup-bottom small{color:#b8c1b0;font-size:10px}
+.prc27-feed-meetup-create,.prc27-feed-meetup-more{display:flex;align-items:center;justify-content:center;width:100%;min-height:43px;margin-top:10px;border:1px solid #dfff0055;border-radius:12px;background:#dfff000c;color:#DFFF00!important;font-size:12px;font-weight:850;text-decoration:none!important}
+@media(max-width:350px){.prc27-feed-meetup-bottom>a{width:100%}.prc27-feed-meetups>header>a{font-size:10px;padding-inline:7px}.prc27-feed-meetups{padding:12px}}

@@ -42,12 +42,14 @@ export function rollerFeedTarget(kind,entityId){
   if(kind.startsWith('pr_awards_'))return '/pr-awards'
   if(kind==='pr_general_valentino_badge')return '/app/insignias'
   if(kind==='rollermap_explorer_launch')return '/app/rollermap'
+  if(['meetup_invite','meetup_join','meetup_cancel'].includes(kind)&&entityId)return '/app/comunidad?tab=meetup&meetup='+encodeURIComponent(entityId)
   return '#rollerfeed-novedades'
 }
 export function rollerFeedNoticeIcon(kind){
   if(kind==='pr_general_class_observation')return '📝'
   if(kind==='pr_general_staff_post')return '📸'
   if(kind.includes('feedback')&&!kind.startsWith('training_'))return '💬'
+  if(kind.startsWith('meetup_'))return '🛼'
   if(kind.startsWith('duo_'))return '🤝'
   if(kind.startsWith('team_'))return '🛼'
   if(kind==='training_submitted'||kind==='training_team_submitted')return '📥'
