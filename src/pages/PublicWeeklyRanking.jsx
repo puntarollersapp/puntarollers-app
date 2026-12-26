@@ -339,6 +339,8 @@ export default function PublicWeeklyRanking() {
   const [period, setPeriod] = useState(initialPeriod)
   const [loading, setLoading] = useState(true)
   const [rankingRows, setRankingRows] = useState({ week: [], month: [], previousMonth: [] })
+  const [vueltaRows,setVueltaRows]=useState([])
+  const [vueltaReady,setVueltaReady]=useState(false)
   const [unlockRanking, setUnlockRanking] = useState([])
   const [profiles, setProfiles] = useState(new Map())
   const [message, setMessage] = useState('')
@@ -353,7 +355,38 @@ export default function PublicWeeklyRanking() {
     setParams(previous=>{const changed=new URLSearchParams(previous);changed.set('period',next);return changed})
   }
 
+  // New owner preview uses only the shared monthly feed. It must not depend on
+  // December prize campaigns, PR GO pilot data, or the classic podium queries.
   useEffect(() => {
+    if(!showingPreview){setVueltaReady(false);setVueltaRows([]);return}
+    let active=true
+    async function loadPreview({silent=false}={}){
+      if(!silent)setVueltaReady(false)
+      try{
+        const [profileResult,rankingResult]=await Promise.all([
+          supabase.from('profiles_public').select('*').limit(500),
+          supabase.rpc('pr_get_inline_ranking',{p_start_date:ranges.month.start,p_end_date:ranges.month.end})
+        ])
+        if(!active)return
+        if(profileResult.error||rankingResult.error)throw (profileResult.error||rankingResult.error)
+        const profileMap=buildProfileMap(profileResult.data||[])
+        const rows=(rankingResult.data||[]).filter(r=>r.alumno_id&&Number.isFinite(Number(r.km))&&Number(r.km)>0).map(row=>{
+          const alumnoId=String(row.alumno_id),profile=profileMap.get(alumnoId)||{}
+          return {alumnoId,km:Number(row.km),sessions:Number(row.sessions)||0,name:profileName(profile),photo:profilePhoto(profile)}
+        })
+        setProfiles(profileMap);setVueltaRows(rows);setVueltaReady(true)
+      }catch{if(active)setVueltaReady(false)}
+    }
+    loadPreview()
+    const timer=setInterval(()=>loadPreview({silent:true}),60000)
+    const onFocus=()=>loadPreview({silent:true})
+    const onVisible=()=>{if(document.visibilityState==='visible')onFocus()}
+    window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',onVisible)
+    return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onVisible)}
+  },[showingPreview,ranges.month.start,ranges.month.end])
+
+  useEffect(() => {
+    if(showingPreview)return
     let active = true
     async function load({ silent = false } = {}) {
       if (!silent) setLoading(true)
@@ -459,7 +492,7 @@ export default function PublicWeeklyRanking() {
       window.removeEventListener('focus', onFocus)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [ranges])
+  }, [ranges,showingPreview])
 
   const ranking = rankingRows[period] || []
   const previousMonthRanking = rankingRows.previousMonth || []
@@ -486,7 +519,7 @@ export default function PublicWeeklyRanking() {
           <div><strong>La Vuelta · Comunidad PR</strong><p className="mt-0.5 text-xs">Kilómetros registrados del mes en curso.</p></div>
           <button type="button" onClick={() => toggleVuelta(!showingPreview)} className="min-h-11 rounded-xl bg-teal-200 px-4 font-black text-teal-950">{showingPreview ? 'Ver ranking anterior' : 'Volver a La Vuelta'}</button>
         </div>}
-        {showingPreview ? <Suspense fallback={<p className="p-4">Cargando La Vuelta…</p>}><LaVueltaPreview participants={rankingRows.month} liveReady={!loading && !message} viewer={{name:profileName(previewViewerProfile),photo:profilePhoto(previewViewerProfile)||profilePhoto(user)}} /></Suspense> : <>
+        {showingPreview ? <Suspense fallback={<p className="p-4">Cargando La Vuelta…</p>}><LaVueltaPreview participants={vueltaRows} liveReady={vueltaReady} viewer={{name:profileName(previewViewerProfile),photo:profilePhoto(previewViewerProfile)||profilePhoto(user)}} profileId={myId} periodDay={rangeDay} /></Suspense> : <>
         <section className="relative isolate overflow-hidden rounded-[30px] border border-[#c9fb60]/20 bg-[#111419] px-5 pb-6 pt-7 shadow-[0_25px_80px_rgba(0,0,0,.38)] sm:px-8 sm:py-9">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             <div className="absolute -left-24 -top-32 h-80 w-80 rounded-full bg-[#c9fb60]/[.12] blur-[85px] motion-safe:animate-pulse" />

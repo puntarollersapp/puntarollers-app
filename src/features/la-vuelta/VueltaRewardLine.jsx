@@ -12,14 +12,13 @@ const fmt=n=>new Intl.NumberFormat('es-UY',{maximumFractionDigits:1}).format(n)
 export function VueltaGuide(){
   return <section className="lv-guide" aria-label="Cómo funciona La Vuelta">
     <div className="lv-sectionhead"><span className="vuelta-kicker">LA IDEA EN 20 SEGUNDOS</span><h2>¿Cómo funciona?</h2></div>
-    <ol><li><b>01</b><p><strong>Registrá tu salida.</strong> Los kilómetros válidos del período se suman al total de la escuela.</p></li><li><b>02</b><p><strong>Avanzamos juntos.</strong> Cada aporte mueve la ruta y enciende la rueda. No hay puestos individuales.</p></li><li><b>03</b><p><strong>Desbloqueamos hitos.</strong> El grupo abre tres niveles al llegar a las metas. El último también pide participación.</p></li></ol>
-    <details><summary>¿Y qué pasa con el PR UNLOCK de hoy?</summary><p>El ranking actual cuenta el mes calendario. PR UNLOCK empieza de cero en las fechas de cada misión: el grupo desbloquea niveles y el primer puesto se lleva solo el premio mayor alcanzado. Esa regla sigue vigente en el sistema actual. La Vuelta es una prueba colectiva y todavía no entrega premios.</p></details>
+    <ol><li><b>01</b><p><strong>Registrá tu salida.</strong> Los kilómetros válidos del período se suman al total de la escuela.</p></li><li><b>02</b><p><strong>Avanzamos juntos.</strong> Cada aporte mueve la ruta y enciende la rueda. No hay puestos individuales.</p></li><li><b>03</b><p><strong>Alcanzamos metas.</strong> El grupo alcanza tres objetivos de distancia. El último también pide participación.</p></li></ol>
+    <p>Las metas son comunitarias: no asignan premios ni posiciones individuales.</p>
   </section>
 }
 
 export default function VueltaRewardLine({km,milestones,people,countGoal}){
   const [selected,setSelected]=useState(null)
-  const [revealed,setRevealed]=useState({})
   const statuses=milestones.map((m,i)=>({
     m,
     distance:km>=m,
@@ -31,8 +30,8 @@ export default function VueltaRewardLine({km,milestones,people,countGoal}){
   const current=statuses[active]
   if(!current)return null
   const completed=statuses.filter(s=>s.open).length
-  return <section className="vuelta-milestones lv-reward-line lv-premium-route" aria-label="Ruta de premios">
-    <div className="lv-sectionhead"><span className="vuelta-kicker">RECOMPENSAS DE LA COMUNIDAD</span><h2>Ruta de premios</h2><p>Un recorrido, tres hitos y un equipo.</p></div>
+  return <section className="vuelta-milestones lv-reward-line lv-premium-route" aria-label="Metas Punta Rollers en Calle">
+    <div className="lv-sectionhead"><span className="vuelta-kicker">OBJETIVOS DE LA COMUNIDAD</span><h2>Metas Punta Rollers en Calle</h2><p>Un recorrido, tres hitos y un equipo.</p></div>
     <div className="lv-route-console">
       <div><span>DISTANCIA COLECTIVA</span><strong>{fmt(km)} <small>km</small></strong></div>
       <div className="lv-route-count"><span>{completed} / {statuses.length}</span><small>Hitos alcanzados</small></div>
@@ -40,7 +39,7 @@ export default function VueltaRewardLine({km,milestones,people,countGoal}){
     <div className="lv-route-stations" role="group" aria-label="Elegí un hito de la ruta">
       {statuses.map(({m,open,distance,progress},i)=>{
         const phase=open?'open':distance?'participation':'locked'
-        return <button type="button" className="lv-route-station" key={m} data-phase={phase} aria-pressed={active===i} aria-label={`${levels[i].title}, ${m} km, ${open?'desbloqueado':distance?'distancia cumplida, falta participación':'bloqueado'}`} onClick={()=>setSelected(i)}>
+        return <button type="button" className="lv-route-station" key={m} data-phase={phase} aria-pressed={active===i} aria-label={`${levels[i].title}, ${m} km, ${open?'meta lograda':distance?'distancia cumplida, falta participación':'en camino'}`} onClick={()=>setSelected(i)}>
           <span className="lv-route-index" aria-hidden="true">0{i+1}</span>
           <span className="lv-route-badge" aria-hidden="true"><VueltaIcon name={levels[i].icon} size={26}/></span>
           <span className="lv-route-station-copy">
@@ -52,10 +51,10 @@ export default function VueltaRewardLine({km,milestones,people,countGoal}){
         </button>
       })}
     </div>
-    <div className="lv-route-detail" key={active} data-phase={current.open?'open':current.distance?'participation':'locked'} data-revealed={current.open&&Boolean(revealed[active])} aria-live="polite">
+    <div className="lv-route-detail" key={active} data-phase={current.open?'open':current.distance?'participation':'locked'} aria-live="polite">
       <div className="lv-route-detail-top">
         <span className="lv-route-detail-tag"><span>HITO 0{active+1}</span><strong>{current.open?'LOGRADO':current.distance?'PARTICIPACIÓN PENDIENTE':'EN CAMINO'}</strong></span>
-        <VueltaIcon name={current.open?'sparkle':'lock'} size={28}/>
+        <VueltaIcon name={current.open?'sparkle':'flag'} size={28}/>
       </div>
       <h3>{levels[active].title}</h3>
       <p>{current.open?'¡Hito logrado en equipo!':km<current.m?`Faltan ${fmt(current.m-km)} km${active===2?` y la meta final pide ${countGoal} personas en total`:''}.`:`Distancia cumplida. Faltan ${countGoal-people} personas.`}</p>
@@ -67,8 +66,8 @@ export default function VueltaRewardLine({km,milestones,people,countGoal}){
         <div><span>Participación</span><strong>{people} / {countGoal} personas</strong></div>
         <progress max={countGoal} value={Math.max(0,Math.min(people,countGoal))} aria-label="Participación del hito"/>
       </div>}
-      {current.open&&<button className="lv-secondary" type="button" disabled={Boolean(revealed[active])} onClick={()=>setRevealed(v=>({...v,[active]:true}))}>{revealed[active]?'Hito revelado':'Revelar hito'}</button>}
+
     </div>
-    <div className="lv-route-disclaimer"><VueltaIcon name="flag" size={15}/><small>Simulación. No cambia los premios del PR UNLOCK actual.</small></div>
+    <div className="lv-route-disclaimer"><VueltaIcon name="flag" size={15}/><small>Metas colectivas de distancia y participación. No otorgan premios.</small></div>
   </section>
 }
