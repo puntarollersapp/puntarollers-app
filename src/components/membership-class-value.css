@@ -1,0 +1,13 @@
+.pr27-class-value{margin:9px 0 0;border-top:1px solid #a9b1a13b;color:#cbd0c5;font-family:inherit}
+.pr27-member-pass>.pr27-class-value{grid-column:1/-1;margin:0 5px}
+.pr27-class-value summary{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 1px;min-height:34px;cursor:pointer;list-style:none;font-size:11px;font-weight:800;color:inherit}
+.pr27-class-value summary::-webkit-details-marker{display:none}
+.pr27-class-value summary span{color:#dfff00;font-size:16px;line-height:1;transition:transform .18s}
+.pr27-class-value[open] summary span{transform:rotate(180deg)}
+.pr27-class-value summary:focus-visible{outline:2px solid #dfff00;outline-offset:3px;border-radius:5px}
+.pr27-class-value-body{padding:10px 12px;margin-bottom:7px;border-radius:12px;background:#111411;border:1px solid #a9b1a139}
+.pr27-class-value-body strong{display:block;color:#dfff00;font-size:20px;font-weight:900;letter-spacing:-.035em;line-height:1.1;margin-bottom:5px}
+.pr27-class-value-body strong small{font-size:11px;color:#cbd0c5;font-weight:700;letter-spacing:0}
+.pr27-class-value-body>small{display:block;font-size:11px;color:#e8f4ba}
+.pr27-class-value-body p{font-size:11px;line-height:1.4;color:#cbd0c5;margin:5px 0 0}
+@media(prefers-reduced-motion:reduce){.pr27-class-value summary span{transition:none}}

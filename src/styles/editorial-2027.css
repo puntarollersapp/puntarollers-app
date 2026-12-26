@@ -252,3 +252,28 @@ html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-eco-hero{background:#
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-eco-hero>.blur-3xl{opacity:.22}
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-eco-hero .eco-hero-glow{opacity:.25}
 html.pr-edition-2027[data-pr-edition-scope="platform"] .eco-module .eco-art{background:#171b16;border-color:#f5f6f32c}
+
+/* Cohesive 2027 surfaces: keep images, actual badge art, team identities and core navigation colors. */
+html.pr-edition-2027[data-pr-edition-scope="platform"] .rf27 .rf27-stream .rf27-postCard{
+ --pr-social-bg:#1a1e18!important;--pr-social-gradient:#30372c!important;--pr-social-accent:#dfff00!important;
+ background:radial-gradient(ellipse at 96% 0%,#414b344d,transparent 58%),linear-gradient(155deg,#262b23,#111411 90%)!important;
+ border-color:#a9b1a14a!important;box-shadow:0 12px 30px #080b0859!important;
+}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .rf27 .rf27-stream .rf27-postCard[data-official=true]{
+ background:radial-gradient(ellipse at 100% 0%,#dfff0014,transparent 65%),linear-gradient(150deg,#272d22,#111411)!important;border-color:#dfff0059!important;
+}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .rf27 .rf27-filter .rc-tab-entry{background:#262b23!important;border-color:#a9b1a15e!important;color:#f5f6f3!important;box-shadow:none!important}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .rf27 .rf27-filter .rc-tab-entry svg{color:#dfff00}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-jump a,
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-jump a.pr-summer27-jump--feed{
+ background:linear-gradient(135deg,#2e3528,#1a1e18 74%)!important;color:#f5f6f3;border-color:#a9b1a14d!important;box-shadow:0 6px 18px #0a0e0954!important;
+}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-jump a:hover{border-color:#dfff00!important;box-shadow:0 5px 18px #111411!important}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-jump-icon{color:#dfff00;background:#dfff0010;border-color:#dfff0044;box-shadow:none}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-jump-arrow{color:#dfff00}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-jump-copy>span{color:#cbd0c5}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-badgeFrame{background:radial-gradient(ellipse at 50% 70%,#404638,#1a1e18 80%)!important;border-color:#a9b1a170;box-shadow:0 6px 15px #11141188}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-badgeFrame img{background:transparent;filter:drop-shadow(0 4px 10px #0008)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-badgeFrame::after{background:linear-gradient(140deg,transparent 32%,#dfff001b 49%,transparent 65%)}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-badgeArrow button{background:#262b23;border-color:#a9b1a160;color:#dfff00}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-badgeShelf ul{scrollbar-color:#dfff0066 transparent}

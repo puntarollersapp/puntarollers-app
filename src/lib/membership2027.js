@@ -16,3 +16,12 @@ export function paymentAmountForPlan(id,standardAmount){
 export function validMembershipAmount(id,amount){
  const plan=membershipPlan(id);return Boolean(plan&&Number.isFinite(Number(amount))&&Number(amount)>0&&Number(amount)<=1000000&&(plan.price===null||Number(amount)===plan.price))
 }
+
+// One transparent comparison basis: four weeks, all included classes attended.
+// Never infer a membership from the paid amount.
+export function approximateClassValue(id,amount){
+ const plan=membershipPlan(id), fee=Number(amount)
+ if(!plan||!Number.isFinite(fee)||fee<=0)return null
+ const classes=plan.days.length*4
+ return {fee,classes,value:Math.round(fee/classes)}
+}

@@ -1,9 +1,10 @@
 import './membership-launch-2027.css'
 
+import MembershipClassValue from './MembershipClassValue'
 import { MEMBERSHIP_PLANS } from '../lib/membership2027'
 const abbreviated={'Lunes':'Lun','Miércoles':'Mié','Sábado':'Sáb'}
 const subtitles=['TU RITMO','MÁS PISTA','MÁS FLEXIBILIDAD']
-const plans=MEMBERSHIP_PLANS.map((p,i)=>({id:p.id,number:'0'+(i+1),label:p.name,subtitle:subtitles[i],price:p.price?'$ '+p.price.toLocaleString('es-UY'):'Tu cuota habitual',days:p.days.map(d=>abbreviated[d]),benefit:p.description,saturday:p.id==='vip'?'Sábado · cambio de turno':'Sábado · turno fijo'}))
+const plans=MEMBERSHIP_PLANS.map((p,i)=>({id:p.id,number:'0'+(i+1),label:p.name,subtitle:subtitles[i],amount:p.price,price:p.price?'$ '+p.price.toLocaleString('es-UY'):'Tu cuota habitual',days:p.days.map(d=>abbreviated[d]),benefit:p.description,saturday:p.id==='vip'?'Sábado · cambio de turno':'Sábado · turno fijo'}))
 
 /** Preview only: no feed ID, publication, reaction, comment or notification. */
 export default function MembershipLaunch2027({ownerPreview=false}){
@@ -29,6 +30,7 @@ export default function MembershipLaunch2027({ownerPreview=false}){
         </div>
         <p>{plan.benefit}</p>
         <strong className="pr27-member-flex">{plan.saturday}</strong>
+        <MembershipClassValue planId={plan.id} amount={plan.amount??1700} example={plan.id==='standard'}/>
       </section>)}
     </div>
     <footer className="pr27-membership-footer"><span aria-hidden="true">↗</span><p>Tu modalidad y tu cuota se acreditarán desde Tesorería y aparecerán en tu perfil. Standard conserva la cuota que tengas asignada.</p></footer>
