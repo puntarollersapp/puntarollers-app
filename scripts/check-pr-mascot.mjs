@@ -65,3 +65,13 @@ test('the chosen original artwork has matching greeting, thinking and found stat
  for(const name of ['rolli-coast.webp','rolli-greet.webp','rolli-think.webp','rolli-found.webp'])assert.ok(brand.includes(name))
  const page=read('src/pages/PRMascot.jsx');assert.match(page,/src=\{heroImage\}/);assert.match(page,/PR_MASCOT.poses.found/);assert.match(page,/PR_MASCOT.poses.think/)
 })
+
+test('the approved origin story is optional, verified and stays next to the search',()=>{
+ const page=read('src/pages/PRMascot.jsx')
+ assert.match(page,/<details className="prm-story"/);assert.doesNotMatch(page,/<details className="prm-story" open/)
+ assert.match(page,/decidió cambiar las aletas por patines/)
+ assert.match(page,/Isla de Lobos, hogar de dos especies de lobos marinos/)
+ assert.match(page,/gub\.uy\/ministerio-ambiente\/politicas-y-gestion\/isla-islote-lobos-su-entorno-sumergido/)
+ assert.ok(page.indexOf('className="prm-story"')<page.indexOf('className="prm-find"'))
+ assert.match(page,/PR_MASCOT.poses.greet/)
+})

@@ -59,3 +59,30 @@
 .prm-title{font-size:clamp(27px,7.4vw,48px)}
 .prm-title span{white-space:normal}
 @media(max-width:360px){.prm-title{font-size:27px}}
+
+/* Rolli's origin is a compact, optional editorial card, not another long
+   compulsory welcome. The search remains right underneath it. */
+.prm-story{margin-top:13px;border:1px solid #dfff0049;border-radius:20px;background:linear-gradient(105deg,#262e20,#181c17 65%);color:#f5f6f3;overflow:hidden}
+.prm-story summary{display:flex;align-items:center;gap:11px;min-height:64px;padding:8px 14px 8px 9px;cursor:pointer;list-style:none;touch-action:manipulation}
+.prm-story summary::-webkit-details-marker{display:none}
+.prm-story summary:focus-visible{outline:2px solid #dfff00;outline-offset:-3px;border-radius:20px}
+.prm-story-portrait{width:50px;height:50px;position:relative;flex:0 0 50px;overflow:hidden;border-radius:13px;background:radial-gradient(circle,#dfff0050,#222c1c 75%);border:1px solid #dfff004a}
+.prm-story-portrait img{position:absolute;top:2px;left:50%;transform:translateX(-50%);width:64px;max-width:none;height:auto}
+.prm-story-label{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.prm-story-label small{font-size:8px;font-weight:900;letter-spacing:.12em;color:#dfff00}
+.prm-story-label strong{font-size:19px;font-weight:900;letter-spacing:-.045em;line-height:1;color:#f5f6f3}
+.prm-story-label>span{font-size:11px;color:#b9c1b1;line-height:1.2}
+.prm-story-chevron{color:#dfff00;font-size:24px;line-height:1;transition:transform .2s}
+.prm-story[open] .prm-story-chevron{transform:rotate(180deg)}
+.prm-story-body{padding:13px 16px 17px;border-top:1px solid #dfff0025}
+.prm-story-body p{margin:8px 0;font-size:13px;color:#e1e6da;line-height:1.6}
+.prm-story-intro{display:grid;grid-template-columns:minmax(0,1fr) 85px;gap:9px;align-items:center}
+.prm-story-intro h2{font-size:21px;line-height:1.1;font-weight:900;letter-spacing:-.05em;color:#f5f6f3;margin:0}
+.prm-story-intro img{width:85px;height:125px;object-fit:contain;filter:drop-shadow(0 5px 7px #0008)}
+.prm-story-fact{padding:12px 14px;margin:10px 0 12px;background:#dfff000c;border:1px solid #dfff003c;border-radius:15px}
+.prm-story-fact-code{font-size:9px;font-weight:900;letter-spacing:.16em;color:#dfff00;display:flex;align-items:center;gap:6px}
+.prm-story-fact-code i{height:5px;width:5px;background:#dfff00;border-radius:50%}
+.prm-story-fact a{display:inline-flex;min-height:34px;align-items:center;font-size:11px;font-weight:800;color:#dfff00;text-decoration:underline;text-underline-offset:3px}
+.prm-story-motto{display:block;color:#dfff00;font-size:14px;line-height:1.45;font-weight:900;margin-top:11px}
+@media(max-width:360px){.prm-story-intro{grid-template-columns:minmax(0,1fr) 66px;gap:7px}.prm-story-intro img{width:66px;height:100px}.prm-story-body{padding:12px}}
+@media(prefers-reduced-motion:reduce){.prm-story-chevron{transition:none}}

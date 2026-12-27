@@ -48,6 +48,15 @@ function MascotExperience(){
     <button type="button" className="prm-character" onClick={onHello} data-pr-mascot-pose={pose} aria-label={'Saludar a '+PR_MASCOT.name}><span className="prm-character-shadow"/><img key={pose+'-'+wave} src={heroImage} alt={PR_MASCOT.alt} /></button>
     <div className="prm-note"><span>✳</span><p>Estoy acá para ayudarte a encontrar todo lo que necesitás. Menos vueltas buscando, <strong>más vueltas rodando</strong></p></div>
    </section>
+   <details className="prm-story" aria-label="Conoceme, la historia de Rolli">
+    <summary><span className="prm-story-portrait"><img src={PR_MASCOT.poses.greet} alt=""/></span><span className="prm-story-label"><small>DE LA COSTA A LAS RUEDAS</small><strong>Conoceme</strong><span>Mi historia</span></span><span className="prm-story-chevron" aria-hidden="true">⌄</span></summary>
+    <div className="prm-story-body">
+     <div className="prm-story-intro"><div><h2>¡Ey! Soy {PR_MASCOT.name} 🤙</h2><p>Soy un lobito marino de Punta del Este que decidió cambiar las aletas por patines y encontró su lugar en Punta Rollers</p></div><img src={PR_MASCOT.poses.greet} alt=""/></div>
+     <div className="prm-story-fact"><span className="prm-story-fact-code">DATO ROLLI <i/></span><p>¿Sabías que a poco más de 8 km de nuestra costa está la Isla de Lobos, hogar de dos especies de lobos marinos? ¡De familia somos un montón!</p><a href="https://www.gub.uy/ministerio-ambiente/politicas-y-gestion/isla-islote-lobos-su-entorno-sumergido" target="_blank" rel="noopener noreferrer">Conocé la Isla de Lobos ↗</a></div>
+     <p>Ahora soy tu compañero dentro de PR. Si necesitás encontrar algo, preguntame</p>
+     <strong className="prm-story-motto">Menos vueltas buscando, más vueltas rodando 🛼</strong>
+    </div>
+   </details>
    <section className="prm-find" aria-labelledby="prm-find-title">
     <div className="prm-heading-row"><span className="prm-kicker">TU GUÍA DE NAVEGACIÓN</span><span className="prm-live"><i/> LISTO PARA RODAR</span></div>
     <h1 id="prm-find-title">¿Qué buscás hoy?</h1>
