@@ -1,3 +1,4 @@
+import PRWeeklyRecap from '../components/PRWeeklyRecap'
 import {Card2027Panel} from '../components/prcard/Card2027'
 import { CollectiblesBanner } from '../components/PRCollectiblesVisual'
 import { Link, useLocation } from 'react-router-dom'
@@ -27,6 +28,7 @@ function OwnerMyPR({user,prcardBenefits}){
  const primary=[cards[2],{to:'/app/perfil#pr-taller',eyebrow:'MANTENIMIENTO',title:'Mi taller',art:'atelier',action:'Registrá tus ruedas'}],secondary=[cards[0],cards[1],cards[3],{to:'/app/rollermap',eyebrow:'DÓNDE RODAR',title:'RollerMap',art:'map',action:'Explorar el mapa'}]
  return <AppLayout title="Mi PR"><div className="pr-page pr27-mi-hub pb-12 animate-page-enter">
   <OwnerMiPRHero user={user}/>
+  <PRWeeklyRecap user={user}/>
   <section className="pr27-mi-priorities" aria-label="Accesos principales">
    <header className="pr27-mi-section-head"><div><span>LO ESENCIAL</span><h2>A mano, siempre</h2></div><span className="pr27-mi-index">01</span></header>
    {isPRCheckPreviewOwner(user)&&<OwnerMiPRQR/>}

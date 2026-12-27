@@ -4,7 +4,7 @@ import {useNavigate} from 'react-router-dom'
 import {useAuth} from '../lib/auth'
 import {useRollerFeedNotices,rollerFeedTarget,rollerFeedNoticeIcon,noticeDate} from '../lib/prRollerFeedNotices'
 
-export default function RollerFeedNotifications(){
+export default function RollerFeedNotifications({centerHref}={}){
  const {user}=useAuth(), navigate=useNavigate()
  const {items,unread,status,mark,refresh}=useRollerFeedNotices(user?.id)
  const [open,setOpen]=useState(false),[onlyUnread,setOnlyUnread]=useState(false),[busy,setBusy]=useState(false),[error,setError]=useState('')
@@ -29,7 +29,7 @@ export default function RollerFeedNotifications(){
  const visible=onlyUnread?items.filter(n=>!n.read_at):items
  if(!user?.id)return null
  return <>
- <button ref={opener} type="button" aria-label={'Notificaciones de RollerFeed'+(unread?' · '+unread+' sin leer':'')} aria-haspopup="dialog" aria-expanded={open} onClick={()=>{setError('');setOpen(true);refresh()}} className="absolute right-3 top-3 z-20 grid h-11 w-11 place-items-center rounded-full border border-[#FF0055]/40 bg-[#191A20] text-white shadow-lg active:scale-95">
+ <button ref={opener} type="button" aria-label={'Notificaciones de RollerFeed'+(unread?' · '+unread+' sin leer':'')} aria-haspopup={centerHref?undefined:'dialog'} aria-expanded={centerHref?undefined:open} onClick={()=>{if(centerHref){navigate(centerHref);return}setError('');setOpen(true);refresh()}} className="absolute right-3 top-3 z-20 grid h-11 w-11 place-items-center rounded-full border border-[#FF0055]/40 bg-[#191A20] text-white shadow-lg active:scale-95">
  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
  {unread>0&&<span className="absolute -right-1 -top-1 rounded-full border-2 border-[#191A20] bg-[#FF0055] px-1.5 py-0.5 text-[10px] font-black">{unread>99?'99+':unread}</span>}
  </button>

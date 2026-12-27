@@ -75,3 +75,10 @@ test('the approved origin story is optional, verified and stays next to the sear
  assert.ok(page.indexOf('className="prm-story"')<page.indexOf('className="prm-find"'))
  assert.match(page,/PR_MASCOT.poses.greet/)
 })
+test('Rolli opens the new personal summary and unified notice center, not administration',async()=>{
+ const {resolvePR}=await import('../src/lib/prMascotHelp.js')
+ for(const [q,path] of [['Ver mi semana','/app/mi-pr#pr-weekly'],['Resumen mensual','/app/mi-pr#pr-weekly'],['Mis notificaciones','/app/perfil#pr-avisos']]){
+  const a=resolvePR(q);assert.equal(a.help?.path,path,q);assert.equal(a.results[0]?.path,path,q)
+ }
+ assert.deepEqual(resolvePR('administrador'),{help:null,results:[],blocked:true})
+})

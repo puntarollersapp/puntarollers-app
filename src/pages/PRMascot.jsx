@@ -12,7 +12,7 @@ import {PR_MASCOT,getMascotImage} from '../lib/prMascotBrand'
 import {mascotPose} from '../lib/prMascotPose.js'
 import './pr-mascot.css'
 
-const suggestions=['¿Dónde está mi QR?','¿Cómo roto mis ruedas?','No me marca el Dúo','Ver mi membresía','Organizar una salida','Mis kilómetros','Conectar Strava','Beneficios PR']
+const suggestions=['¿Dónde está mi QR?','¿Cómo roto mis ruedas?','No me marca el Dúo','Ver mi membresía','Organizar una salida','Mis kilómetros','Conectar Strava','Beneficios PR','Ver mi semana','Mis notificaciones']
 const categories=['Todo','Identidad','Patinaje','Entrenamiento','Comunidad']
 const marks={Identidad:'ID',Patinaje:'↗',Entrenamiento:'↟',Comunidad:'✳'}
 export default function PRMascot(){

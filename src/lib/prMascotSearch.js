@@ -37,10 +37,12 @@ const entries = [
  ['voice','PR Voice','Explorá PR Voice.','Comunidad','/app/voice','voz voice audio'],
  ['strava','Conectar Strava','Consultá tu conexión en Apps, dentro del perfil.','Entrenamiento','/app/perfil','strava sincronizar vincular conexion conectar desvincular'],
  ['move','PR MOVE','Conocé el estado de nuestra futura app de actividad.','Entrenamiento','/app/perfil','pr move prmove app gps desarrollo'],
- ['notices','Mis avisos','Encontrá las notificaciones de tu cuenta en el perfil y RollerFeed.','Comunidad','/app/perfil','notificaciones avisos campana alertas mensaje invitacion'],
+ ['notices','Centro de notificaciones','Revisá tus avisos y encontrá la acción que corresponde.','Comunidad','/app/perfil#pr-avisos','notificaciones avisos campana alertas mensaje invitacion leidos sin leer'],
  ['observations','Observaciones de clase','Revisá las devoluciones de tus profes en el perfil.','Entrenamiento','/app/perfil','observaciones devoluciones profesor profe correccion clase'],
  ['referral','Amigos PR','Consultá tu código y beneficios por invitar amigos en el perfil.','Identidad','/app/perfil','amigos pr referido referidos invitar codigo descuento'],
  ['editprofile','Editar mi perfil','Abrí las opciones de edición de tu cuenta.','Identidad','/app/perfil?editar=1','editar cambiar modificar foto nombre datos perfil'],
+ ['weekly','Mi semana en PR','Consultá tus clases, progreso, tareas y mantenimiento desde Mi PR.','Entrenamiento','/app/mi-pr#pr-weekly','mi semana resumen semanal agenda proxima clase resumen personal asistencia deberes progreso mi mes recap mensual mes'],
+ ['tracking','PR Tracking','Identificá y protegé tus cosas con tus chips NFC.','Identidad','/app/tracking','chip chips nfc track tracking equipo mochila identificar objeto perdida perdido cosas patines'],
  ['terms','Términos de uso','Consultá las condiciones de uso de la plataforma.','Identidad','/terminos','terminos condiciones privacidad'],
 ].map(([id,title,description,category,path,keywords,feature])=>Object.freeze({id,title,description,category,path,keywords,feature}))
 export const MEMBER_DIRECTORY=Object.freeze(entries)

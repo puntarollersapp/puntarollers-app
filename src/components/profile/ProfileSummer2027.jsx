@@ -1,4 +1,5 @@
 import Membership2027 from './Membership2027'
+import OwnerNoticeCenter2027 from './OwnerNoticeCenter2027'
 import {membershipCardState} from '../../lib/membership2027'
 import RollerClipsPreview from '../RollerClipsPreview'
 import { SocialProfileGallery, useSocialStatus } from '../community/PRSocial2'
@@ -7,7 +8,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import ProfileAvatar from '../ProfileAvatar'
 import ProfileAccessories from '../ProfileAccessories'
-import { PilotCover, PilotFrame, PilotPanel, SummerCard, SummerHistory, SummerNotices, SummerVector, useProfilePilot } from './ProfileSummer2027Extras'
+import { PilotCover, PilotFrame, PilotPanel, SummerCard, SummerHistory, SummerVector, useProfilePilot } from './ProfileSummer2027Extras'
 import { getBadgeImage, normalizeBadgeTitle } from '../../lib/badges'
 import VerifiedBadge from '../VerifiedBadge'
 import { useWheelWorkshop, WheelWorkshop } from './ProfileWheelWorkshop'
@@ -107,6 +108,9 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
   const workshopBlock = useRef(null)
   const [workshopJump, setWorkshopJump] = useState(0)
   const {hash:profileHash,key:profileLocationKey} = useLocation()
+  useEffect(()=>{if(profileHash==='#pr-avisos')setView('Avisos')},[profileHash,profileLocationKey])
+  useEffect(()=>{if(profileHash!=='#pr-avisos'||view!=='Avisos')return;const frame=requestAnimationFrame(()=>document.getElementById('pr-avisos')?.scrollIntoView({block:'start',behavior:'instant'}));return()=>cancelAnimationFrame(frame)},[view,profileHash,profileLocationKey])
+
   const personalPlan=membershipCardState(membershipDue,paymentStatus).plan
   useEffect(()=>{if(profileHash!=='#pr-membresia')return;const frame=requestAnimationFrame(()=>document.getElementById('pr-membresia')?.scrollIntoView({block:'start',behavior:'instant'}));return()=>cancelAnimationFrame(frame)},[profileHash,profileLocationKey])
   useEffect(() => { if(profileHash==='#pr-taller') setWorkshopJump(value=>value+1) }, [profileHash,profileLocationKey])
@@ -168,7 +172,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
             {socialStatus?.enabled && !socialStatus.preview ? <button type="button" className="pr-summer27-openComposer" onClick={()=>window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind:'post',feedTheme:'summer'}}))}>{picture ? <img src={picture} alt=""/> : <Icon name="wall"/>}<span>Escribí una publicación</span><b aria-hidden="true">+</b></button> : <Link className="pr-summer27-textlink" to="/app/actividad">Crear publicación en RollerFeed ↗</Link>}
           </section>
           <SocialProfileGallery/>
-        </> : view==='RClips'&&clipsOnPhone?<><RollerClipsPreview surface="profile" shared target={profile.id} official={profile.id==='admin-claudio'}/>{profile.id==='admin-claudio'&&<details className="rc-private-gallery"><summary>Mis clips de prueba · solo yo</summary><RollerClipsPreview surface="profile" name={name}/></details>}</>:view==='Rendimiento'?<RecentPerformance recent={recent} stats={stats}/>:view==='Historial'?<SummerHistory/>:<>{wheelNotice}<SummerNotices profileId={profile.id}/></>}
+        </> : view==='RClips'&&clipsOnPhone?<><RollerClipsPreview surface="profile" shared target={profile.id} official={profile.id==='admin-claudio'}/>{profile.id==='admin-claudio'&&<details className="rc-private-gallery"><summary>Mis clips de prueba · solo yo</summary><RollerClipsPreview surface="profile" name={name}/></details>}</>:view==='Rendimiento'?<RecentPerformance recent={recent} stats={stats}/>:view==='Historial'?<SummerHistory/>:<>{wheelNotice}<OwnerNoticeCenter2027 profileId={profile.id} socialStatus={socialStatus}/></>}
       </div>
       <aside className="pr-summer27-side">
         <JumpCards/><BadgeShelf badges={badges}/></aside>
