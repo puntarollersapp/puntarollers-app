@@ -55,3 +55,13 @@ test('mascot identity has one source and movement rail is directly after online 
  assert.equal((feed.match(/<TrackRail entries=\{tracks\}/g)||[]).length,1)
  assert.match(read('src/pages/Activity.jsx'),/<RollerFeedOnline\/>/)
 })
+
+test('the chosen original artwork has matching greeting, thinking and found states',async()=>{
+ const {mascotPose}=await import('../src/lib/prMascotPose.js')
+ assert.equal(mascotPose({}),'idle');assert.equal(mascotPose({greeting:true}),'greet')
+ assert.equal(mascotPose({editing:true}),'think');assert.equal(mascotPose({query:'qr',editing:true,resultCount:1}),'think')
+ assert.equal(mascotPose({query:'qr',resultCount:1}),'found');assert.equal(mascotPose({query:'no existe'}),'think')
+ const brand=read('src/lib/prMascotBrand.js')
+ for(const name of ['rolli-coast.webp','rolli-greet.webp','rolli-think.webp','rolli-found.webp'])assert.ok(brand.includes(name))
+ const page=read('src/pages/PRMascot.jsx');assert.match(page,/src=\{heroImage\}/);assert.match(page,/PR_MASCOT.poses.found/);assert.match(page,/PR_MASCOT.poses.think/)
+})

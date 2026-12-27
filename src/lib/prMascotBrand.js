@@ -1,4 +1,12 @@
-import image from '../assets/mascot/rolli.webp'
-// The artwork/name can be replaced here after the directors choose the mascot.
-// Navigation, help content and account permissions remain independent.
-export const PR_MASCOT=Object.freeze({name:'Rolli',image,alt:'La mascota de Punta Rollers',path:'/app/rolli'})
+import image from '../assets/mascot/rolli-coast.webp'
+import greet from '../assets/mascot/rolli-greet.webp'
+import think from '../assets/mascot/rolli-think.webp'
+import found from '../assets/mascot/rolli-found.webp'
+import {mascotPose} from './prMascotPose.js'
+// Selected original character, with matching illustrated poses. Search and
+// account permissions remain independent of artwork/name.
+export const PR_MASCOT=Object.freeze({
+ name:'Rolli',image,alt:'Rolli, el lobo marino patinador de Punta Rollers',path:'/app/rolli',
+ poses:Object.freeze({idle:image,greet,think,found})
+})
+export const getMascotImage=state=>PR_MASCOT.poses[mascotPose(state)]
