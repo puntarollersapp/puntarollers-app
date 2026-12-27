@@ -52,3 +52,10 @@
 @media(min-width:600px){.prm-hero{grid-template-columns:minmax(0,1fr) minmax(0,210px);min-height:330px}.prm-character{height:250px}.prm-answer-body{grid-template-columns:minmax(0,1fr) 105px}.prm-answer-character{width:105px;height:147px}}
 @media(max-width:360px){.prm-hero{min-height:286px;grid-template-columns:minmax(0,1fr) minmax(0,.84fr)}.prm-character{height:188px}.prm-answer-body{grid-template-columns:minmax(0,1fr) 62px;gap:6px}.prm-answer-character{width:62px;height:100px}}
 @media(prefers-reduced-motion:reduce){.prm-character img{animation:none!important}}
+/* Keep the 3D silhouette fully inside its stage, including the wheels.
+   A definite inset prevents intrinsic image sizing from expanding a grid row. */
+.prm-character{display:block;overflow:hidden}
+.prm-character img{position:absolute;top:4px;left:3px;width:calc(100% - 6px);height:calc(100% - 14px);max-height:calc(100% - 14px);max-width:calc(100% - 6px);object-fit:contain;object-position:center bottom}
+.prm-title{font-size:clamp(27px,7.4vw,48px)}
+.prm-title span{white-space:normal}
+@media(max-width:360px){.prm-title{font-size:27px}}
