@@ -4,7 +4,7 @@ export function enrollment2027Plan(row: {modalidad?: unknown; modalidad_2027?: u
  switch(row.modalidad_2027) {
   case "standard": return {name:"Standard",price:1700,description:"Miércoles y una clase fija los sábados, sin cambio de turno."};
   case "libre": return {name:"Pase Libre",price:2000,description:"Lunes, miércoles y una clase fija los sábados, sin cambio de turno."};
-  case "vip": return {name:"Pase Libre VIP",price:2200,description:"Lunes, miércoles y una clase los sábados, con cambio de turno."};
+  case "vip": return {name:"Pase Libre VIP",price:2200,description:"Lunes, miércoles y una clase los sábados. Si no podés asistir de mañana al aire libre, podés ir al turno de pista de tarde/noche, o viceversa. Una sola clase por sábado."};
   default:return null;
  }
 }

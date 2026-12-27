@@ -62,7 +62,7 @@ function SummerMembership({lang,price}) {
  </section>
 }
 const enrollmentPlanAmount=id=>paymentAmountForPlan(id,1700)
-const enrollmentPlanCopy=(id,lang)=>lang==='es'?membershipPlan(id)?.description:({standard:'Wednesday classes and one fixed Saturday class, no time changes.',libre:'Monday and Wednesday classes and one fixed Saturday class, no time changes.',vip:'Monday and Wednesday classes and one Saturday class with time-slot flexibility.'}[id])
+const enrollmentPlanCopy=(id,lang)=>lang==='es'?membershipPlan(id)?.description:({standard:'Wednesday classes and one fixed Saturday class, no time changes.',libre:'Monday and Wednesday classes and one fixed Saturday class, no time changes.',vip:'Monday and Wednesday classes and one Saturday class. If you cannot attend outdoors in the morning, you can join the afternoon/evening indoor session, or vice versa. One class per Saturday.'}[id])
 function EnrollmentPlanSelector({lang,value,onChange,locked=false}){
  const en=lang==='en'
  return <section className="pr-enroll-plan">

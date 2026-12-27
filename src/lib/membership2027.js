@@ -2,7 +2,7 @@ export const MEMBERSHIP_START='2027-01-01'
 export const MEMBERSHIP_PLANS=[
  {id:'standard',name:'Standard',price:null,days:['Miércoles','Sábado'],turn:'Sin cambio de turno',description:'Tenés acceso a la clase de los miércoles y a 1 clase los sábados, sin cambio de horario.'},
  {id:'libre',name:'Pase Libre',price:2000,days:['Lunes','Miércoles','Sábado'],turn:'Sin cambio de turno',description:'Tenés acceso a las clases de los lunes y miércoles y a 1 clase los sábados, sin cambio de turno.'},
- {id:'vip',name:'Pase Libre VIP',price:2200,days:['Lunes','Miércoles','Sábado'],turn:'Con cambio de turno',description:'Tenés acceso a las clases de los lunes y miércoles y a 1 clase los sábados, con cambio de turno.'}
+ {id:'vip',name:'Pase Libre VIP',price:2200,days:['Lunes','Miércoles','Sábado'],turn:'Con cambio de turno',description:'Tenés acceso a las clases de los lunes y miércoles y a 1 clase los sábados. Si no podés ir de mañana al aire libre, podés asistir al turno de pista de tarde/noche, o viceversa. Siempre una sola clase por sábado.'}
 ]
 export const membershipPlan=id=>MEMBERSHIP_PLANS.find(p=>p.id===id)||null
 export function membershipForDue(due){

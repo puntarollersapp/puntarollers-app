@@ -2,7 +2,7 @@
 const plans={
  standard:['Standard','Miércoles y 1 clase los sábados, sin cambio de horario.','#D9DFD2'],
  libre:['Pase Libre','Lunes, miércoles y 1 clase los sábados, sin cambio de turno.','#DFFF00'],
- vip:['Pase Libre VIP','Lunes, miércoles y 1 clase los sábados, con cambio de turno.','#F1F6D4']
+ vip:['Pase Libre VIP','Lunes, miércoles y 1 clase los sábados. Si no podés ir al turno de mañana al aire libre, podés ir al turno de pista de tarde/noche, o al revés. Siempre una sola clase por sábado.','#F1F6D4']
 }
 const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const validPeriod=p=>typeof p==='string'&&/^2027-\d{2}-01$/.test(p)&&Number(p.slice(5,7))>=1&&Number(p.slice(5,7))<=12

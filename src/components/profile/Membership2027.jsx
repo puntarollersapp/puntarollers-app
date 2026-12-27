@@ -28,7 +28,7 @@ export default function Membership2027({due,paymentStatus}){
   </div>
   <p className="pr27-membership-benefits-title"><span>✓</span> TUS BENEFICIOS ACTIVOS</p>
   <div className="pr27-membership-days">{plan.days.map(day=><span key={day} data-included={true}><i aria-hidden="true">✓</i>{day}</span>)}</div>
-  <div className="pr27-membership-benefit"><span aria-hidden="true">↳</span><div><strong>Una clase los sábados</strong><p>{plan.id==='vip'?'Con posibilidad de cambiar de turno':'En tu turno asignado, sin cambio de horario'}</p></div></div>
+  <div className="pr27-membership-benefit"><span aria-hidden="true">↳</span><div><strong>Una clase los sábados</strong><p>{plan.id==='vip'?'Podés alternar entre el turno de mañana y el de pista':'En tu turno asignado, sin cambio de horario'}</p></div></div>
   <p className="pr27-membership-copy">{plan.description}</p>
   <MembershipClassValue planId={plan.id} amount={due?.monto}/>
  </section>
