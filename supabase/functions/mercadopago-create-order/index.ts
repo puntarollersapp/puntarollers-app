@@ -1,3 +1,4 @@
+import { enrollment2027Plan, enrollment2027Detail } from "../_shared/enrollment2027.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import {
   adminClient,
@@ -111,7 +112,7 @@ async function notifyPaidRegistration(
 
   const program = attempt.registrationType === "clinica_oct_2026"
     ? "Clínica Internacional Miguel Flores"
-    : data.modalidad === "kids" ? "PR Kids" : data.modalidad === "grupales" ? "Adultos · Clases Grupales" : "Personalizadas 1 a 1";
+    : data.modalidad === "kids" ? "PR Kids" : data.modalidad === "grupales" ? (enrollment2027Plan(data)?.name || "Adultos · Clases Grupales") : "Personalizadas 1 a 1";
   const amount = attempt.amount.toLocaleString("es-UY");
   const adminEmail = Deno.env.get("PAYMENT_NOTIFICATION_EMAIL") ?? "claudiofaccelli@gmail.com";
   const customerEmail = typeof data.email === "string" && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email.trim()) ? data.email.trim().toLowerCase() : null;
@@ -121,7 +122,7 @@ async function notifyPaidRegistration(
     : data.modalidad === "kids"
       ? `<p><strong>Horario:</strong> ${escapeHtml(data.turno_sabado || "Sábado 19:00–20:00 · Pista cerrada Maldonado")}</p>`
       : data.modalidad === "grupales"
-        ? `<p><strong>Miércoles complementarios:</strong> Principiantes 19:00–20:00 · Intermedios/avanzados 20:00–21:00 · Parada 2, Punta del Este. Sin costo adicional; sujetos a clima y disponibilidad docente, sin reposición en caso de suspensión.</p><p><strong>Turno sábado:</strong> ${escapeHtml(data.turno_sabado)}</p>`
+        ? `${enrollment2027Detail(data)}<p><strong>Miércoles complementarios:</strong> Principiantes 19:00–20:00 · Intermedios/avanzados 20:00–21:00 · Parada 2, Punta del Este. Sin costo adicional; sujetos a clima y disponibilidad docente, sin reposición en caso de suspensión.</p><p><strong>Turno sábado:</strong> ${escapeHtml(data.turno_sabado)}</p>`
         : "<p><strong>Modalidad:</strong> Personalizadas 1 a 1</p><p>Los horarios disponibles se habilitan semanalmente para que elijas tu turno.</p>";
 
   const adminHtml = `<!doctype html><html><body style="margin:0;background:#f5f6f8;font-family:Arial,sans-serif;color:#111"><div style="max-width:620px;margin:auto;padding:24px"><div style="background:#fff;border:1px solid #e6e6ea;border-radius:22px;padding:30px"><div style="font-size:12px;font-weight:900;letter-spacing:1.4px;color:#00a650">PUNTA ROLLERS · PAGO ACREDITADO</div><h1 style="font-size:26px;margin:10px 0 18px">${escapeHtml(program)}</h1><p><strong>Alumno/a:</strong> ${escapeHtml(data.nombre_completo)}</p><p><strong>Monto:</strong> ${escapeHtml(amount)} UYU</p><p><strong>WhatsApp:</strong> ${escapeHtml(data.telefono)}</p><p><strong>Email:</strong> ${escapeHtml(data.email)}</p>${schedule}<p><strong>ID de inscripción:</strong> ${escapeHtml(attempt.registrationId)}</p><p><strong>ID de pago:</strong> ${escapeHtml(attempt.paymentId)}</p></div></div></body></html>`;

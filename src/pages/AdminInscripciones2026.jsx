@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import './AdminInscripciones2026.css'
+import { membershipPlan } from '../lib/membership2027.js'
 
 const monthKey = (value) => {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/Montevideo', year: 'numeric', month: '2-digit' }).formatToParts(new Date(value)).filter(x => x.type !== 'literal').map(x => [x.type,x.value]))
@@ -294,7 +295,7 @@ export default function AdminInscripciones2026() {
               <article className="pr-admin-row" key={row.id}>
                 <div className="pr-admin-row-top">
                   <div>
-                    <span className={`pr-admin-mode ${row.modalidad}`}>{modeLabel(row.modalidad)}</span>
+                    <span className={`pr-admin-mode ${row.modalidad}`}>{modeLabel(row.modalidad)}{row.modalidad_2027&&membershipPlan(row.modalidad_2027)?` · ${membershipPlan(row.modalidad_2027).name}`:''}</span>
                     <h2>{row.nombre_completo}</h2>
                     <div style={{display:"flex",flexWrap:"wrap",gap:10,alignItems:"center",marginTop:8}}><a href={row.telefono ? `tel:+${phoneForWhatsApp(row.telefono)}` : undefined} style={{color:"#c5ff34",fontWeight:800,fontSize:16,textDecoration:"none"}}>📞 {row.telefono || "Sin teléfono"}</a><span style={{fontSize:12,fontWeight:700,opacity:.85}}>{row.isLoan ? `🟡 En lista de espera · talle ${row.talle_calzado}` : "📝 Inscripción"} · {row.estado}</span></div>
                     <p>{isKids ? `${row.edad} años · ${row.nivel}` : `${row.localidad || 'Sin localidad'} · ${row.edad} años · ${row.nivel}`}</p>
@@ -311,7 +312,7 @@ export default function AdminInscripciones2026() {
                   <div>
                     <span>Modalidad</span>
                     <b>{isKids ? 'Sábado 19:00–20:00' : row.modalidad === 'grupales' ? row.turno_sabado : '4 clases · Personalizadas'}</b>
-                    <small>{isKids ? 'Pista cerrada · Maldonado' : row.modalidad === 'personalizadas' ? row.objetivo_personalizadas : 'Miércoles complementarios según nivel'}</small>
+                    <small>{isKids ? 'Pista cerrada · Maldonado' : row.modalidad === 'personalizadas' ? row.objetivo_personalizadas : (membershipPlan(row.modalidad_2027)?.description||'Miércoles complementarios según nivel')}</small>
                   </div>
                   {isKids && (
                     <div>
@@ -323,7 +324,7 @@ export default function AdminInscripciones2026() {
                   <div>
                     <span>Pago</span>
                     <b>{row.isLoan ? `En espera · talle ${row.talle_calzado}` : `${row.metodo_pago || 'Pago'} · ${Number(row.monto).toLocaleString('es-UY')}`}</b>
-                    <small>{row.isLoan ? 'No cobrar antes de confirmar disponibilidad' : row.comprobante_recibido ? 'Comprobante recibido' : 'Comprobante pendiente'}</small>
+                    {row.modalidad_2027&&!row.isLoan&&<small>Cuota habitual ${Number(row.monto_original).toLocaleString('es-UY')} UYU · importe inicial ${Number(row.monto_final??row.monto).toLocaleString('es-UY')} UYU. Conciliar el pago existente; no cobrar nuevamente.</small>}<small>{row.isLoan ? 'No cobrar antes de confirmar disponibilidad' : row.comprobante_recibido ? 'Comprobante recibido' : 'Comprobante pendiente'}</small>
                   </div>
                 </div>
 

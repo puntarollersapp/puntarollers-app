@@ -1,3 +1,4 @@
+import { useTopRankingClosed } from '../lib/useTopRankingClosed.js'
 import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import PublicLayout from '../layouts/PublicLayout'
@@ -238,6 +239,7 @@ function RankingAvatar({ row, large = false }) {
 
 export default function PublicRollerFeed() {
   const { user } = useAuth()
+  const topRankingClosed = useTopRankingClosed()
   const [loading, setLoading] = useState(true)
   const [message, setMessage] = useState('')
   const [items, setItems] = useState([])
@@ -307,7 +309,7 @@ export default function PublicRollerFeed() {
             .select('*')
             .limit(50),
 
-          supabase
+          topRankingClosed ? Promise.resolve({data:[],error:null}) : supabase
             .from('pr_inline_skate_public_activities')
             .select('*')
             .eq('eliminada', false)
@@ -319,12 +321,14 @@ export default function PublicRollerFeed() {
         if (!active) return
 
         const profiles = buildProfileMap(profilesResponse.data || [])
-        const ranges = rankingRanges()
-        const rankingRows = [...(rankingActivitiesResponse.data || []), ...prgoActivities]
-        setRankings({
-          week: buildKmRanking(rankingRows, profiles, ranges.week),
-          month: buildKmRanking(rankingRows, profiles, ranges.month),
-        })
+        if (!topRankingClosed) {
+          const ranges = rankingRanges()
+          const rankingRows = [...(rankingActivitiesResponse.data || []), ...prgoActivities]
+          setRankings({
+            week: buildKmRanking(rankingRows, profiles, ranges.week),
+            month: buildKmRanking(rankingRows, profiles, ranges.month),
+          })
+        }
 
         const trainingItems = combineSkatingSources([...(activitiesResponse.data || []), ...prgoActivities].filter(publicSkatingActivity))
           .map((activity) => {
@@ -438,7 +442,7 @@ export default function PublicRollerFeed() {
     return () => {
       active = false
     }
-  }, [])
+  }, [topRankingClosed])
 
   useEffect(() => {
     let active = true, running = false
@@ -587,7 +591,9 @@ export default function PublicRollerFeed() {
 
 
           {/* LIVE KM RANKING */}
-          <section className="pt-6">
+          {topRankingClosed ? <section className="mt-6 rounded-[26px] border border-[#DFFF00]/25 bg-[#111411] p-5">
+            <p className="text-[10px] font-black uppercase tracking-[.2em] text-[#DFFF00]">TEMPORADA 2027</p><h2 className="mt-2 text-2xl font-black">Es un cambio de pista.</h2><p className="mt-3 text-sm leading-6 text-white/65">El TopRanking individual terminó el 31 de diciembre. Seguimos rodando juntos: tus kilómetros y tu historial se conservan.</p><Link to="/ranking-semanal" className="mt-4 inline-flex rounded-xl bg-[#DFFF00] px-4 py-2 text-sm font-black text-[#111411]">Ver la transición 2027 ↗</Link>
+          </section> : <section className="pt-6">
             <div className="relative overflow-hidden rounded-[30px] border border-amber-300/20 bg-[radial-gradient(circle_at_82%_0%,rgba(124,58,237,.24),transparent_42%),linear-gradient(135deg,#281801_0%,#0b0c11_48%,#0e0715_100%)] shadow-[0_24px_80px_rgba(0,0,0,.4)]">
               <div className="absolute -left-16 top-16 h-44 w-44 rounded-full border border-orange-500/10" />
               <div className="absolute -left-10 top-20 h-36 w-36 rounded-full border border-amber-300/10" />
@@ -700,7 +706,7 @@ export default function PublicRollerFeed() {
                 })()}
               </div>
             </div>
-          </section>
+          </section>}
 
           {/* APP EXPERIENCE TEASER */}
           <section className="pt-6">

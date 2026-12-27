@@ -1,3 +1,4 @@
+import { useTopRankingClosed } from '../lib/useTopRankingClosed.js'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
@@ -158,10 +159,11 @@ function ProgressWheel({ pct, totalKm, maxTarget, targets = [] }) {
   </div>
 }
 
-function HallOfChampions({ octoberResult, novemberResult }) {
+function HallOfChampions({ octoberResult, novemberResult, decemberResult = null, includeDecember = false }) {
   const editions = [
     { key: 'october', month: 'Octubre', result: octoberResult, end: '2026-10-31' },
     { key: 'november', month: 'Noviembre', result: novemberResult, end: '2026-11-30' },
+    ...(includeDecember ? [{ key: 'december', month: 'Diciembre', result: decemberResult, end: '2026-12-31' }] : []),
   ].filter(e=>montevideoToday().date>e.end)
   const champions=editions.filter(e=>e.result?.finalized_at&&e.result?.winner_name)
   if(!editions.length)return null
@@ -215,7 +217,7 @@ function PRUnlock({ campaign, ranking = [], result, preview = false, demo = fals
           </div>
           <span className={`rounded-full border px-3 py-1.5 text-[8px] font-black uppercase tracking-wider ${finished ? 'border-white/10 bg-white/5 text-white/40' : 'border-emerald-300/20 bg-emerald-400/[.08] text-emerald-300'}`}>{demo ? '● DEMOSTRACIÓN' : preview ? 'PRÓXIMAMENTE · 01 NOV' : finished ? 'CERRADA' : '● EN VIVO'}</span>
         </div>
-        <p className="mt-4 text-xs leading-5 text-white/48">Cada kilómetro de patinaje inline suma dos veces: a tu posición personal y al objetivo colectivo. El grupo desbloquea los niveles; al cierre de la misión, el <b className="text-white">#1 del ranking del desafío</b> gana únicamente el premio de mayor nivel alcanzado.</p>
+        <p className="mt-4 text-xs leading-5 text-white/48">{finished ? 'Misión histórica: los kilómetros contabilizados pertenecen únicamente a las fechas de esta edición. El premio se determina al cierre oficial.' : <>Cada kilómetro de patinaje inline suma dos veces: a tu posición personal y al objetivo colectivo. El grupo desbloquea los niveles; al cierre de la misión, el <b className="text-white">#1 del ranking del desafío</b> gana únicamente el premio de mayor nivel alcanzado.</>}</p>
         <div className="mt-4 rounded-[20px] border border-sky-300/20 bg-sky-400/[.07] p-4">
           <p className="text-[9px] font-black uppercase tracking-[.18em] text-sky-300">📍 EL DESAFÍO ARRANCA DESDE CERO</p>
           <p className="mt-2 text-[10px] leading-5 text-white/48">El Ranking PR sigue mostrando los kilómetros del mes calendario. <b className="text-white">PR UNLOCK cuenta únicamente los kilómetros registrados durante las fechas indicadas de esta misión.</b> Los kilómetros anteriores no se pierden: simplemente pertenecen al ranking normal y no a esta misión.</p>
@@ -225,7 +227,7 @@ function PRUnlock({ campaign, ranking = [], result, preview = false, demo = fals
           <span className="rounded-full border border-white/8 bg-white/[.035] px-3 py-2 text-white/45">PREMIO EVOLUTIVO · NO ACUMULATIVO</span>
         </div>
         <div className={`mt-5 overflow-hidden rounded-[28px] border p-4 ${activePrizeLevel ? 'border-amber-300/25 bg-[radial-gradient(circle_at_90%_10%,rgba(251,191,36,.18),transparent_34%),linear-gradient(135deg,rgba(249,115,22,.12),rgba(124,58,237,.10))]' : 'border-white/10 bg-white/[.035]'}`}>
-          <p className="text-[9px] font-black uppercase tracking-[.18em] text-amber-300">{activePrizeLevel >= 3 ? '🏆 PREMIO MÁXIMO DESBLOQUEADO' : activePrizeLevel ? '🏆 PREMIO ACTUAL EN JUEGO' : '🔒 TODAVÍA NO HAY PREMIO DESBLOQUEADO'}</p>
+          <p className="text-[9px] font-black uppercase tracking-[.18em] text-amber-300">{finished ? 'PREMIO AL CIERRE DE ESTA MISIÓN' : activePrizeLevel >= 3 ? '🏆 PREMIO MÁXIMO DESBLOQUEADO' : activePrizeLevel ? '🏆 PREMIO ACTUAL EN JUEGO' : '🔒 TODAVÍA NO HAY PREMIO DESBLOQUEADO'}</p>
           <div className="mt-3 flex items-center gap-4">
             <div className={`grid h-20 w-20 shrink-0 place-items-center rounded-[24px] border text-4xl ${activePrizeLevel ? 'border-amber-300/25 bg-amber-300/10 shadow-[0_0_35px_rgba(251,191,36,.10)]' : 'border-white/10 bg-black/25'}`}><img src={activePrizeImage} alt={activePrizeLevel ? activePrizeTitle : 'Premio por desbloquear'} className="h-full w-full object-contain" loading="lazy" /></div>
             <div className="min-w-0 flex-1">
@@ -236,9 +238,9 @@ function PRUnlock({ campaign, ranking = [], result, preview = false, demo = fals
           {leader && <div className="mt-4 flex items-center gap-3 rounded-[20px] border border-white/[.08] bg-black/25 p-3">
             <PodiumAvatar row={leader} />
             <div className="min-w-0 flex-1">
-              <p className="text-[8px] font-black uppercase tracking-[.16em] text-white/28">{activePrizeLevel ? 'SI LA MISIÓN CERRARA HOY' : 'LÍDER ACTUAL DE LA MISIÓN'}</p>
+              <p className="text-[8px] font-black uppercase tracking-[.16em] text-white/28">{finished ? 'CIERRE DE DICIEMBRE · SUJETO A VERIFICACIÓN' : activePrizeLevel ? 'SI LA MISIÓN CERRARA HOY' : 'LÍDER ACTUAL DE LA MISIÓN'}</p>
               <p className="mt-1 truncate text-sm font-black">{leader.name}</p>
-              <p className="mt-1 text-[10px] text-white/38">{leader.km.toLocaleString('es-UY',{maximumFractionDigits:1})} km {activePrizeLevel ? `· se llevaría ${activePrizeTitle}` : '· sigue liderando mientras el grupo busca el primer unlock'}</p>
+              <p className="mt-1 text-[10px] text-white/38">{leader.km.toLocaleString('es-UY',{maximumFractionDigits:1})} km {finished ? '· registro histórico' : activePrizeLevel ? `· se llevaría ${activePrizeTitle}` : '· sigue liderando mientras el grupo busca el primer unlock'}</p>
             </div>
           </div>}
         </div>
@@ -272,7 +274,7 @@ function PRUnlock({ campaign, ranking = [], result, preview = false, demo = fals
           {contributors.length ? <div className="mt-4 flex gap-3 overflow-x-auto pb-2">{contributors.map((row,index)=><div key={row.alumnoId} className="min-w-[108px] rounded-[20px] border border-white/[.08] bg-black/25 p-3 text-center"><div className="relative mx-auto w-fit">{row.photo?<img src={row.photo} alt={row.name} className="h-14 w-14 rounded-full border-2 border-[#c9fb60]/25 object-cover"/>:<div className="grid h-14 w-14 place-items-center rounded-full border-2 border-fuchsia-300/20 bg-[#c9fb60]/10 text-sm font-black">{initials(row.name)}</div>}<span className="absolute -bottom-1 -right-1 grid h-5 w-5 place-items-center rounded-full border-2 border-[#100d13] bg-[#c9fb60] text-[8px] font-black text-black">{index+1}</span></div><p className="mt-3 truncate text-[10px] font-black">{row.name.split(' ')[0]}</p><p className="mt-1 text-[9px] font-black text-[#c9fb60]">{row.km.toLocaleString('es-UY',{maximumFractionDigits:1})} km</p></div>)}</div>:<p className="mt-3 text-[10px] text-white/30">Todavía no hay kilómetros dentro de esta misión.</p>}
         </div>
         <div className="mt-5 space-y-3">
-          <div className="flex items-center justify-between gap-2"><div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#c9fb60]">REWARD VAULT / {campaign.slug==='pr-unlock-diciembre-2026'?'DICIEMBRE':'NOVIEMBRE'}</p><h3 className="mt-1 text-xl font-black">Abrí el siguiente nivel.</h3></div><span className="text-2xl" aria-hidden="true">🎀</span></div>
+          <div className="flex items-center justify-between gap-2"><div><p className="text-[10px] font-black uppercase tracking-[.18em] text-[#c9fb60]">REWARD VAULT / {campaign.slug==='pr-unlock-diciembre-2026'?'DICIEMBRE':'NOVIEMBRE'}</p><h3 className="mt-1 text-xl font-black">{finished ? 'Niveles al cierre' : 'Abrí el siguiente nivel.'}</h3></div><span className="text-2xl" aria-hidden="true">🎀</span></div>
           {[1,2,3].map((level)=><PrizeVisual key={level} campaign={campaign} level={level} totalKm={totalKm} preview={preview} />)}
         </div>
       </div>
@@ -322,6 +324,7 @@ function PodiumDuel({ challenger, defender, gap }) {
 
 export default function PublicWeeklyRanking() {
   const { user } = useAuth()
+  const topRankingClosed = useTopRankingClosed()
   const [rangeDay,setRangeDay]=useState(()=>montevideoToday().date)
   useEffect(()=>{const update=()=>setRangeDay(montevideoToday().date);const timer=setInterval(update,30000);window.addEventListener('focus',update);return()=>{clearInterval(timer);window.removeEventListener('focus',update)}},[])
   const ranges = useMemo(() => dateRanges(), [rangeDay])
@@ -350,6 +353,7 @@ export default function PublicWeeklyRanking() {
   const [octoberSnapshot, setOctoberSnapshot] = useState(null)
   const [unlockResult, setUnlockResult] = useState(null)
   const [novemberResult,setNovemberResult]=useState(null)
+  const [decemberArchivedResult,setDecemberArchivedResult]=useState(null)
   function changePeriod(next) {
     setPeriod(next)
     setParams(previous=>{const changed=new URLSearchParams(previous);changed.set('period',next);return changed})
@@ -394,15 +398,15 @@ export default function PublicWeeklyRanking() {
       try {
         const [profilesResponse, weekResponse, monthResponse, previousMonthResponse, statusesResponse, unlockResponse, octoberResultResponse, octoberCampaignResponse, octoberRankingResponse, prgoActivities] = await Promise.all([
           supabase.from('profiles_public').select('*').limit(500),
-          supabase.rpc('pr_get_inline_ranking', { p_start_date: ranges.week.start, p_end_date: ranges.week.end }),
-          supabase.rpc('pr_get_inline_ranking', { p_start_date: ranges.month.start, p_end_date: ranges.month.end }),
-          supabase.rpc('pr_get_inline_ranking', { p_start_date: ranges.previousMonth.start, p_end_date: ranges.previousMonth.end }),
+          topRankingClosed ? Promise.resolve({data:[]}) : supabase.rpc('pr_get_inline_ranking', { p_start_date: ranges.week.start, p_end_date: ranges.week.end }),
+          topRankingClosed ? Promise.resolve({data:[]}) : supabase.rpc('pr_get_inline_ranking', { p_start_date: ranges.month.start, p_end_date: ranges.month.end }),
+          topRankingClosed ? Promise.resolve({data:[]}) : supabase.rpc('pr_get_inline_ranking', { p_start_date: ranges.previousMonth.start, p_end_date: ranges.previousMonth.end }),
           supabase.from('pr_ranking_statuses').select('alumno_id,status_text,updated_at'),
           supabase.from('pr_unlock_campaigns').select('*').eq('slug', 'pr-unlock-noviembre-2026').maybeSingle(),
           supabase.from('pr_unlock_results').select('*').eq('campaign_id','cae7fa65-2dfc-4e02-ac23-dd50f78d0ac9').maybeSingle(),
           supabase.from('pr_unlock_campaigns').select('*').eq('slug','pr-unlock-2026-09-25').maybeSingle(),
           supabase.rpc('pr_get_inline_ranking', { p_start_date:'2026-09-25', p_end_date:'2026-10-31' }),
-          readPrGoActivities(),
+          topRankingClosed ? Promise.resolve([]) : readPrGoActivities(),
         ])
         if (!active) return
         if (weekResponse.error) throw weekResponse.error
@@ -442,11 +446,17 @@ export default function PublicWeeklyRanking() {
         setProfiles(profileMap)
         const december = await supabase.rpc('pr_unlock_december_public');
         if(december.error && montevideoToday().date>='2026-12-01')throw december.error;
-        const currentCampaign=december.data || unlockResponse.data;
+        const currentCampaign=topRankingClosed
+          ? (december.data?.ends_on==='2026-12-31' ? december.data : null)
+          : (december.data || unlockResponse.data);
         if (!active) return;
         
         const nov=await supabase.from('pr_unlock_results').select('*').eq('campaign_id','898cf83d-ff61-480a-8178-c79cbb665bea').maybeSingle();
         if(!active)return;setNovemberResult(nov.data||null)
+        if(topRankingClosed){
+          const archive=await supabase.from('pr_unlock_results').select('*').eq('campaign_id','0d93d67d-d0a9-4c4e-8292-9de3c2fa1508').maybeSingle();
+          if(!active)return;setDecemberArchivedResult(archive.error?null:archive.data||null)
+        }
         setOctoberResult(octoberResultResponse.data || null)
         if (!octoberRankingResponse.error && octoberCampaignResponse.data) {
           const rows = hydrateRanking(octoberRankingResponse.data)
@@ -492,7 +502,7 @@ export default function PublicWeeklyRanking() {
       window.removeEventListener('focus', onFocus)
       document.removeEventListener('visibilitychange', onVisibility)
     }
-  }, [ranges,showingPreview])
+  }, [ranges,showingPreview,topRankingClosed])
 
   const ranking = rankingRows[period] || []
   const previousMonthRanking = rankingRows.previousMonth || []
@@ -519,7 +529,22 @@ export default function PublicWeeklyRanking() {
           <div><strong>La Vuelta · Comunidad PR</strong><p className="mt-0.5 text-xs">Kilómetros registrados del mes en curso.</p></div>
           <button type="button" onClick={() => toggleVuelta(!showingPreview)} className="min-h-11 rounded-xl bg-teal-200 px-4 font-black text-teal-950">{showingPreview ? 'Ver ranking anterior' : 'Volver a La Vuelta'}</button>
         </div>}
-        {showingPreview ? <Suspense fallback={<p className="p-4">Cargando La Vuelta…</p>}><LaVueltaPreview participants={vueltaRows} liveReady={vueltaReady} viewer={{name:profileName(previewViewerProfile),photo:profilePhoto(previewViewerProfile)||profilePhoto(user)}} profileId={myId} periodDay={rangeDay} /></Suspense> : <>
+        {showingPreview ? <Suspense fallback={<p className="p-4">Cargando La Vuelta…</p>}><LaVueltaPreview participants={vueltaRows} liveReady={vueltaReady} viewer={{name:profileName(previewViewerProfile),photo:profilePhoto(previewViewerProfile)||profilePhoto(user)}} profileId={myId} periodDay={rangeDay} /></Suspense> : topRankingClosed ? <>
+          <section className="rounded-[30px] border border-[#DFFF00]/30 bg-[#111411] p-6 sm:p-8" aria-label="TopRanking finalizado">
+            <p className="text-[10px] font-black uppercase tracking-[.22em] text-[#DFFF00]">TEMPORADA 2027</p>
+            <h1 className="mt-3 text-4xl font-black tracking-tight">No es un adiós.<br/><span className="text-[#DFFF00]">Es un cambio de pista.</span></h1>
+            <p className="mt-4 text-sm leading-6 text-white/70">El TopRanking individual y sus premios cerraron el 31 de diciembre de 2026. Tus salidas, tus kilómetros y tu historial siguen intactos. Próximamente, La Vuelta nos invita a avanzar en comunidad.</p>
+            <p className="mt-3 text-xs text-white/55">Los resultados y premios de diciembre se conservan para su verificación y liquidación.</p>
+          </section>
+          <details className="mt-5 rounded-[24px] border border-white/10 bg-white/[.03] p-4">
+            <summary className="cursor-pointer font-black text-sm">Archivo histórico · Premios 2026</summary>
+            {loading ? <p className="mt-4 text-xs text-white/60">Consultando el archivo…</p> : message ? <p className="mt-4 text-xs text-white/60">{message}</p> : <div className="mt-4 space-y-4">
+              <HallOfChampions octoberResult={octoberResult} novemberResult={novemberResult} includeDecember={!unlockCampaign} decemberResult={decemberArchivedResult} />
+              <PRUnlock campaign={unlockCampaign?.ends_on==='2026-12-31' ? unlockCampaign : null} ranking={unlockRanking} result={unlockResult} preview={false} demo={false} />
+            </div>}
+          </details>
+          <Link to={user ? '/app/actividad' : '/'} className="mt-5 flex min-h-12 items-center justify-center rounded-[18px] border border-white/10 bg-white/[.04] text-xs font-black text-white/55">{user ? 'VOLVER AL ROLLER FEED' : 'VOLVER A PUNTA ROLLERS'}</Link>
+        </> : <>
         <section className="relative isolate overflow-hidden rounded-[30px] border border-[#c9fb60]/20 bg-[#111419] px-5 pb-6 pt-7 shadow-[0_25px_80px_rgba(0,0,0,.38)] sm:px-8 sm:py-9">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
             <div className="absolute -left-24 -top-32 h-80 w-80 rounded-full bg-[#c9fb60]/[.12] blur-[85px] motion-safe:animate-pulse" />
@@ -611,4 +636,3 @@ export default function PublicWeeklyRanking() {
     </Shell>
   )
 }
-

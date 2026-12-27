@@ -1,3 +1,4 @@
+import { enrollment2027Plan, enrollment2027Detail } from "../_shared/enrollment2027.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 
@@ -19,7 +20,7 @@ function reply(body: unknown, status=200) {
 }
 function detail(program: string, row: any) {
   if (program === "PR Kids") return `<p><b>Horario:</b> ${esc(row.turno_sabado || "Sábado 19:00–20:00 · Pista cerrada Maldonado")}</p>`;
-  if (program === "Adultos · Clases Grupales") return `<p><b>Miércoles complementarios:</b> Principiantes 19:00–20:00 · Intermedios/avanzados 20:00–21:00 · Parada 2, Punta del Este. Sin costo adicional; sujetos a clima y disponibilidad docente, sin reposición en caso de suspensión.</p><p><b>Turno sábado:</b> ${esc(row.turno_sabado)}</p>`;
+  if (row.modalidad === "grupales") return `${enrollment2027Detail(row)}<p><b>Miércoles complementarios:</b> Principiantes 19:00–20:00 · Intermedios/avanzados 20:00–21:00 · Parada 2, Punta del Este. Sin costo adicional; sujetos a clima y disponibilidad docente, sin reposición en caso de suspensión.</p><p><b>Turno sábado:</b> ${esc(row.turno_sabado)}</p>`;
   if (program === "Personalizadas 1 a 1") return `<p><b>Modalidad:</b> Personalizadas 1 a 1</p><p style="color:#9d9da8">Los horarios disponibles se habilitan semanalmente para que elijas tu turno.</p>`;
   return `<p><b>Fechas:</b> 28, 29 y 30 de octubre de 2026</p><p><b>Experiencia:</b> Clínica completa · 3 jornadas</p>`;
 }
@@ -43,9 +44,10 @@ Deno.serve(async (req) => {
   const table = registrationType === "inscripciones_2026" ? "pr_inscripciones_2026" : "pr_clinica_oct_2026_inscripciones";
   const {data:row,error} = await db.from(table).select("*").eq("id",id).maybeSingle();
   if (error || !row) return reply({error:"registration_not_found"},404);
-  const program = registrationType === "clinica_oct_2026" ? "Clínica Internacional Miguel Flores" : row.modalidad === "kids" ? "PR Kids" : row.modalidad === "grupales" ? "Adultos · Clases Grupales" : "Personalizadas 1 a 1";
+  const program = registrationType === "clinica_oct_2026" ? "Clínica Internacional Miguel Flores" : row.modalidad === "kids" ? "PR Kids" : row.modalidad === "grupales" ? (enrollment2027Plan(row)?.name || "Adultos · Clases Grupales") : "Personalizadas 1 a 1";
   const amount = Number(row.monto_final ?? row.monto ?? 0);
   if (registrationType === "inscripciones_2026") {
+    if (["pago_verificado","confirmado","cancelado"].includes(row.estado)) return reply({error:"registration_closed",message:"La inscripción ya tiene un estado final. No realices otro pago."},409);
     const {error:updateError}=await db.from(table).update({metodo_pago:"Transferencia",estado: row.estado==="pago_verificado" ? row.estado : "pago_pendiente",updated_at:new Date().toISOString()}).eq("id",id);
     if (updateError) return reply({error:"could_not_update_registration"},500);
   } else if (row.estado !== "confirmado" && row.estado !== "lista_espera") {

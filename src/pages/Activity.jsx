@@ -1,3 +1,4 @@
+import { useTopRankingClosed } from '../lib/useTopRankingClosed.js'
 import HolidaySnowGlobe from '../components/HolidaySnowGlobe'
 import { Link, useSearchParams } from 'react-router-dom'
 import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
@@ -606,6 +607,7 @@ function buildBirthdayPosts(profiles,clock) {
 
 export default function Activity() {
   const { user } = useAuth()
+  const topRankingClosed = useTopRankingClosed()
   const [summerParams] = useSearchParams()
   const summerOwner = usePrGoLaunchOwner(user, true)
   const summerView = isOwner2027Layout(summerOwner, summerParams)
@@ -1348,7 +1350,7 @@ export default function Activity() {
 
         <div className="pr-feed-desktop-rail">
         {!feedDecember&&socialVisualStatus?.enabled&&!summerView&&<OptionalExperienceBoundary><PRWeather placement="feed"/></OptionalExperienceBoundary>}
-        {!feedDecember&&<RollerFeedTopRanking profilesByAnyId={profilesByAnyId} profileId={profileId} />}
+        {!topRankingClosed&&!feedDecember&&<RollerFeedTopRanking profilesByAnyId={profilesByAnyId} profileId={profileId} />}
 
 
 
@@ -2148,4 +2150,3 @@ function LoadingFeedCard() {
     </div>
   )
           }
-

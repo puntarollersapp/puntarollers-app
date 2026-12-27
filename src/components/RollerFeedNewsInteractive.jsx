@@ -1,3 +1,4 @@
+import { useTopRankingClosed } from '../lib/useTopRankingClosed.js'
 import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
@@ -23,6 +24,7 @@ function ClassAttendeeGrid({count,people}) {
 }
 
 export default function NewsInteractive({ item, uid, onImage }) {
+  const topRankingClosed = useTopRankingClosed()
   const decor=decemberNewsType(item.id)
   const awardsReminder=item.id===AWARDS_REMINDER_NEWS_ID
   const {text:body,code}=splitNewsCoupon(item.body,decor)
@@ -135,9 +137,9 @@ export default function NewsInteractive({ item, uid, onImage }) {
       <p className={"text-[9px] font-black uppercase tracking-[.15em] "+(awardsReminder?'text-[#d5b371]':'text-[#BBFF1F]')}>{awardsReminder?'Punta Rollers Oficial':decor?'Punta Rollers Oficial':item.kind==='poll'?'Votación':item.kind==='event'?'Evento':'Novedad'}</p>
       <h3 className={awardsReminder?"mt-2 text-xl font-black leading-tight text-[#f5e1b9]":"mt-1 font-bold text-white"}>{item.title}</h3>
       {decor==='go'?<>
-        <p className="mt-2 text-sm leading-relaxed text-white/80">Diciembre es la última vuelta del TopRanking. En enero se termina el <strong>podio individual de alumnos por kilómetros</strong> y el sistema de premios ligado a ese podio. Tus salidas y kilómetros se siguen registrando.</p>
+        <p className="mt-2 text-sm leading-relaxed text-white/80">{topRankingClosed ? 'Diciembre fue la última vuelta del TopRanking. Terminó el' : 'Diciembre es la última vuelta del TopRanking. En enero se termina el'} <strong>podio individual de alumnos por kilómetros</strong> y el sistema de premios ligado a ese podio. Tus salidas y kilómetros se siguen registrando.</p>
         <p className="mt-3 text-sm leading-relaxed text-white/70">No es un adiós: es un cambio de pista. Lo próximo es <strong>PR GO</strong>, nuestra app para conquistar zonas en patines y jugar en equipo. ¡Preparate!</p>
-        <Link to="/ranking-semanal" className="rf-dc-ranking-link"><span>Ver el TopRanking actual</span><span aria-hidden="true">↗</span></Link>
+        <Link to="/ranking-semanal" className="rf-dc-ranking-link"><span>{topRankingClosed ? 'Ver la transición 2027' : 'Ver el TopRanking actual'}</span><span aria-hidden="true">↗</span></Link>
       </>:body&&<p className="mt-2 whitespace-pre-line text-xs leading-relaxed text-white/75">{body}</p>}
       {uid&&code&&<NewsCoupon code={code}/>}
       {item.link_url && /^https:\/\/[^\s]+$/i.test(item.link_url) && <a href={item.link_url} target="_blank" rel="noopener noreferrer" className={"mt-4 flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-3 text-center text-sm font-black text-black "+(awardsReminder?"border-[#eacb8f] bg-[#d5b371] shadow-[0_0_20px_rgba(213,179,113,.16)]":"border-[#BBFF1F]/50 bg-[#BBFF1F] shadow-[0_0_20px_rgba(187,255,31,.12)]")}>{item.link_label||'Abrir enlace'} <span aria-hidden="true">↗</span></a>}
@@ -164,4 +166,3 @@ export default function NewsInteractive({ item, uid, onImage }) {
     </div>
   </article>
 }
-
