@@ -132,3 +132,16 @@
 @media(prefers-reduced-motion:reduce){.pr-pass-v3-shine,.pr-pass-v3-stamped{animation:none!important}.pr-pass-v3-progress i{transition:none!important}}
 
 .pr-profile-personal-pass{--pr-mint:#a5efdc;--pr-warm:#ffc195;--pr-ink:#191a20;--pr-paper:#f3f1ec;min-width:0;font-family:Inter,system-ui,sans-serif}.pr-profile-personal-pass .pr-pass-v3{width:100%}
+
+/* Gift variant shares the PR Personal mint, ink and warm cream palette. */
+.pr-pass-gift{background:radial-gradient(ellipse at 100% 2%,#50766c,transparent 47%),linear-gradient(150deg,#243834,#19282c 42%,#151b22);border-color:#b9eee69c}
+.pr-pass-gift .pr-pass-v3-orbit{width:110%;height:125%;right:-58%;top:-15%;border-color:#d4fff04d;box-shadow:0 0 0 12px #b6f3e40e,0 0 0 32px #b6f3e40b,0 0 0 68px #b6f3e406}
+.pr-gift-intro{margin:20px 0 18px;padding:18px 0 19px;border-top:1px solid #c4eee432;border-bottom:1px solid #c4eee432;position:relative}
+.pr-gift-foil{display:inline-block;color:#c0f2e4;font-size:.61rem;font-weight:850;letter-spacing:.16em}
+.pr-gift-intro h2{font-family:Inter,system-ui,sans-serif;font-size:clamp(2rem,7.2vw,3.3rem);line-height:1.03;letter-spacing:-.065em;max-width:16ch;margin:12px 0 9px;font-weight:900;background:linear-gradient(112deg,#f4f1ec 10%,#b4f4dd 65%,#f9d6b7);background-clip:text;-webkit-background-clip:text;color:#e6f8ef;-webkit-text-fill-color:transparent}
+.pr-gift-intro p{max-width:33ch;margin:0;font-size:.83rem;color:#d7e3e0;line-height:1.55}
+.pr-pass-gift .pr-pass-v3-identity{margin-top:14px}
+.pr-gift-agenda{margin:15px 0 0;padding:12px 13px;border-radius:12px;border:1px solid #a5efdc32;color:#cce8df;background:#28433c66;font-size:.77rem;line-height:1.45}
+
+.pr-personal-v3 .pr-hero.pr-gift-hero{background:radial-gradient(ellipse at 90% 10%,#70988a,transparent 47%),linear-gradient(135deg,#304c43,#1c2a2c 65%,#191c24)!important}
+.pr-gift-hero h1 span{color:#c7f4e4!important}
