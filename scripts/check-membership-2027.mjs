@@ -42,3 +42,11 @@ test('campaign has a native horizontal carousel; the personal profile remains a 
  assert.match(css,/prefers-reduced-motion:reduce/)
  assert.doesNotMatch(read('src/components/profile/Membership2027.jsx'),/MEMBERSHIP_PLANS/)
 })
+
+test('fourth card includes every adult time, Monday only Libre/VIP and fixed Saturday rule',async()=>{
+ const {readFileSync}=await import('node:fs')
+ const launch=readFileSync(new URL('../src/components/MembershipLaunch2027.jsx',import.meta.url),'utf8')
+ for(const v of ['19:00–20:00','20:00–21:00','08:00–09:00','09:00–10:00','Libre y VIP','Una clase por semana','Solís 1169','segunda semana de enero']) assert.ok(launch.includes(v))
+ assert.match(launch,/<ScheduleCard active=/)
+ assert.match(launch,/const slides=\[\.\.\.plans,\{id:'horarios'/)
+})
