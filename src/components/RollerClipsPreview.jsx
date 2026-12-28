@@ -1,10 +1,10 @@
-import {useCallback,useEffect,useRef,useState} from 'react'
+import {memo,useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import RClipShareButton from './RClipShareButton'
 import {Link,useSearchParams} from 'react-router-dom'
 import {supabase,supabaseUrl,supabaseAnonKey} from '../lib/supabase'
 import './roller-clips-preview.css'
 import {orderRollerClips} from '../lib/rollerClipsOrder'
-import {mergeClipPages,closestClipIndex,RCLIP_PAGE_SIZE,titleFromFilename,clipUuidFromDigest} from '../lib/rclipDiscovery'
+import {mergeClipPages,clipWarmRole,clipViewportIndex,RCLIP_PAGE_SIZE,titleFromFilename,clipUuidFromDigest} from '../lib/rclipDiscovery'
 import {isRollerClipsPhone} from '../lib/rollerClipsDevice'
 import {useAuth} from '../lib/auth'
 import VerifiedBadge from './VerifiedBadge'
@@ -286,20 +286,35 @@ function ClipThread({clip,open,name,shared}){
 function audioPreference(profileId){
  try{return localStorage.getItem('pr-rclips-audio:'+profileId)!=='off'}catch{return true}
 }
-function ClipSlide({clip,active,prefetch=false,author,onPatch,sound,setSound,shared}){
+const ClipSlide=memo(function ClipSlide({clip,role,author,onPatch,sound,setSound,shared}){
+ const active=role==='active',warm=role!=='none'
+ const activeRef=useRef(active),autoRetry=useRef(0)
+ activeRef.current=active
+ const [firstFrame,setFirstFrame]=useState(false)
  const [play,setPlay]=useState({src:null,error:false}),[retry,setRetry]=useState(0),[thread,setThread]=useState(false),[pulse,setPulse]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('')
  const animation=useRef(null),player=useRef(null),seenLock=useRef(false)
+ const attachPlayer=useCallback(node=>{
+  const prior=player.current
+  if(prior&&prior!==node){prior.muted=true;prior.pause();prior.removeAttribute('src');prior.load()}
+  player.current=node
+ },[])
  const [audioBlocked,setAudioBlocked]=useState(false)
  const [playing,setPlaying]=useState(false),[cover,setCover]=useState(true),[saving,setSaving]=useState(false)
  useEffect(()=>()=>clearTimeout(animation.current),[])
  useEffect(()=>{
-  if(!active&&!prefetch)return
+  if(!warm){
+   autoRetry.current=0;setPlay(current=>current.src||current.error?{src:null,error:false}:current);setFirstFrame(false);return
+  }
   let alive=true
-  setPlay({src:null,error:false})
+  setPlay({src:null,error:false});setFirstFrame(false)
   supabase.storage.from(shared?SOCIAL_BUCKET:BUCKET).createSignedUrl(clip.media_path,180).then(({data,error})=>{if(alive)setPlay({src:data?.signedUrl||null,error:Boolean(error||!data?.signedUrl)})}).catch(()=>{if(alive)setPlay({src:null,error:true})})
   return()=>{alive=false}
- },[active||prefetch,clip.media_path,retry,shared])
- useEffect(()=>{if(!active){player.current?.pause();setThread(false);setPlaying(false);setAudioBlocked(false)}},[active])
+ },[warm,clip.media_path,retry,shared])
+ // Pause and mute the outgoing player before the next one starts.
+ useLayoutEffect(()=>{if(!active){const node=player.current;if(node){node.muted=true;node.pause()}setThread(false);setPlaying(false);setAudioBlocked(false)}},[active])
+ useEffect(()=>{
+  if(active&&play.error&&autoRetry.current<1){autoRetry.current++;setRetry(n=>n+1)}
+ },[active,play.error])
  async function react(key){
   if(busy)return
   setBusy(true);setError('')
@@ -313,9 +328,9 @@ function ClipSlide({clip,active,prefetch=false,author,onPatch,sound,setSound,sha
   finally{setBusy(false)}
  }
  async function tryPlay(){
-  const node=player.current;if(!node||!active)return
-  try{await node.play()}catch(error){
-   if(node!==player.current||!node.isConnected||error?.name==='AbortError')return
+  const node=player.current;if(!node||!activeRef.current||document.hidden)return
+  try{await node.play();if(!activeRef.current)node.pause()}catch(error){
+   if(!activeRef.current||node!==player.current||!node.isConnected||error?.name==='AbortError')return
    setAudioBlocked(error?.name==='NotAllowedError'&&!node.muted)
    setPlaying(false)
   }
@@ -366,11 +381,11 @@ function ClipSlide({clip,active,prefetch=false,author,onPatch,sound,setSound,sha
  }
  return <article data-clip={clip.id} className="rc-slide" aria-label={clip.caption}>
   <div className="rc-frame">
-   {active&&play.src?<video ref={player} className="rc-video rc-video-full" data-fit={cover?'fill':'original'} src={play.src} autoPlay muted={!sound} playsInline loop preload="metadata" onLoadedData={tryPlay} onPlay={()=>{setPlaying(true);setAudioBlocked(false)}} onPause={()=>setPlaying(false)} onTimeUpdate={markSeen} onError={()=>setPlay({src:null,error:true})}/>:<ClipArtwork/>}
-   {active&&!play.src&&<div className="rc-player-message">{play.error?<button type="button" className="rc-link" onClick={()=>setRetry(n=>n+1)}>Volver a cargar el video</button>:<span role="status">Cargando video…</span>}</div>}
+   {warm&&play.src?<video ref={attachPlayer} className="rc-video rc-video-full" data-fit={cover?'fill':'original'} data-rc-warm={role} src={play.src} autoPlay={active} muted={!active||!sound} playsInline loop preload={role==='lookahead'||role==='previous'?'metadata':'auto'} onLoadedData={()=>{setFirstFrame(true);if(activeRef.current)void tryPlay()}} onPlay={event=>{if(!activeRef.current){event.currentTarget.pause();return}setPlaying(true);setAudioBlocked(false)}} onPause={()=>setPlaying(false)} onTimeUpdate={markSeen} onError={()=>{setFirstFrame(false);setPlay({src:null,error:true})}}/>:warm?<ClipArtwork/>:null}
+   {active&&(!play.src||!firstFrame)&&<div className="rc-player-message">{play.error&&autoRetry.current>=1?<button type="button" className="rc-link" onClick={()=>{autoRetry.current=0;setRetry(n=>n+1)}}>Volver a cargar el video</button>:<span role="status">Cargando video…</span>}</div>}
    {active&&<>
     <ClipOverlay text={clip.overlay_text} font={clip.overlay_font} location={clip.overlay_location} color={clip.overlay_color}/>
-    {play.src&&!playing&&<button type="button" className="rc-manual-play" data-audio-blocked={audioBlocked} aria-label={audioBlocked?'Reproducir con sonido':'Reproducir video'} onClick={togglePlay}><Spark/>{audioBlocked&&<span>Reproducir con sonido</span>}</button>}
+    {play.src&&firstFrame&&!playing&&<button type="button" className="rc-manual-play" data-audio-blocked={audioBlocked} aria-label={audioBlocked?'Reproducir con sonido':'Reproducir video'} onClick={togglePlay}><Spark/>{audioBlocked&&<span>Reproducir con sonido</span>}</button>}
     <div className="rc-reactions" aria-label="Reaccionar al clip">
      {choices.map(([key,emoji,label])=>{
       const count=shared?Number(clip.counts?.[key]??0):Number(clip.reaction===key)
@@ -387,7 +402,7 @@ function ClipSlide({clip,active,prefetch=false,author,onPatch,sound,setSound,sha
    </>}
   </div>
  </article>
-}
+})
 
 const RCLIP_SEAL='/rclips/rclip-seal.webp'
 function RClipSeal({compact=false}){
@@ -417,7 +432,7 @@ export default function RollerClipsPreview(props){
 }
 function PhoneRollerClips({surface='feed', name='Claudio',shared=false,target=null,official=false,canUpload=true}){
  const {user}=useAuth()
- const author={name:user?.id==='admin-claudio'?'Claudinio':[user?.nombre,user?.apellido].filter(Boolean).join(' ')||(shared?'Patinador':name),photo:user?.foto,verified:user?.verificado===true}
+ const author=useMemo(()=>({name:user?.id==='admin-claudio'?'Claudinio':[user?.nombre,user?.apellido].filter(Boolean).join(' ')||(shared?'Patinador':name),photo:user?.foto,verified:user?.verificado===true}),[user?.id,user?.nombre,user?.apellido,user?.foto,user?.verificado,shared,name])
  const param=shared?'rclips':'clips'
  const [params,setParams]=useSearchParams()
  const open=surface==='feed'?['1','upload',...(shared&&official?['batch']:[])].includes(params.get(param))&&(shared||!params.has('rclips')):undefined
@@ -429,10 +444,11 @@ function PhoneRollerClips({surface='feed', name='Claudio',shared=false,target=nu
  const audioProfile=user?.id||'device'
  const [selected,setSelected]=useState(0),[savedOnly,setSavedOnly]=useState(false),[sound,setSoundState]=useState(()=>audioPreference(audioProfile))
  useEffect(()=>{if(visible)setSoundState(audioPreference(audioProfile))},[visible,audioProfile])
- function setSound(value){
+ const setSound=useCallback(value=>{
   setSoundState(value)
   try{localStorage.setItem('pr-rclips-audio:'+audioProfile,value?'on':'off')}catch{/* disabled storage */}
- }
+ },[audioProfile])
+ const patchClip=useCallback((id,patch)=>setItems(list=>list.map(row=>row.id===id?{...row,...patch}:row)),[])
  const discovery=shared&&surface==='feed'
  const guideKey='pr-rclips-swipe-guide:'+audioProfile
  const [guideMoves,setGuideMoves]=useState(()=>{try{return Number(localStorage.getItem(guideKey)||0)}catch{return 0}})
@@ -473,8 +489,8 @@ function PhoneRollerClips({surface='feed', name='Claudio',shared=false,target=nu
   }catch{if(version===generation.current)setPageError('No pudimos cargar más videos.')}
   finally{if(version===generation.current){pageLock.current=false;setPageBusy(false)}}
  }
- useEffect(()=>{if(visible&&!upload&&activeItems.length&&selected>=activeItems.length-3&&!pageError)void more()},[visible,upload,activeItems.length,selected,hasMore,loading,pageError])
- useEffect(()=>()=>clearTimeout(scrollTimer.current),[])
+ useEffect(()=>{if(visible&&!upload&&activeItems.length&&selected>=activeItems.length-6&&!pageError)void more()},[visible,upload,activeItems.length,selected,hasMore,loading,pageError])
+ useEffect(()=>()=>cancelAnimationFrame(scrollTimer.current),[])
  useEffect(()=>{
   if(!visible&&surface!=='profile')return
   const updated=()=>{if(surface==='profile')void refresh()}
@@ -491,7 +507,7 @@ function PhoneRollerClips({surface='feed', name='Claudio',shared=false,target=nu
  }
  function hide(){
   if(busy)return
-  clearTimeout(scrollTimer.current);generation.current++;resetPosition.current=true
+  cancelAnimationFrame(scrollTimer.current);scrollTimer.current=null;generation.current++;resetPosition.current=true
   setUpload(false);setSavedOnly(false)
   if(surface==='feed'){resume.current=0;setSelected(0);const next=new URLSearchParams(params);next.delete(param);next.delete('clip');setParams(next,{replace:true,preventScrollReset:true})}
   else setProfileOpen(false)
@@ -522,8 +538,16 @@ function PhoneRollerClips({surface='feed', name='Claudio',shared=false,target=nu
   if(row)el.scrollTo({top:row.offsetTop-el.children[0].offsetTop,behavior:reduced()?'auto':'smooth'})
  }
  function syncPosition(event){
-  const el=event.currentTarget,origin=el.children[0]?.offsetTop||0
-  clearTimeout(scrollTimer.current);scrollTimer.current=setTimeout(()=>{if(!el.isConnected)return;const index=closestClipIndex(Array.from(el.children),el.scrollTop,origin);if(discovery&&resume.current!==index)setGuideMoves(value=>{const next=Math.min(3,value+1);try{localStorage.setItem(guideKey,String(next))}catch{}return next});resume.current=index;setSelected(index)},90)
+  const el=event.currentTarget
+  if(scrollTimer.current!==null)return
+  scrollTimer.current=requestAnimationFrame(()=>{
+   scrollTimer.current=null
+   if(!el.isConnected)return
+   const index=clipViewportIndex(el.scrollTop,el.clientHeight,el.children.length)
+   if(resume.current===index)return
+   if(discovery)setGuideMoves(value=>{const next=Math.min(3,value+1);try{localStorage.setItem(guideKey,String(next))}catch{}return next})
+   resume.current=index;setSelected(index)
+  })
  }
  function closeUpload(){
   setUpload(false)
@@ -546,7 +570,7 @@ function PhoneRollerClips({surface='feed', name='Claudio',shared=false,target=nu
    <header className="rc-top"><button type="button" ref={closeButton} aria-label="Cerrar Roller Clips" onClick={hide} disabled={busy}><Spark type="close"/></button><div className="rc-top-identity">{shared&&<RClipSeal compact/>}<div><p className="rc-kicker">{shared?"COMUNIDAD PR":"VISTA PRIVADA"}</p><h2>{shared?"RClips":"Roller Clips"}<span>.</span></h2></div></div>{!upload&&<><button type="button" className="rc-top-saved" aria-label={savedOnly?'Ver todos los clips':'Ver Guardados'} aria-pressed={savedOnly} onClick={()=>{resume.current=0;setSelected(0);resetPosition.current=true;setSavedOnly(v=>!v)}}><Spark type="bookmark"/></button>{canUpload&&<button type="button" className="rc-top-upload" onClick={()=>setUpload(true)}><Spark type="plus"/> Subir</button>}</>}</header>
    {notice&&<p className="rc-notice" role="status">{notice}<button type="button" onClick={()=>setNotice('')} aria-label="Cerrar aviso"><Spark type="close"/></button></p>}
    {batch?<BatchClipUpload onClose={hide} busy={busy} setBusy={setBusy}/>:upload?<ClipUpload onStored={stored} onCancel={closeUpload} busy={busy} setBusy={setBusy} shared={shared} official={official} author={author}/>:loading?<div className="rc-empty" role="status">Buscando tus clips…</div>:error?<div className="rc-empty"><p role="alert">{error}</p><button className="rc-primary" type="button" onClick={()=>refresh()}>Reintentar</button></div>:activeItems.length?<>
-    <div className="rc-viewer" ref={rail} tabIndex={0} aria-label="Carrusel vertical de videos" onScroll={syncPosition}>{activeItems.map((clip,index)=><ClipSlide key={clip.id} clip={clip} active={index===selected} prefetch={index===selected+1} author={author} sound={sound} setSound={setSound} shared={shared} onPatch={(id,patch)=>setItems(list=>list.map(row=>row.id===id?{...row,...patch}:row))}/>)}</div>
+    <div className="rc-viewer" ref={rail} tabIndex={0} aria-label="Carrusel vertical de videos" onScroll={syncPosition}>{activeItems.map((clip,index)=><ClipSlide key={clip.id} clip={clip} role={clipWarmRole(index,selected,navigator.connection)} author={author} sound={sound} setSound={setSound} shared={shared} onPatch={patchClip}/>)}</div>
     {discovery&&!savedOnly&&guideMoves<3&&activeItems.length>1&&<div className="rc-swipe-guide" role="note"><span aria-hidden="true"><Spark type="up"/><Spark type="up"/></span><strong>Deslizá hacia arriba</strong><small>Siguiente video</small></div>}
     {discovery&&pageError&&<button className="rc-page-retry" type="button" onClick={more}>Cargar más videos ↻</button>}{discovery&&pageBusy&&<span className="rc-page-retry" role="status">Cargando más…</span>}{activeItems.length>1&&<nav className="rc-pager" aria-label="Cambiar de video"><button type="button" aria-label="Clip anterior" onClick={()=>step(-1)} disabled={selected===0}><Spark type="up"/></button><span aria-live="polite" aria-label={discovery?"Video "+(selected+1):undefined}>{discovery?selected+1:(selected+1)+"/"+activeItems.length}</span><button type="button" aria-label="Clip siguiente" onClick={()=>step(1)} disabled={selected>=activeItems.length-1}><Spark type="down"/></button></nav>}
    </>:savedOnly?<div className="rc-empty"><Spark type="bookmark"/><h3>Todavía no guardaste clips.</h3><button type="button" className="rc-primary" onClick={()=>{resume.current=0;setSelected(0);setSavedOnly(false)}}>Ver todos</button></div>:<div className="rc-empty">{shared?<RClipSeal/>:<ClipArtwork/>}<h3>{shared?"El primer RClip empieza acá.":"Tu primer clip privado empieza acá."}</h3><p>{shared?"Los videos publicados para Punta Rollers aparecen acá.":"Probá un video propio. Queda guardado solo para vos."}</p>{canUpload&&<button type="button" className="rc-primary" onClick={()=>setUpload(true)}><Spark type="plus"/> Subí tu clip</button>}{shared&&official&&surface==='feed'&&<button type="button" className="rc-link rc-private-entry" onClick={openPrivateClips}>Ver mis clips de prueba · solo yo</button>}</div>}

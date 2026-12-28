@@ -18,3 +18,20 @@ export function clipUuidFromDigest(digest){
  const h=Array.from(b,n=>n.toString(16).padStart(2,'0')).join('')
  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)
 }
+
+
+// Keep one ready-to-play clip ahead, metadata for the second, and the
+// preceding player's buffer. Distant slides never hold a media element.
+// On a data-saving/very slow connection, avoid downloading two full streams.
+export function clipWarmRole(index, selected, connection={}) {
+ const delta=index-selected
+ if(delta===0)return 'active'
+ if(delta===-1)return 'previous'
+ if(delta===1)return connection?.saveData||/^(slow-2g|2g)$/.test(connection?.effectiveType||'')?'lookahead':'next'
+ if(delta===2&&!connection?.saveData&&!/^(slow-2g|2g)$/.test(connection?.effectiveType||''))return 'lookahead'
+ return 'none'
+}
+export function clipViewportIndex(scrollTop, height, count) {
+ if(!Number.isFinite(height)||height<=0||count<=0)return 0
+ return Math.max(0,Math.min(count-1,Math.round(scrollTop/height)))
+}
