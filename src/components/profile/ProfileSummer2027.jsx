@@ -1,7 +1,7 @@
 import Membership2027 from './Membership2027'
 import OwnerNoticeCenter2027 from './OwnerNoticeCenter2027'
 import {membershipCardState} from '../../lib/membership2027'
-import RollerClipsPreview from '../RollerClipsPreview'
+import RollerClipsPreview,{RClipsFloatingEntry} from '../RollerClipsPreview'
 import { SocialProfileGallery, useSocialStatus } from '../community/PRSocial2'
 import {isRollerClipsPhone} from '../../lib/rollerClipsDevice'
 import { useEffect, useRef, useState } from 'react'
@@ -140,6 +140,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
   const picture = profile.foto || ''
   const cover = profile.banner || ''
   return <div className="pr-summer27">
+    {clipsOnPhone&&<RClipsFloatingEntry profile/>}
     <div className="pr-summer27-toolbar"><span><i/> TEMPORADA 2027</span><Link to="/app/perfil?vista=clasica">Versión anterior <span aria-hidden="true">↗</span></Link></div>
     <PilotFrame authId={authId} setFrame={pilot.setFrame}/><header className="pr-summer27-hero"><Link className="pr-summer27-editOverlay" to="/app/perfil?editar=1"><Icon name="edit"/>Editar perfil</Link>
       <div className="pr-summer27-cover">{cover && <img src={cover} alt="Tu portada"/>}<div className="pr-summer27-coverTint"/>
