@@ -27,3 +27,18 @@ test('private profile renders only the active credential and no modality picker'
  assert.match(read('src/components/profile/ProfileSummer2027.jsx'),/profileHash!=='#pr-membresia'/)
  assert.match(read('src/components/MembershipLaunch2027.jsx'),/MEMBERSHIP_PLANS/)
 })
+
+test('campaign has a native horizontal carousel; the personal profile remains a single credential',async()=>{
+ const {readFileSync}=await import('node:fs')
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+ const launch=read('src/components/MembershipLaunch2027.jsx'),css=read('src/components/membership-launch-2027.css')
+ assert.match(launch,/data-pr-no-swipe/)
+ assert.match(launch,/el.scrollTo\(/)
+ assert.match(launch,/aria-label="Membresía siguiente"/)
+ assert.match(launch,/if\(ownerPreview!==true\)return null/)
+ assert.match(launch,/<MembershipClassValue planId=\{plan.id\}/)
+ assert.match(css,/scroll-snap-type:x mandatory/)
+ assert.match(css,/scroll-snap-align:start/)
+ assert.match(css,/prefers-reduced-motion:reduce/)
+ assert.doesNotMatch(read('src/components/profile/Membership2027.jsx'),/MEMBERSHIP_PLANS/)
+})

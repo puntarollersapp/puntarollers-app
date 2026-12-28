@@ -38,3 +38,45 @@
 @media(max-width:340px){.pr27-membership-byline{gap:7px;padding:10px 9px}.pr27-membership-byline img{width:32px;height:32px}.pr27-membership-preview{font-size:.5rem;padding:4px}.pr27-member-pass{column-gap:7px}.pr27-member-ticket{padding:7px}.pr27-member-pass-head{font-size:.46rem}}
 
 .pr27-member-pass[data-tier=standard] .pr27-member-days span{max-width:none}
+
+/* The first membership collection: satin-brushed metal and acid-lime details.
+   A single native, horizontal rail replaces the long stacked comparison. */
+.pr27-member-carousel-toolbar{display:flex;justify-content:space-between;align-items:center;padding:7px 16px 10px;gap:8px;color:#cbd0c5;font-size:9px;letter-spacing:.12em;font-weight:850}
+.pr27-member-carousel-toolbar b{color:#dfff00;font-size:15px;margin-left:4px}
+.pr27-member-carousel-toolbar>span:last-child{letter-spacing:.04em;color:#dfff00;white-space:nowrap}
+.pr27-membership-grid{position:relative;display:flex;gap:11px;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:14px;scrollbar-width:none;padding:3px 14px 9px;align-items:stretch}
+.pr27-membership-grid::-webkit-scrollbar{display:none}
+.pr27-membership-grid:focus-visible{outline:2px solid #dfff00;outline-offset:-3px}
+.pr27-membership-grid>.pr27-member-pass{display:flex;flex:0 0 min(85%,325px);flex-direction:column;gap:9px;scroll-snap-align:start;scroll-snap-stop:always;padding:8px;border-radius:19px;background:#20251e;border:1px solid #bfc5b449;--ticket-accent:#dfff00;--metal-base:#b7bdbb;--metal-light:#eef2ec;--metal-dark:#7e8884}
+.pr27-membership-grid>.pr27-member-pass[data-current=true]{border-color:#dfff0082;box-shadow:0 6px 15px #0004}
+.pr27-membership-grid>.pr27-member-pass[data-tier=libre]{--metal-base:#a9b3a8;--metal-light:#e7efdf;--metal-dark:#70806d}
+.pr27-membership-grid>.pr27-member-pass[data-tier=vip]{--metal-base:#c3cac9;--metal-light:#ffffff;--metal-dark:#8d9999}
+.pr27-membership-grid .pr27-member-ticket{position:relative;min-height:168px;padding:11px 13px 12px;display:flex;flex-direction:column;gap:5px;overflow:hidden;isolation:isolate;border-radius:15px;color:#111411;border:1px solid #f3f8f2;background:repeating-linear-gradient(0deg,#ffffff0c 0 1px,#1a28250a 1px 2px,transparent 2px 4px),linear-gradient(127deg,var(--metal-dark),var(--metal-light) 18%,var(--metal-base) 39%,var(--metal-light) 63%,var(--metal-base) 87%,var(--metal-dark));box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 0 #434e4e7a,0 7px 13px #0005}
+.pr27-membership-grid .pr27-member-ticket::before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(105deg,transparent 8%,#fff4 20%,transparent 33%,transparent 64%,#75817d24 64.4%,transparent 64.8%,transparent 72%,#dfff00 72.1%,#c4e800 73%,transparent 73.2%);pointer-events:none}
+.pr27-membership-grid .pr27-member-ticket::after{z-index:0;inset:0;background:linear-gradient(111deg,transparent 25%,#fff5 43%,#fff8 48%,transparent 59%);mask-image:none;transform:translateX(-150%);pointer-events:none;animation:none}
+.pr27-member-pass[data-current=true] .pr27-member-ticket::after{animation:pr27-metal-light 7s ease-in-out infinite}
+.pr27-member-engraving{position:absolute;z-index:-1;right:8px;bottom:23px;color:#56625b30;text-shadow:1px 1px 0 #ffffff53;font-size:90px;line-height:.9;font-weight:950;font-style:italic;letter-spacing:-.1em;pointer-events:none}
+.pr27-membership-grid .pr27-member-pass-head{color:#26352c;font-size:9px;letter-spacing:.10em}
+.pr27-membership-grid .pr27-member-pass-head>span:first-child{display:flex;align-items:center;gap:5px;padding:4px 6px;background:#111411;color:#dfff00;border-radius:5px}
+.pr27-member-pass-head i{width:5px;height:5px;border-radius:100%;background:#dfff00;box-shadow:0 0 6px #dfff00}
+.pr27-membership-grid .pr27-member-pass-head span:last-child{color:#26352c;font-weight:950}
+.pr27-member-metalmark{display:flex;align-items:center;gap:7px;color:#303b34;font-size:7px;letter-spacing:.08em;font-weight:900;line-height:1.2;margin-top:3px}
+.pr27-member-metalmark img{width:27px;height:27px;border-radius:7px;box-shadow:0 2px 6px #0003}.pr27-member-metalmark b{font-size:7px;color:#48544f;font-weight:700}
+.pr27-membership-grid .pr27-member-ticket h3{color:#111411;font-size:clamp(21px,6vw,29px);margin:2px 0 0;font-weight:950;letter-spacing:-.06em;line-height:.98;text-shadow:0 1px #fff9}
+.pr27-membership-grid .pr27-member-price{color:#111411;font-size:clamp(15px,4.4vw,20px);line-height:1.08;letter-spacing:-.025em;text-shadow:0 1px #fff5}
+.pr27-membership-grid .pr27-member-price small{color:#334138;font-size:10px}
+.pr27-membership-grid .pr27-member-days{margin-top:auto;gap:5px;padding-top:4px}
+.pr27-membership-grid .pr27-member-days .pr27-member-day-on{flex:0 1 46px;color:#dfff00;background:#172019;border:1px solid #3c483e;font-size:10px;font-weight:900;padding:4px 5px;border-radius:6px;box-shadow:0 1px 2px #fff7}
+.pr27-membership-grid .pr27-member-pass[data-tier=libre] .pr27-member-days .pr27-member-day-on,.pr27-membership-grid .pr27-member-pass[data-tier=vip] .pr27-member-days .pr27-member-day-on{background:#dfff00;color:#111411;border-color:#7a880c}
+.pr27-membership-grid .pr27-member-pass>p{font-size:12px;line-height:1.40;padding:1px 5px}
+.pr27-membership-grid .pr27-member-flex{margin:auto 5px 1px;color:#dfff00;font-size:11px;padding-top:8px}
+.pr27-member-carousel-controls{display:flex;justify-content:center;align-items:center;gap:12px;padding:0 12px 8px}
+.pr27-member-carousel-controls>button{height:44px;width:44px;border:1px solid #dfff0045;border-radius:13px;color:#dfff00;background:#20251e;font-size:25px;line-height:1;display:grid;place-items:center}
+.pr27-member-carousel-controls>button:disabled{opacity:.35}
+.pr27-member-carousel-controls>div{display:flex;align-items:center;gap:0}
+.pr27-member-carousel-controls>div button{display:grid;place-items:center;width:32px;height:44px}
+.pr27-member-carousel-controls>div button span{width:8px;height:8px;border-radius:10px;background:#666e60;transition:width .2s,background .2s}
+.pr27-member-carousel-controls>div button[aria-current=true] span{width:26px;background:#dfff00;box-shadow:0 0 8px #dfff0055}
+.pr27-member-carousel-controls button:focus-visible{outline:2px solid #dfff00;outline-offset:2px}
+@keyframes pr27-metal-light{0%,55%{transform:translateX(-150%)}85%,100%{transform:translateX(150%)}}
+@media(prefers-reduced-motion:reduce){.pr27-member-pass[data-current=true] .pr27-member-ticket::after{animation:none}.pr27-member-carousel-controls>div button span{transition:none}}

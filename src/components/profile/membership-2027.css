@@ -15,3 +15,15 @@
 @keyframes pr-plan-sweep{0%,48%{transform:translateX(-160%)}85%,100%{transform:translateX(160%)}}
 @media(max-width:360px){.pr27-membership{padding:13px}.pr27-membership-cap{font-size:8px;letter-spacing:.06em}.pr27-membership-face img{width:51px;height:51px}.pr27-membership-number{font-size:76px}}
 @media(prefers-reduced-motion:reduce){.pr27-membership-credential:after{animation:none}}
+
+/* The active credential shares the campaign's brushed-metal family.
+   Never render another plan in the student's profile. */
+.pr27-membership-credential{--metal-face:#b7bdbb;--metal-shine:#f0f4ef;--metal-edge:#808b84;background:repeating-linear-gradient(0deg,#ffffff0b 0 1px,#1a28250b 1px 2px,transparent 2px 4px),linear-gradient(125deg,var(--metal-edge),var(--metal-shine) 17%,var(--metal-face) 43%,var(--metal-shine) 66%,var(--metal-face) 86%,var(--metal-edge));border-color:#e9f0e6;color:#111411;box-shadow:inset 0 1px 1px #fff9,inset 0 -2px 0 #505a5475,0 10px 20px #0005}
+.pr27-membership--libre .pr27-membership-credential{--metal-face:#a9b3a8;--metal-shine:#e7efdf;--metal-edge:#70806d}
+.pr27-membership--vip .pr27-membership-credential{--metal-face:#c3cac9;--metal-shine:#fff;--metal-edge:#8d9999}
+.pr27-membership-credential .pr27-membership-face h2,.pr27-membership-credential .pr27-membership-face p{color:#111411;text-shadow:0 1px #fff7}
+.pr27-membership-credential .pr27-membership-face small{display:inline-block;border-radius:5px;padding:3px 6px;background:#111411;color:#dfff00}
+.pr27-membership-credential .pr27-membership-number{color:#4c5a5040;text-shadow:1px 1px #fff5}
+.pr27-membership-credential .pr27-membership-idline{color:#243229;border-color:#26352c40}
+.pr27-membership-credential .pr27-membership-orbit i{border-color:#dfff0070}
+.pr27-membership-credential .pr27-membership-face img{box-shadow:0 8px 16px #0003}
