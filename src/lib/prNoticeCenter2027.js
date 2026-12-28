@@ -19,6 +19,7 @@ export function centerNoticeTarget(n,legacyTarget){
  const kind=String(n.kind||''),id=n.entity_id&&encodeURIComponent(n.entity_id)
  if(n.source==='social'){
   if(n.entity_type==='meetup'&&id)return '/app/comunidad?tab=meetup&meetup='+id
+  if(n.entity_type==='rclip'&&id)return '/app/actividad?rclips=1&clip='+id
   if(n.entity_type==='post'&&id)return '/app/actividad?socialPost='+id
   if(kind==='friend_request')return '/app/comunidad?tab=solicitudes'
   if(kind==='friend_accepted'&&n.actor?.id)return '/app/comunidad/perfil/'+encodeURIComponent(n.actor.id)

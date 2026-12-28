@@ -199,3 +199,11 @@
 .rc-studio-overlay-menu[open] summary svg{rotate:180deg}
 .rc-studio-overlay-fields{display:grid;gap:10px}
 .rc-studio .rc-size-note{margin:0;border-radius:10px;padding:7px 9px;background:#1c485457}
+
+/* Stable mobile swipe: one snap per actual viewport, no nested overscroll. */
+.rc-viewer{flex:1 1 0;min-height:0;touch-action:pan-y;overscroll-behavior-y:contain}
+.rc-slide{height:100%;min-height:100%;scroll-snap-align:start;scroll-snap-stop:always}
+.rc-frame video{touch-action:pan-y}.rc-thread{overscroll-behavior:contain;touch-action:pan-y}
+.rc-featured{display:inline-flex!important;align-items:center;padding:4px 8px;margin:4px 0 1px;border-radius:999px;border:1px solid #fadd92;background:linear-gradient(110deg,#9a6426,#ffdf91,#b57a2d);color:#20150a!important;font-size:.62rem!important;font-weight:950;letter-spacing:.12em;box-shadow:0 2px 18px #f8cb6150}
+.rc-page-retry{position:absolute;right:9px;bottom:58px;z-index:5;padding:7px 10px;border-radius:10px;background:#111411e8;color:#f5f6f3;border:1px solid #dfff0070;font-size:.7rem}
+.rc-batch{background:#111411;color:#f5f6f3}.rc-batch .rc-studio-hero{background:#1b2018;border:1px solid #dfff0040}.rc-batch .rc-kicker,.rc-batch .rc-studio-hero h2 span{color:#dfff00}.rc-batch .rc-file{background:#20251b;border-color:#dfff0080;color:#f5f6f3}.rc-batch .rc-primary{background:#dfff00;color:#151910;border-color:#dfff00}.rc-batch .rc-link{background:#252a22;color:#f5f6f3;border-color:#dfff0040}.rc-batch-summary{display:flex;justify-content:space-between;gap:8px;padding:10px;background:#20251b;border-radius:10px;font-size:.75rem}.rc-batch-summary strong{color:#dfff00}.rc-batch-list{display:grid;gap:8px}.rc-batch-list article{display:flex;align-items:center;gap:8px;background:#1c211b;border:1px solid #ffffff15;border-radius:12px;padding:10px}.rc-batch-list article>div{min-width:0;flex:1}.rc-batch-list label{display:grid;gap:4px;font-size:.66rem}.rc-batch-list input{background:#111411;border:1px solid #ffffff30;border-radius:7px;padding:7px;color:#f5f6f3;width:100%}.rc-batch-list small{display:block;color:#b8c4b3;font-size:.65rem;margin-top:5px}.rc-batch-list progress{width:60px;accent-color:#dfff00}.rc-batch-list article>strong{color:#dfff00}.rc-batch-list article>button{font-size:1.4rem}.rc-batch .rc-consent{display:flex;align-items:center;gap:8px;font-size:.74rem;color:#d7dbd1}
