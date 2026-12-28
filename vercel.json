@@ -1,6 +1,20 @@
 {
   "routes": [
     {
+      "src": "/rclip(?:/.*)?",
+      "headers": {
+        "X-Robots-Tag": "noindex, nofollow, noarchive",
+        "Referrer-Policy": "no-referrer",
+        "Cache-Control": "private, no-store"
+      },
+      "continue": true
+    },
+    {
+      "src": "^/rclip/[0-9A-Fa-f-]{36}/?$",
+      "dest": "/share-meta/rclip.html",
+      "methods": ["GET", "HEAD"]
+    },
+    {
       "src": "/pr-pass(?:/.*)?",
       "headers": {
         "X-Robots-Tag": "noindex, nofollow, noarchive",

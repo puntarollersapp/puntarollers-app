@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react'
+import RClipShareButton from './RClipShareButton'
 import {Link,useSearchParams} from 'react-router-dom'
 import {supabase,supabaseUrl,supabaseAnonKey} from '../lib/supabase'
 import './roller-clips-preview.css'
@@ -376,6 +377,7 @@ function ClipSlide({clip,active,prefetch=false,author,onPatch,sound,setSound,sha
       return <button type="button" key={key} aria-label={label} aria-description={count+' reacciones'} aria-pressed={clip.reaction===key} disabled={busy} onClick={()=>react(key)}><span aria-hidden="true">{emoji}</span><small aria-hidden="true">{count}</small>{pulse===key&&<i aria-hidden="true">✦</i>}</button>
      })}
      <button type="button" aria-label={clip.saved_at?'Quitar de Guardados':'Guardar clip'} aria-pressed={Boolean(clip.saved_at)} disabled={saving} onClick={toggleSaved}><Spark type="bookmark"/></button>
+     {shared&&<RClipShareButton clip={clip}/>}
      <span className="rc-count-status" role="status">{shared?Object.values(clip.counts||{}).reduce((count,n)=>count+Number(n||0),0)+' reacciones':clip.reaction?'1 reacción':'0 reacciones'}</span>
     </div>
     <div className="rc-video-caption"><AuthorMark brand={clip.author_brand} profile={shared?clip.author_name:author.name} photo={shared?clip.author_photo:author.photo} verified={shared?Boolean(clip.verified):author.verified}/><h3>{clip.caption}</h3>{shared&&clip.featured_at&&<span className="rc-featured" aria-label="Video destacado">✦ DESTACADO</span>}{clipLink(clip.clip_url)&&<a className="rc-exit-link" href={clipLink(clip.clip_url).href} target="_blank" rel="noopener noreferrer" title={clipLink(clip.clip_url).hostname}>Ir al enlace <span aria-hidden="true">↗</span></a>}{error&&<p role="alert" className="rc-error">{error}</p>}</div>

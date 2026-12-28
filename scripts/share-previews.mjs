@@ -35,20 +35,20 @@ export const shareRoutes = [
 const host='https://www.puntarollers.com'
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;')
 const tag=(kind,key,value)=>`<meta ${kind}="${key}" content="${escape(value)}" />`
-export function shareHtml(base,route,{canonical=true}={}){
-  const image=host+'/share-2027/'+route.slug+'.jpg'
+export function shareHtml(base,route,{canonical=true,omitUrl=false}={}){
+  const image=host+(route.image||'/share-2027/'+route.slug+'.jpg')
   const metadata=[
     tag('name','description',route.description),
     tag('property','og:type','website'),
     tag('property','og:site_name','Punta Rollers'),
     tag('property','og:title',route.title),
     tag('property','og:description',route.description),
-    tag('property','og:url',host+route.path),
+    omitUrl?'':tag('property','og:url',host+route.path),
     tag('property','og:image',image),
     tag('property','og:image:secure_url',image),
-    tag('property','og:image:type','image/jpeg'),
-    tag('property','og:image:width','1200'),
-    tag('property','og:image:height','630'),
+    tag('property','og:image:type',route.imageType||'image/jpeg'),
+    tag('property','og:image:width',route.width||'1200'),
+    tag('property','og:image:height',route.height||'630'),
     tag('property','og:image:alt',route.alt),
     tag('name','twitter:card','summary_large_image'),
     tag('name','twitter:title',route.title),
@@ -70,6 +70,11 @@ export function emitSharePreviews(outDir){
   for(const route of shareRoutes){
     writeFileSync(resolve(output,route.slug+'.html'),shareHtml(base,route))
   }
+  // Generic unlisted-clip link preview: brand only, no token, title, identity
+  // or private video image/URL. Keep no canonical/og:url so shares retain
+  // the exact capability link in the browser.
+  const rclip=shareHtml(base,{title:'RClips | Punta Rollers',description:'Un momento de la comunidad Punta Rollers, compartido por su autor.',alt:'RClips · Punta Rollers',image:'/rclips/rclip-seal.webp',imageType:'image/webp',width:900,height:675},{canonical:false,omitUrl:true}).replace('</head>','<meta name="robots" content="noindex,nofollow,noarchive"/><meta name="referrer" content="no-referrer"/></head>')
+  writeFileSync(resolve(output,'rclip.html'),rclip)
   // Generic SPA fallback gets the new brand image too, WITHOUT assigning homepage canonical to unrelated pages.
   writeFileSync(resolve(outDir,'index.html'),shareHtml(base,shareRoutes[0],{canonical:false}))
 }
