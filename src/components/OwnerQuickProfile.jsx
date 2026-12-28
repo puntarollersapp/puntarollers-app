@@ -1,6 +1,8 @@
 import {useEffect,useRef,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {Link} from 'react-router-dom'
+import {RClipsBrandBanner} from './RollerClipsPreview'
+import {isRollerClipsPhone} from '../lib/rollerClipsDevice'
 import {supabase} from '../lib/supabase'
 import {combineSkatingSources,readPrGoActivities} from '../lib/prSkatingSources'
 import {PilotFrame,useProfilePilot,GO_MARK} from './profile/ProfileSummer2027Extras'
@@ -100,6 +102,7 @@ export default function OwnerQuickProfile({user,onClose}){
        <Link to="/app/entrenamiento" onClick={onClose}><div className="prcmd-metric-top"><Icon d={glyphs.activity}/><span aria-hidden="true">↗</span></div><strong className="prcmd-km">{km}<small> km</small></strong><small>{details.status==='loading'?'Consultando…':details.status==='error'?'Sin verificar':details.limited?'Últimas 1.000 salidas':'Registrados'}</small></Link>
       </div>
       <PilotFrame authId={user?.authUserId} setFrame={pilot.setFrame}/>
+      {isRollerClipsPhone()&&<RClipsBrandBanner compact to="/app/actividad?rclips=1" onOpen={onClose}/>}
       {cardsAllowed&&<Link to="/app/cartas" className="prcmd-collectibles" aria-label="Abrir mi álbum PR Collectibles" onClick={onClose}>
        <div className="prcmd-collect-art" aria-hidden="true"><div className="prcmd-collect-rings"/><img src="/pr-collectibles/PR-BACK.png" alt="" decoding="async" loading="lazy" draggable="false"/></div>
        <div className="prcmd-collect-copy"><p>COLECCIÓN 001</p><h3>PR<br/><em>COLLECTIBLES</em></h3><span>Tu historia, carta a carta</span><b>Abrir mi álbum <Icon d={glyphs.arrow}/></b></div>

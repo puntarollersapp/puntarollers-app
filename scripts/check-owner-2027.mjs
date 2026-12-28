@@ -28,7 +28,7 @@ test('all three routes share the owner-only selector and no visible simulated po
   assert.match(ranking,/showingPreview = isOwner2027Layout\(showPreviewButton,params\)/)
   assert.doesNotMatch(read('src/components/RollerFeedSummer2027.jsx'),/DemoSignals|DemoPosts|Claudinio conquistó/)
   assert.doesNotMatch(read('src/components/profile/ProfileSummer2027.jsx'),/setExample|PRUEBA · SIN PUBLICAR/)
-  assert.match(read('src/components/profile/ProfileSummer2027.jsx'),/<SocialProfileGallery\/>/)
+  assert.match(read('src/components/profile/ProfileSummer2027.jsx'),/<SocialProfileGallery compact\/>/)
   assert.doesNotMatch(read('src/features/la-vuelta/LaVueltaPreview.jsx'),/DEMO_TOTAL|Simular salida|setMode\('demo'\)/)
 })
 test('seasonal chrome switches only for verified owner and retains family access',()=>{

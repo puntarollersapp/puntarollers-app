@@ -3,7 +3,7 @@ import {Link,useSearchParams} from 'react-router-dom'
 import {supabase} from '../lib/supabase'
 import RollerFeedOnline from './RollerFeedOnline'
 import RollerFeedNotifications from './RollerFeedNotifications'
-import RollerClipsPreview,{RollerClipsButton,RClipsFeedBanner,RClipsFloatingEntry} from './RollerClipsPreview'
+import RollerClipsPreview,{RollerClipsButton,RClipsFloatingEntry} from './RollerClipsPreview'
 import {isRollerClipsPhone} from '../lib/rollerClipsDevice'
 import RollerFeedCommunity,{ConversometroBanner} from './RollerFeedCommunity'
 import MeetupFeed2027 from './community/MeetupFeed2027'
@@ -193,7 +193,7 @@ export default function RollerFeedSummer2027({socialEnabled,socialStatusReady, a
   <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications centerHref={membershipOwnerPreview?'/app/perfil#pr-avisos':undefined}/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>La pista sigue acá.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
   <RollerFeedOnline summer/>
   <TrackRail entries={tracks} renderTrack={renderTrack}/>
-  {clipsOnPhone&&<><RClipsFeedBanner/><RClipsFloatingEntry/></>}
+  {clipsOnPhone&&<RClipsFloatingEntry/>}
   {clipsOnPhone&&<><RollerClipsPreview/><RollerClipsPreview shared official={officialClips}/></>}
   {!clipsOnPhone&&officialClips&&quickParams.get('rclips')==='batch'&&<RollerClipsPreview shared official/>}
   <div className={clipsOnPhone?"rf27-feed-quick rf27-clips-quick":"rf27-feed-quick"}><p><span aria-hidden="true"/> Publicaciones</p><div className="rf27-clips-actions">{clipsOnPhone&&<RollerClipsButton shared upload/>}<button type="button" aria-haspopup="dialog" onClick={()=>publish()}><b aria-hidden="true">＋</b> Publicar</button></div></div>

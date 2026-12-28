@@ -172,7 +172,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
             <p className="pr-summer27-wallIntro">Compartí tus momentos con la comunidad de patinadores de Punta Rollers.</p>
             {socialStatus?.enabled && !socialStatus.preview ? <button type="button" className="pr-summer27-openComposer" onClick={()=>window.dispatchEvent(new CustomEvent('pr-social2-open',{detail:{kind:'post',feedTheme:'summer'}}))}>{picture ? <img src={picture} alt=""/> : <Icon name="wall"/>}<span>Escribí una publicación</span><b aria-hidden="true">+</b></button> : <Link className="pr-summer27-textlink" to="/app/actividad">Crear publicación en RollerFeed ↗</Link>}
           </section>
-          <SocialProfileGallery/>
+          <SocialProfileGallery compact/>
         </> : view==='RClips'&&clipsOnPhone?<><RollerClipsPreview surface="profile" shared target={profile.id} official={profile.id==='admin-claudio'}/>{profile.id==='admin-claudio'&&<details className="rc-private-gallery"><summary>Mis clips de prueba · solo yo</summary><RollerClipsPreview surface="profile" name={name}/></details>}</>:view==='Rendimiento'?<RecentPerformance recent={recent} stats={stats}/>:view==='Historial'?<SummerHistory/>:<>{wheelNotice}<OwnerNoticeCenter2027 profileId={profile.id} socialStatus={socialStatus}/></>}
       </div>
       <aside className="pr-summer27-side">

@@ -3,6 +3,7 @@ import {readCommunityCounts} from '../lib/communityCounts'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {createPortal} from 'react-dom'
 import {editionTab} from '../lib/pr27Navigation'
+import {isRollerClipsPhone} from '../lib/rollerClipsDevice'
 import { useDecemberNavigation } from '../lib/prDecemberNavigation'
 import { Link, useLocation } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -84,8 +85,9 @@ function SummerNavigation({nav,pathname,feedBadge,onOpenProfile}){
    }
    document.addEventListener('keydown',key);return()=>{document.body.style.overflow=previousOverflow;cancelAnimationFrame(frame);document.removeEventListener('keydown',key)}
  },[open])
- const quick=[['qr','Mi QR ID','/app/qr-id'],['feed','Publicar en RollerFeed','/app/actividad?publicar=1'],['tasks','Hacer tareas','/app/tareas']]
- return <>{open&&createPortal(<button type="button" tabIndex={-1} className="pr27-quick-shade" aria-label="Cerrar menú rápido" onClick={()=>setOpen(false)}/>,document.body)}<nav ref={navRef} aria-label="Navegación 2027" className={'pr27-bottom-nav'+(open?' pr27-quick-open':'')}><div className="pr27-quick-panel" id="pr27-quick-menu" ref={quickRef} hidden={!open} role="group" aria-label="Menú rápido"><p>MENÚ RÁPIDO</p><div>{quick.map(([icon,label,to])=><Link key={to} to={to} onClick={()=>setOpen(false)}><span><NavIcon type={icon}/></span><strong>{label}</strong><b aria-hidden="true">↗</b></Link>)}</div></div>
+ const clipsOnPhone=isRollerClipsPhone()
+ const quick=[['qr','Mi QR ID','/app/qr-id'],['feed','Publicar en RollerFeed','/app/actividad?publicar=1'],...(clipsOnPhone?[['rclip','Subir Clip','/app/actividad?rclips=upload']]:[]),['tasks','Hacer tareas','/app/tareas']]
+ return <>{open&&createPortal(<button type="button" tabIndex={-1} className="pr27-quick-shade" aria-label="Cerrar menú rápido" onClick={()=>setOpen(false)}/>,document.body)}<nav ref={navRef} aria-label="Navegación 2027" className={'pr27-bottom-nav'+(open?' pr27-quick-open':'')}><div className={"pr27-quick-panel"+(clipsOnPhone?" pr27-quick-panel--clips":"")} id="pr27-quick-menu" ref={quickRef} hidden={!open} role="group" aria-label="Menú rápido"><p>MENÚ RÁPIDO</p><div>{quick.map(([icon,label,to])=><Link key={to} to={to} onClick={()=>setOpen(false)}><span className={icon==='rclip'?'pr27-quick-rclip':undefined}>{icon==='rclip'?<img src="/rclips/rclip-seal.webp" alt="" decoding="async"/>:<NavIcon type={icon}/>}</span><strong>{label}</strong><b aria-hidden="true">↗</b></Link>)}</div></div>
   <div className="pr27-bottom-grid">
    {primary.map(item=>{
     if(item.dual){

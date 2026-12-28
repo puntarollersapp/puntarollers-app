@@ -162,3 +162,16 @@ html.pr-edition-2027[data-pr-edition-scope="platform"] :is(.pr27-gallery-tile,.p
 @media(prefers-reduced-motion:reduce){
  html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-gallery-tile{transition:none;transform:none!important}
 }
+
+/* A compact preview in the 2027 personal profile, not an endless wall.
+   The full existing gallery stays accessible in incremental batches. */
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-social-gallery--compact{padding:11px;border-radius:20px}
+.pr27-social-gallery--compact>.grid,.pr27-social-gallery--compact>.flex{margin-top:8px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-social-gallery--compact .pr27-gallery-stat{padding:6px 3px;border-radius:11px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-social-gallery--compact .pr27-gallery-stat p:first-child{font-size:clamp(17px,5vw,22px);line-height:1}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-social-gallery--compact .pr27-gallery-stat p:last-child{margin-top:3px;font-size:10px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-social-gallery--compact .pr27-gallery-tile{aspect-ratio:1.24;border-radius:10px}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .pr27-social-gallery--compact .pr27-gallery-label{font-size:9px;padding:3px 5px}
+.pr27-gallery-more{display:flex;gap:6px;margin-top:8px}
+.pr27-gallery-more button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;min-height:44px;padding:6px 8px;border:1px solid #a9b1a144;border-radius:12px;background:#1d231c;color:#dfff00;font-size:11px;font-weight:800;text-align:center}
+.pr27-gallery-more button:focus-visible{outline:2px solid #dfff00;outline-offset:2px}

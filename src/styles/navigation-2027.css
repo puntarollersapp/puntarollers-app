@@ -62,3 +62,11 @@ html.pr-edition-2027 .pr27-nav-menu .pr27-nav-label{color:#e8f4ba}
 
 /* Do not animate restoration between routed pages: explicit smooth scrolling still works. */
 html.pr-edition-2027{scroll-behavior:auto}
+
+/* Four quick actions in two compact rows: the same primary split stays below. */
+.pr27-quick-panel--clips>div{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pr27-quick-panel--clips a{flex-direction:row;justify-content:flex-start;min-height:62px;gap:8px;padding:7px 20px 7px 8px;text-align:left;border-radius:14px}
+.pr27-quick-panel--clips a>span{flex:none;width:34px;height:34px;border-radius:10px}
+.pr27-quick-panel--clips a strong{font-size:11px;line-height:1.15}
+.pr27-quick-panel a>span.pr27-quick-rclip{overflow:hidden;background:#151523;border-color:#9ed5ff7d}
+.pr27-quick-rclip img{width:140%;height:140%;max-width:none;object-fit:cover;object-position:center}
