@@ -1,0 +1,40 @@
+import {useState,useEffect,useRef} from 'react'
+import CouponPass from './CouponPass'
+import {couponRpc,makeSecret,normalizePhone,rememberCard,savedCards,forgetPhone,resizePhoto,SAMPLE} from './couponClient'
+import './coupon.css'
+function readRecovery(){return new URLSearchParams(window.location.hash.slice(1)).get('activar')||''}
+export default function CouponDigital({preview=false}) {
+ const [mode,setMode]=useState(readRecovery()?'login':'landing'),[phone,setPhone]=useState(''),[name,setName]=useState(''),[age,setAge]=useState(''),[guardian,setGuardian]=useState(''),[photo,setPhoto]=useState(''),[consent,setConsent]=useState(false),[cards,setCards]=useState([]),[activeId,setActiveId]=useState(null),[busy,setBusy]=useState(false),[err,setErr]=useState(''),[recovery,setRecovery]=useState(readRecovery)
+ const lock=useRef(false),secret=useRef(null)
+ const selected=cards.find(c=>c.id===activeId)||cards[0]
+ async function run(f){if(lock.current)return;lock.current=true;setBusy(true);setErr('');try{await f()}catch(e){setErr(e.message||'No se pudo completar. Volvé a intentar.')}finally{setBusy(false);lock.current=false}}
+ async function login(){
+  if(normalizePhone(phone).length<8)throw new Error('Ingresá tu número de teléfono.');
+  let found=[]
+  if(recovery){const s=makeSecret(),c=await couponRpc('claim',{p_phone:phone,p_recovery:recovery,p_secret:s});if(!c)throw new Error('El enlace no corresponde al teléfono o venció. Pedí otro a Punta Rollers.');rememberCard(phone,s,c.id);found=[c];setRecovery('');window.history.replaceState(null,'',window.location.pathname+window.location.search)}
+  else{const sessions=savedCards(phone);for(const x of sessions){const c=await couponRpc('my_card',{p_phone:phone,p_secret:x.secret});if(c)found.push(c)}}
+  if(!found.length)throw new Error('No encontramos una cuponera vinculada a este dispositivo. Si ya tenés una, pedí un enlace privado al equipo de PR. Si es tu primera vez, elegí Activar cuponera.')
+  setCards(found);setActiveId(found[0].id);setMode('pass')
+ }
+ async function register(){
+  const years=Number(age);if(normalizePhone(phone).length<8||name.trim().length<3||!Number.isInteger(years)||years<4||years>99||!photo||!consent||(years<18&&guardian.trim().length<3))throw new Error('Completá los datos, agregá la foto y aceptá la autorización.')
+  secret.current||=makeSecret()
+  const card=await couponRpc('register',{p_phone:phone,p_name:name,p_age:years,p_guardian:guardian,p_photo:photo,p_consent:consent,p_secret:secret.current});rememberCard(phone,secret.current,card.id);secret.current=null;setCards([card]);setActiveId(card.id);setMode('pass');setPhoto('')
+ }
+ useEffect(()=>{if(preview||mode!=='pass'||!phone)return;let alive=true;const refresh=async()=>{try{const set=await Promise.all(savedCards(phone).map(x=>couponRpc('my_card',{p_phone:phone,p_secret:x.secret})));if(alive&&set.some(Boolean))setCards(set.filter(Boolean))}catch{}};const delay=setInterval(refresh,12000);window.addEventListener('focus',refresh);return()=>{alive=false;clearInterval(delay);window.removeEventListener('focus',refresh)}},[mode,phone,preview])
+ const reset=()=>{setErr('');setMode('landing')}
+ return <div className="coupon-shell"><header className="coupon-header"><a href="/" aria-label="Volver a Punta Rollers">‹ PR</a><span>CUPONERAS / 2027</span></header>
+ <section className="coupon-intro"><p className="coupon-eyebrow">NUEVA EXPERIENCIA PR</p><h1>Cuatro clases.<br/><em>Tu ritmo.</em></h1><p>Un pase para grandes y chicos. Sin mensualidad, sin complicaciones.</p></section>
+ {preview?<><div className="coupon-preview-label">VISTA PREVIA · SOLO DISEÑO PARA APROBACIÓN</div><CouponPass card={SAMPLE} preview/><div className="coupon-offer"><strong>4 clases · $2.000</strong><span>2 meses desde la activación</span></div><button className="coupon-primary" onClick={()=>setMode(mode==='form'?'landing':'form')}>{mode==='form'?'Ocultar formulario de muestra':'Ver formulario de activación'}</button></>:mode==='landing'?<><div className="coupon-offer"><strong>4 clases · $2.000</strong><span>2 meses desde la activación</span></div><button className="coupon-primary" onClick={()=>setMode('form')}>Activar mi cuponera <span>↗</span></button><button className="coupon-secondary" onClick={()=>setMode('login')}>Ya tengo una · Ingresar con teléfono</button><div className="coupon-steps"><h3>Tu pase en tres pasos</h3><ol><li>Completá el formulario de activación.</li><li>Aboná y esperá la confirmación de Tesorería.</li><li>Mostrá tu QR en cada clase. Cada sello cuenta.</li></ol></div></>:null}
+ {(mode==='form')&&<form className="coupon-form" onSubmit={e=>{e.preventDefault();if(!preview)void run(register)}}><h2>Activar cuponera</h2><p>Una ficha personal e intransferible por alumno. Si es menor, usá el teléfono de su responsable.</p>
+ <label>Nombre y apellido<input required value={name} onChange={e=>setName(e.target.value)} autoComplete="name" maxLength={100}/></label><label>Edad<input required type="number" inputMode="numeric" min="4" max="99" value={age} onChange={e=>setAge(e.target.value)}/></label>
+ {age!==''&&Number(age)<18&&<label>Nombre del adulto responsable<input required value={guardian} onChange={e=>setGuardian(e.target.value)} maxLength={100}/></label>}
+ <label>Celular para ingresar<input required type="tel" inputMode="tel" autoComplete="tel" value={phone} onChange={e=>setPhone(e.target.value)} placeholder="09X XXX XXX"/></label>
+ <label className="coupon-photo-field">{photo?<img src={photo} alt="Vista previa de tu foto"/>:<span>＋</span>}<span><strong>Foto del alumno</strong><small>Elegí y recortamos una imagen liviana</small></span><input type="file" accept="image/*" onChange={e=>{const f=e.target.files?.[0];if(f)void run(async()=>setPhoto(await resizePhoto(f)))}}/></label>
+ <label className="coupon-consent"><input required type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/><span>{Number(age)<18&&age!==''?'Soy responsable del menor y autorizo su registro y foto.':'Autorizo el registro de mis datos y foto.'} La información es privada y se usa para la cuponera y las asistencias.</span></label>
+ <button disabled={busy||preview} className="coupon-primary">{preview?'Vista previa · no envía datos':busy?'Guardando…':'Solicitar activación'}</button><button type="button" className="coupon-secondary" onClick={reset}>Volver</button></form>}
+ {mode==='login'&&!preview&&<form className="coupon-form" onSubmit={e=>{e.preventDefault();void run(login)}}><h2>Ingresar a mi cuponera</h2><p>{recovery?'Confirmá tu teléfono para vincular tu pase a este dispositivo.':'Usá el número que registraste al activar el pase. No necesitás documento ni PIN.'}</p><label>Celular<input required type="tel" autoComplete="tel" inputMode="tel" placeholder="09X XXX XXX" value={phone} onChange={e=>setPhone(e.target.value)}/></label><button className="coupon-primary" disabled={busy}>{busy?'Ingresando…':'Ver cuponera'}</button><button type="button" className="coupon-secondary" onClick={reset}>Volver</button><small>En un dispositivo nuevo, el equipo de PR te dará un enlace privado para proteger tu foto y tu historial.</small></form>}
+ {mode==='pass'&&!preview&&selected&&<><div className="coupon-profile-bar"><span>MI CUPONERA</span><button onClick={()=>void run(login)} disabled={busy}>Actualizar saldo ↻</button></div>{cards.length>1&&<label className="coupon-profile-select">Elegí el titular<select value={selected.id} onChange={e=>setActiveId(e.target.value)}>{cards.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></label>}<CouponPass card={selected}/><button className="coupon-secondary" onClick={()=>{setCards([]);setMode('form');setName('');setAge('');setGuardian('');setConsent(false);setPhoto('')}}>＋ Agregar otra cuponera</button><button className="coupon-secondary" onClick={()=>{setCards([]);forgetPhone(phone);reset()}}>Cerrar acceso en este dispositivo</button><p className="coupon-help">Para reservar o coordinar clases: <a href="https://wa.me/59898971505">contactá a Punta Rollers</a>.</p></>}
+ {err&&<p role="alert" className="coupon-error">{err}</p>}
+ </div>
+}

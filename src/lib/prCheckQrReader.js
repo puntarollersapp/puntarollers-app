@@ -1,5 +1,7 @@
 export function attendanceQrToken(input) {
- const token=String(input||'').trim().replace(/^PRCHECK:/i,'')
+ const raw=String(input||'').trim()
+ if(/^PRCUPON27:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(raw))return 'PRCUPON27:'+raw.slice(10).toLowerCase()
+ const token=raw.replace(/^PRCHECK:/i,'')
  return /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(token)?token:null
 }
 

@@ -1,0 +1,11 @@
+# Cuponeras grupales digitales 2027
+
+- /cuponeras: pública solo al habilitar el sistema y desde 1/1 Uruguay. La página anterior sigue disponible mientras esté apagado.
+- /cuponeras?vista=2027: vista del diseño y formulario, exclusivamente director autenticado. Los datos de muestra no se guardan y el QR no es válido.
+- Mantiene la modalidad existente: cuatro clases grupales, $2.000, dos meses desde acreditación.
+- Alta por nombre, edad, foto comprimida, celular y consentimiento; responsable para menores. Una ficha por titular, aunque compartan teléfono. El dispositivo recibe un identificador aleatorio privado, no documento ni PIN. Con el teléfono y el dispositivo original se entra a las fichas registradas. En caso de cambio/pérdida de dispositivo, Tesorería verifica titular/responsable, crea enlace de un solo uso (48 h) y entrega al titular; no hay SMS de pago ni exposición de perfiles por adivinar un teléfono. El QR de asistencia es un identificador distinto, constante en las renovaciones; no autoriza a leer la ficha.
+- Tesorería PR (dirección y operator Lucía): gestionar solicitudes, confirmar $2.000 una sola vez por pack, renovar tras agotar/vencer, recuperación de acceso. Entrada contable categoría cuponera, sin mensualidad ni creación de perfil escolar. Dirección puede devolver un sello erróneo dejando motivo y auditoría. Las cuponeras de personalizadas quedan intactas.
+- PR Check: QR PRCUPON27 distinguido de QR habituales. Escaneo cámara/foto/manual por staff, una deducción por clase oficial del día, bloqueo de clases canceladas/prueba, expiración, sin saldo o solicitudes sin pagar; recibo y sonido. El historial se refleja en la tarjeta del alumno y en la lista de esa clase, con contador mensual independiente de sellos.
+- Activación: dirección → Tesorería → Cuponeras → Habilitar desde 1/1. Desactivar con Pausar; no elimina saldos ni fechas. Los registros son privados y no habilitan PR GO, tareas grupales o membresías.
+
+QA: ejecutar node docs/proposals/test-coupon-2027.mjs con @electric-sql/pglite instalado localmente; npm run check:pr-check; npm run build. El ensayo usa datos sintéticos exclusivamente. La primera prueba física requiere una solicitud real y pago confirmado, no acreditar falsamente ni descontar una clase ficticia de un alumno real.

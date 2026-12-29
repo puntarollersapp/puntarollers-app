@@ -1,8 +1,22 @@
+import {useState,useEffect} from 'react'
+import {useAuth} from '../lib/auth'
+import {usePrGoLaunchOwner} from '../lib/prGoLaunchOwner'
+import {couponRpc} from '../features/coupons/couponClient'
+import CouponDigital from '../features/coupons/CouponDigital'
 import PublicLayout from "../layouts/PublicLayout"
 
 const WHATSAPP_NUMBER = "59898971505"
 
-export default function Cuponeras() {
+export default function Cuponeras(){
+  const {user}=useAuth()
+  const preview=usePrGoLaunchOwner(user,true) && new URLSearchParams(window.location.search).get('vista')==='2027'
+  const [enabled,setEnabled]=useState(false)
+  useEffect(()=>{let alive=true;couponRpc('config').then(c=>{if(alive)setEnabled(Boolean(c?.enabled))}).catch(()=>{});return()=>{alive=false}},[])
+  if(preview||enabled||window.location.hash.startsWith('#activar='))return <PublicLayout><CouponDigital preview={preview&&!enabled}/></PublicLayout>
+  return <LegacyCuponeras/>
+}
+
+function LegacyCuponeras() {
   const solicitarCuponera = () => {
     const mensaje = [
       "Hola, quiero solicitar una Cuponera PR.",

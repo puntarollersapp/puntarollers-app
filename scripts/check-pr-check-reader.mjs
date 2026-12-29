@@ -33,3 +33,19 @@ test('a stalled Android native detector falls back within a deadline and remains
  assert.equal(await x.read({videoWidth:size,videoHeight:size}),token)
  assert.equal(calls,1)
 })
+
+test('coupon QR remains namespaced through both camera and photo reading',async()=>{
+ const code='PRCUPON27:'+token
+ assert.equal(attendanceQrToken(code),code)
+ assert.equal(attendanceQrToken('prcupon27:'+token.toUpperCase()),code)
+ assert.equal(attendanceQrToken('PRCUPON27:invalid'),null)
+ const native=reader({detect:async()=>[{rawValue:code}]})
+ assert.equal(await native.read({width:size,height:size}),code)
+ const grid=QR.create(code).modules, width=(grid.size+8)*8, picture=new Uint8ClampedArray(width*width*4)
+ for(let y=0;y<width;y++)for(let x=0;x<width;x++){
+  const r=(y>>3)-4,c=(x>>3)-4,b=(r>=0&&c>=0&&r<grid.size&&c<grid.size&&grid.get(r,c))?0:255
+  picture.set([b,b,b,255],4*(y*width+x))
+ }
+ const photo=createAttendanceQrReader({decode:jsQR,createCanvas:()=>({getContext:()=>({drawImage(){},getImageData(){return {data:picture,width,height:width}}})})})
+ assert.equal(await photo({naturalWidth:width,naturalHeight:width},true),code)
+})
