@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {checkDuoActivities,hasNewDuoCompletion} from '../src/components/training/duoSync.js'
@@ -29,4 +30,11 @@ test('new completion refreshes the parent progress, repeated polls do not',()=>{
  assert.equal(hasNewDuoCompletion(pending,done),true)
  assert.equal(hasNewDuoCompletion(done,done),false)
  assert.equal(hasNewDuoCompletion(null,done),false)
+})
+
+test('Dúo UI and Rollie explicitly explain automatic code-only validation',()=>{
+ const ui=readFileSync(new URL('../src/components/training/TareasDuo.jsx',import.meta.url),'utf8')
+ const help=readFileSync(new URL('../src/lib/prMascotHelp.js',import.meta.url),'utf8')
+ assert.match(ui,/sin mínimo de kilómetros/);assert.match(ui,/Validación por código/);assert.match(ui,/sugeridos, sin mínimo obligatorio/);assert.match(help,/se acredita automáticamente a ambos, sin mínimo de kilómetros/);
+ assert.doesNotMatch(ui,/los títulos, las distancias/)
 })
