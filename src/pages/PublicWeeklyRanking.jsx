@@ -1,7 +1,7 @@
 import { useTopRankingClosed } from '../lib/useTopRankingClosed.js'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
+import { useEdition2027 } from '../lib/prGoLaunchOwner'
 import { isOwner2027Layout } from '../lib/owner2027.js'
 import PublicLayout from '../layouts/PublicLayout'
 import AppLayout from '../layouts/AppLayout'
@@ -329,7 +329,7 @@ export default function PublicWeeklyRanking() {
   useEffect(()=>{const update=()=>setRangeDay(montevideoToday().date);const timer=setInterval(update,30000);window.addEventListener('focus',update);return()=>{clearInterval(timer);window.removeEventListener('focus',update)}},[])
   const ranges = useMemo(() => dateRanges(), [rangeDay])
   const [params, setParams] = useSearchParams()
-  const showPreviewButton = usePrGoLaunchOwner(user,true)
+  const showPreviewButton = useEdition2027().status==='allowed'
   const showingPreview = isOwner2027Layout(showPreviewButton,params)
   function toggleVuelta(open) {
     const next = new URLSearchParams(params)

@@ -3,13 +3,34 @@ import { supabase } from './supabase'
 import { useAuth } from './auth'
 export { PR_GO_LAUNCH_PATH, isPrGoOwnerCandidate } from './prGoLaunchAccess.js'
 import { isPrGoOwnerCandidate, readPrGoLaunchOwnerStatus } from './prGoLaunchAccess.js'
+import {EDITION_2027_START,memberEdition2027,visualEditionStatus} from './edition2027Access.js'
 
-const OwnerContext = createContext({authId:null,status:'denied',retry:()=>{}})
+const OwnerContext = createContext({authId:null,status:'denied',retry:()=>{},edition:{authId:null,status:'denied'},memberActive:false})
+const MEMBER_FLAG = import.meta.env.VITE_PR_EDITION_2027_PUBLIC === '1'
 
 // Verify the current account once at the app boundary, never on individual routes.
 // A new user/login invalidates the previous decision synchronously.
 export function PrGoLaunchOwnerProvider({children}) {
-  const {user} = useAuth()
+  const {user,loading} = useAuth()
+  const [now,setNow] = useState(Date.now)
+  const [memberSessionId,setMemberSessionId]=useState(null)
+  useEffect(()=>{
+    if(!MEMBER_FLAG||loading||!user?.authUserId){setMemberSessionId(null);return}
+    let live=true
+    const remember=session=>{if(live)setMemberSessionId(session?.access_token?session.user?.id||null:null)}
+    supabase.auth.getSession().then(({data,error})=>remember(error?null:data?.session)).catch(()=>remember(null))
+    const {data:listener}=supabase.auth.onAuthStateChange((event,session)=>remember(event==='SIGNED_OUT'?null:session))
+    return()=>{live=false;listener?.subscription?.unsubscribe()}
+  },[loading,user?.authUserId])
+  useEffect(()=>{
+    if(!MEMBER_FLAG)return
+    const refresh=()=>setNow(Date.now())
+    const delay=EDITION_2027_START-Date.now()
+    const boundary=delay>0?setTimeout(refresh,Math.min(2147483647,delay)):null
+    const timer=setInterval(refresh,15000)
+    window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh)
+    return()=>{clearTimeout(boundary);clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
+  },[])
   const authId = isPrGoOwnerCandidate(user) ? user.authUserId : null
   const [decision,setDecision] = useState(null)
   const [attempt,setAttempt] = useState(0)
@@ -46,10 +67,17 @@ export function PrGoLaunchOwnerProvider({children}) {
     }
   }, [authId,attempt])
   const status = !authId ? 'denied' : decision?.authId===authId ? decision.status : 'checking'
-  return createElement(OwnerContext.Provider,{value:{authId,status,retry}},children)
+  const memberActive=memberEdition2027({user,sessionAuthId:memberSessionId,loading,enabled:MEMBER_FLAG,now})
+  const edition=visualEditionStatus({ownerStatus:status,ownerAuthId:authId,user,memberActive})
+  return createElement(OwnerContext.Provider,{value:{authId,status,retry,edition,memberActive}},children)
 }
 
 export function usePrGoOwnerEdition() { return useContext(OwnerContext) }
+
+export function useEdition2027() {
+  const {edition,retry,memberActive}=useContext(OwnerContext)
+  return {...edition,retry,memberActive}
+}
 
 export function usePrGoLaunchOwner(user, enabled) {
   const {authId,status} = usePrGoOwnerEdition()

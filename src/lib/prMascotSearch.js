@@ -5,6 +5,7 @@ const entries = [
  ['workshop','Tu Taller','Aprendé a rotar tus ruedas y registrá su mantenimiento.','Patinaje','/app/perfil#pr-taller','ruedas patines rotar rotacion rulemanes mantenimiento desgaste fecha taller cambiar'],
  ['tasks','Tareas','Encontrá los deberes del mes y tus desafíos Dúo.','Entrenamiento','/app/tareas','tarea deber ejercicio duo desafio completar entrenar codigo'],
  ['feed','RollerFeed','Mirá las novedades y publicaciones de la comunidad.','Comunidad','/app/actividad','noticias publicaciones feed rollerfeed fotos historias comunidad novedades'],
+ ['rclips','RClips','Descubrí videos de Punta Rollers y compartí tus propios clips.','Comunidad','/app/actividad?rclips=1','rclip rclips clip clips video videos cortos swipe subir guardar'],
  ['publish','Publicar en RollerFeed','Compartí una foto o una publicación.','Comunidad','/app/actividad?publicar=1','publicar compartir subir foto post video crear publicacion'],
  ['profile','Mi perfil','Tu identidad, foto, datos y membresía.','Identidad','/app/perfil','perfil foto nombre datos cuenta miembro mensualidad membresia cuota pago cambiar contraseña pin'],
  ['membership','Mi membresía','Consultá tu modalidad y cuota en tu perfil.','Identidad','/app/perfil#pr-membresia','membresia pago mensualidad cuota precio importe pase libre vip standard estandar vencimiento'],

@@ -70,3 +70,45 @@ html.pr-edition-2027{scroll-behavior:auto}
 .pr27-quick-panel--clips a strong{font-size:11px;line-height:1.15}
 .pr27-quick-panel a>span.pr27-quick-rclip{overflow:hidden;background:#151523;border-color:#9ed5ff7d}
 .pr27-quick-rclip img{width:140%;height:140%;max-width:none;object-fit:cover;object-position:center}
+
+/* 2027 phone fit: the bottom reserve follows the collapsed navigation instead of
+   assuming a single fixed height (admin/treasury rows and safe area may differ). */
+html.pr-edition-2027[data-pr-edition-scope] .pr27-mobile-shell{
+  padding-bottom:max(calc(9rem + env(safe-area-inset-bottom,0px)), var(--pr27-nav-reserve,0px));
+}
+html.pr-edition-2027 .pr27-nav-tools a{min-height:44px}
+html.pr-edition-2027 .pr27-nav-plus{width:44px;height:44px;top:-22px}
+html.pr-edition-2027 .pr27-nav-half{min-height:44px}
+html.pr-edition-2027 .pr27-nav-half>span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+html.pr-edition-2027 .pr27-quick-panel{
+  max-height:calc(100vh - var(--pr27-nav-reserve,155px) - env(safe-area-inset-top,0px) - 24px);
+  max-height:calc(100dvh - var(--pr27-nav-reserve,155px) - env(safe-area-inset-top,0px) - 24px);
+  overflow-y:auto;overscroll-behavior:contain;
+}
+/* Keep 44px-ish side targets when the existing central split fits, and reflow
+   only small handsets rather than shrinking the labels into illegibility. */
+@media (min-width:380px) and (max-width:425px){
+  html.pr-edition-2027 .pr27-bottom-grid{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(96px,2.25fr) repeat(3,minmax(0,1fr))}
+  html.pr-edition-2027 .pr27-nav-label{font-size:8px}
+}
+@media (max-width:379px){
+  html.pr-edition-2027 .pr27-bottom-grid{grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;align-items:stretch}
+  html.pr-edition-2027 .pr27-nav-dual{grid-column:1/-1;grid-row:1;margin:0 auto 0;width:min(100%,192px);min-height:53px}
+  html.pr-edition-2027 .pr27-nav-item{grid-row:2;min-height:44px}
+  html.pr-edition-2027 .pr27-nav-label{font-size:9px;line-height:1.15}
+  html.pr-edition-2027 .pr27-nav-half{font-size:10px;padding-top:14px;padding-bottom:5px}
+  html.pr-edition-2027 .pr27-nav-half svg{width:19px;height:19px}
+  html.pr-edition-2027 .pr27-nav-half>span{white-space:nowrap}
+  html.pr-edition-2027 .pr27-nav-plus{top:-25px}
+  html.pr-edition-2027 .pr27-swipe-indicator{display:none}
+}
+/* Prevent Safari's automatic zoom on focused text entry, without disabling
+   pinch zoom or changing tap targets on non-text inputs. */
+@media(max-width:900px){
+  html.pr-edition-2027 :is(.pr27-mobile-shell,.pr27-profile-drawer) :is(input:not([type]),input[type=text],input[type=search],input[type=email],input[type=password],input[type=tel],input[type=url],input[type=number],textarea,select){font-size:16px}
+}
+/* Private photos retain the original loading/failure behavior; only the new
+   edition switches the old purple loader to the approved graphite/lime palette. */
+html.pr-edition-2027[data-pr-edition-scope="platform"] :is(.rf-photo-state,.rf-photo-frame){background:#20261d;color:#d4decf}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .rf-photo-state .rf-photo-loading-bar{background:#dfff00}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .rf-photo-state span{color:#cbd0c5}

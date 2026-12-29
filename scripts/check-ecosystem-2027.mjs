@@ -18,7 +18,7 @@ test('month comparison uses the same count of calendar days including short mont
 })
 test('only verified owner entry mounts new views; classic registry and activity controls remain',()=>{
  const s=readFileSync('src/pages/Ecosistema.jsx','utf8'),d=readFileSync('src/pages/EcosistemaModules.jsx','utf8'),p=readFileSync('src/components/ecosistema/PatchRegistry.jsx','utf8')
- assert.match(s,/isOwner2027Layout\(usePrGoLaunchOwner\(user,true\),params\)/);assert.match(s,/if\(summer\)return <AppLayout>/)
- assert.match(d,/edition=isOwner2027Layout\(usePrGoLaunchOwner\(user,true\),params\)/);assert.match(d,/if\(edition\)return <AppLayout>/)
+ assert.match(s,/isOwner2027Layout\(\(useEdition2027\(\).status==='allowed'\),params\)/);assert.match(s,/if\(summer\)return <AppLayout>/)
+ assert.match(d,/edition=isOwner2027Layout\(\(useEdition2027\(\).status==='allowed'\),params\)/);assert.match(d,/if\(edition\)return <AppLayout>/)
  assert.match(p,/if\(edition2027\)return <Patch2027/);assert.match(p,/pr_set_equipped_frame/)
 })

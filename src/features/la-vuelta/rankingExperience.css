@@ -105,3 +105,21 @@ html.pr-edition-2027[data-pr-edition-scope="platform"] body .vuelta.vuelta .lv-p
 .rk27-relief-map .rk27-callout-stack .rk27-avatar{width:21px;height:21px;border:1px solid #141714}
 .rk27-callout-stack .rk27-avatar+.rk27-avatar{margin-left:-8px}
 .rk27-callout-photo[data-group=true]>b{right:-5px;bottom:-4px;z-index:2}
+
+/* Reduce repaint pressure on touch browsers: the chart already carries the full
+   chromatic route in SVG. Static strokes preserve every point and interaction.
+   Avoid filter/animated-path compositing on long scrollable graphs and Meta cards. */
+@media (hover:none) and (pointer:coarse){
+  html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .rk27-relief-map .rk27-terrain-art{filter:none}
+  html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .rk27-ribbon-motion{animation:none;stroke-opacity:.35}
+  html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .rk27-roadmap{contain:paint}
+  html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-premium-route .lv-route-detail{animation:none}
+  html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-premium-route .lv-route-detail::after{animation:none;display:none}
+  html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .lv-premium-route .lv-route-rail i{animation:none}
+}
+/* Explicit zero-minimum track avoids the intrinsic width of the search box or a
+   long control label expanding the whole SVG/layout viewport on narrow phones. */
+.vuelta :is(.rk27-journey,.rk27-personal){grid-template-columns:minmax(0,1fr)}
+.rk27-graph-controls{flex-wrap:wrap;min-width:0}
+.rk27-search{min-width:0}
+.rk27-search input{width:0;flex:1 1 0}

@@ -10,7 +10,7 @@ import AppLayout from '../layouts/AppLayout'
 import ProfileAccessory from '../components/ProfileAccessory'
 import AmigosPRCard from '../components/profile/AmigosPRCard'
 import ProfileSummer2027 from '../components/profile/ProfileSummer2027'
-import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
+import { useEdition2027 } from '../lib/prGoLaunchOwner'
 import { isOwner2027Layout } from '../lib/owner2027.js'
 import { useAuth } from '../lib/auth'
 import {useProfileVisualRefresh} from '../lib/profileAccessories'
@@ -73,7 +73,7 @@ function localDay(){return Number(montevideoParts().day||0)}
 function parseDate(value){if(!value)return null;const d=new Date(`${String(value).slice(0,10)}T23:59:59`);return Number.isNaN(d.getTime())?null:d}
 function formatDate(value){const d=parseDate(value);return d?d.toLocaleDateString('es-UY',{day:'2-digit',month:'short',year:'numeric'}):''}
 export default function Profile2026(){const location=useLocation(),navigate=useNavigate(),{user,refreshUser}=useAuth(),base=useMemo(()=>({...savedUser(),...user}),[user]),profileId=base.id;const[profile,setProfile]=useState(base),[stats,setStats]=useState({sessions:0,kilometers:0,monthKm:0,monthSessions:0,rank:0}),[events,setEvents]=useState([]),[friends,setFriends]=useState([]),[badges,setBadges]=useState([]),[recent,setRecent]=useState([]),[showcase,setShowcase]=useState([]),[momentPhotos,setMomentPhotos]=useState([]),[stravaConnected,setStravaConnected]=useState(false),[stravaConnecting,setStravaConnecting]=useState(false),[stravaError,setStravaError]=useState(''),[treasury,setTreasury]=useState({enforcement:false,due:null}),[open,setOpen]=useState(''),[loading,setLoading]=useState(true)
-const summerOwner=usePrGoLaunchOwner(user,true)
+const summerOwner=useEdition2027().status==='allowed'
 const summerView=isOwner2027Layout(summerOwner,new URLSearchParams(location.search))
 const profileReturn=summerOwner&&!summerView?'/app/perfil?vista=clasica':'/app/perfil'
 const visualRefresh=useProfileVisualRefresh(user)

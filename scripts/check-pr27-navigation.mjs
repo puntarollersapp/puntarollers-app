@@ -22,7 +22,7 @@ test('drawer, collectible and split quick actions only mount in verified edition
  const shell=read('src/layouts/AppLayout.jsx'),header=read('src/components/Header.jsx'),nav=read('src/components/BottomNav.jsx')
  assert.match(shell,/drawerOpen=drawer&&summer2027&&!desktop&&!accessBlocked&&!transitionStudent/)
  assert.match(shell,/!summer2027&&<PRSideShortcut/);assert.doesNotMatch(header,/pr27-header-collectible|<Link to="\/app\/cartas"/)
- assert.match(nav,/if\(summer2027&&canPreviewPRGo&&!desktop\)return <SummerNavigation/)
+ assert.match(nav,/if\(summer2027&&!desktop\)return <SummerNavigation/)
  for(const path of ['/app/qr-id','/app/actividad?publicar=1','/app/tareas'])assert.ok(nav.includes(path))
  assert.match(header,/!summer2027&&pathname!=='\/app\/actividad'&&<PRWeather\/>/)
  const drawer=read('src/components/OwnerQuickProfile.jsx')
@@ -44,7 +44,7 @@ test('profile moves to the header, family card to drawer, menu to lower bar, onl
 })
 test('Mi PR original hero and QR shortcut use verified owner gate and preserve original route',()=>{
  const mypr=read('src/pages/MyPR.jsx'),hero=read('src/components/OwnerMiPRHero.jsx')
- assert.match(mypr,/usePrGoLaunchOwner\(user,true\)/)
+ assert.match(mypr,/useEdition2027\(\)/)
  assert.match(mypr,/summer2027\?<OwnerMiPRHero/)
  assert.match(mypr,/summer2027\?<OwnerMiPRQR/)
  assert.match(hero,/to="\/app\/qr-id"/)

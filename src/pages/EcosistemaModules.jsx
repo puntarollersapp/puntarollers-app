@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import AppLayout from '../layouts/AppLayout'
 import { useAuth } from '../lib/auth'
-import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
+import { useEdition2027 } from '../lib/prGoLaunchOwner'
 import { isOwner2027Layout } from '../lib/owner2027'
 import { EcosystemModuleHeader,Active2027,Orbit2027 } from '../components/ecosistema/EcosystemEdition2027'
 import { supabase } from '../lib/supabase'
@@ -65,7 +65,7 @@ function useEcosystemData(edition=false,enabled=true){
 }
 function Page({kind}){
  const theme=config[kind],{user}=useAuth()
- const [params]=useSearchParams(),edition=isOwner2027Layout(usePrGoLaunchOwner(user,true),params),d=useEcosystemData(edition,!edition||kind!=='patch')
+ const [params]=useSearchParams(),edition=isOwner2027Layout((useEdition2027().status==='allowed'),params),d=useEcosystemData(edition,!edition||kind!=='patch')
  if(edition)return <AppLayout><div className="pr-page"><div className="eco27 eco27-detail" data-module={kind}>
   <EcosystemModuleHeader kind={kind} profile={d.profile||user} d={d} onRefresh={d.refresh}/>
   {kind!=='patch'&&d.loading?<p className="eco27-status" role="status">Consultando tus registros…</p>:null}

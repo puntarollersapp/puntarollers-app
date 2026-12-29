@@ -10,7 +10,7 @@ import TrainingStudio from '../components/training/TrainingStudio'
 import PRRevealConcept from '../components/training/PRRevealConcept'
 import PRTrainingLiveAudit from '../components/training/PRTrainingLiveAudit'
 import TrainingCommunityProgress from '../components/training/TrainingCommunityProgress'
-import {usePrGoLaunchOwner} from '../lib/prGoLaunchOwner'
+import {useEdition2027} from '../lib/prGoLaunchOwner'
 import {isOwner2027Layout} from '../lib/owner2027'
 import {Training2027Header,Training2027Reveal,Training2027Filters,matchesTraining2027Filter} from '../components/training/Training2027'
 
@@ -562,7 +562,7 @@ export default function PRTrainingV2Lab(){
  const [section,setSection]=useState('spin')
  const [visualLab,setVisualLab]=useState(true)
  const location=useLocation()
- const edition2027=isOwner2027Layout(usePrGoLaunchOwner(user,true),new URLSearchParams(location.search))
+ const edition2027=isOwner2027Layout((useEdition2027().status==='allowed'),new URLSearchParams(location.search))
  const adminView=location.pathname==='/admin/tareas'
  const teacherSection=adminView&&user?.id==='profe-david'?new URLSearchParams(location.search).get('seccion'):null
  const directTeacherReview=['corregir','avance','mis-correcciones'].includes(teacherSection)

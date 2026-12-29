@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import AppLayout from '../layouts/AppLayout'
-import { usePrGoLaunchOwner } from '../lib/prGoLaunchOwner'
+import { useEdition2027 } from '../lib/prGoLaunchOwner'
 import { isOwner2027Layout } from '../lib/owner2027'
 import { useSearchParams } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
@@ -31,7 +31,7 @@ async function loadAllActivities(profileId){
  return {data:rows,error:null,truncated:true}
 }
 export default function Ecosistema(){
- const {user}=useAuth(); const [params]=useSearchParams(); const summer=isOwner2027Layout(usePrGoLaunchOwner(user,true),params); const tileOptions=summer?tiles.map(t=>({...t,color:({active:'#DFFF00',orbit:'#F5F6F3',patch:'#A8B99D'})[t.id]})):tiles
+ const {user}=useAuth(); const [params]=useSearchParams(); const summer=isOwner2027Layout((useEdition2027().status==='allowed'),params); const tileOptions=summer?tiles.map(t=>({...t,color:({active:'#DFFF00',orbit:'#F5F6F3',patch:'#A8B99D'})[t.id]})):tiles
  const [state,setState]=useState({loading:true,error:'',activities:[],profile:null})
  const [revision,setRevision]=useState(0)
  useEffect(()=>{if(!user?.id)return;let mounted=true;async function load(){

@@ -6,7 +6,7 @@ import {mascotPose} from './prMascotPose.js'
 // Selected original character, with matching illustrated poses. Search and
 // account permissions remain independent of artwork/name.
 export const PR_MASCOT=Object.freeze({
- name:'Rolli',image,alt:'Rolli, el lobo marino patinador de Punta Rollers',path:'/app/rolli',
+ name:'Rollie',image,alt:'Rollie, el lobo marino patinador de Punta Rollers',path:'/app/rollie',
  poses:Object.freeze({idle:image,greet,think,found})
 })
 export const getMascotImage=state=>PR_MASCOT.poses[mascotPose(state)]

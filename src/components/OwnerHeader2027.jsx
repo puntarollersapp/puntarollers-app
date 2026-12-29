@@ -1,13 +1,13 @@
 import {useLayoutEffect,useRef} from 'react'
 import {Link,useLocation,useNavigate} from 'react-router-dom'
-import {usePrGoOwnerEdition} from '../lib/prGoLaunchOwner'
+import {useEdition2027} from '../lib/prGoLaunchOwner'
 import {prBackHistory,prBackFallback,hasStandaloneOwnerBar} from '../lib/pr27Back'
 import {PR_MASCOT} from '../lib/prMascotBrand'
 import workshopPhoto from '../assets/workshop/wheel-service-cover.webp'
 import './owner-header-2027.css'
 
 export function OwnerBackButton(){
- const {authId}=usePrGoOwnerEdition(), location=useLocation(), navigate=useNavigate()
+ const {authId}=useEdition2027(), location=useLocation(), navigate=useNavigate()
  const back=()=>{
   const previous=prBackHistory.previous(authId,window.history.state?.idx)
   if(previous)navigate(-1)
@@ -44,7 +44,7 @@ export default function OwnerHeader2027({user,title,onLogout}){
       <span className="pr27-top-workshop-label"><small>MANTENIMIENTO PR</small><strong>Tu Taller</strong></span>
       <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M7 7h10v10"/></svg>
     </Link>
-    <Link to="/app/rolli" aria-label={'Buscar con '+PR_MASCOT.name} title={'Buscar con '+PR_MASCOT.name} className="pr27-top-mascot" aria-current={location.pathname==='/app/rolli'?'page':undefined}><img src={PR_MASCOT.image} alt=""/><span aria-hidden="true">⌕</span></Link>
+    <Link to={PR_MASCOT.path} aria-label={'Buscar con '+PR_MASCOT.name} title={'Buscar con '+PR_MASCOT.name} className="pr27-top-mascot" aria-current={[PR_MASCOT.path,'/app/rolli'].includes(location.pathname)?'page':undefined}><img src={PR_MASCOT.image} alt=""/><span aria-hidden="true">⌕</span></Link>
     <button type="button" onClick={onLogout} aria-label="Cerrar sesión" title="Cerrar sesión" className="pr27-top-logout"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M21 19V5a2 2 0 0 0-2-2h-6"/></svg></button>
    </div>
    {title&&<div className="pr27-top-title">{title}</div>}
@@ -64,6 +64,6 @@ function StandaloneBar(){
 
 // Standalone PR pages do not get a second AppLayout or any access changes.
 export function OwnerStandaloneNavigation(){
- const {status}=usePrGoOwnerEdition(),{pathname,search}=useLocation()
+ const {status}=useEdition2027(),{pathname,search}=useLocation()
  return status==='allowed'&&new URLSearchParams(search).get('vista')!=='clasica'&&hasStandaloneOwnerBar(pathname)?<StandaloneBar/>:null
 }

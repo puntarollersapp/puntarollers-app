@@ -2,7 +2,7 @@ import { useEffect,useState,useRef } from 'react'
 import {supabase} from '../../lib/supabase'
 import {useAuth} from '../../lib/auth'
 
-function PhotoLoading({full=false}){return <div role="status" aria-label="Cargando fotografía" className={'absolute inset-0 grid place-items-center overflow-hidden bg-[#201926] '+(full?'min-h-24':'')}><div className="w-[58%] max-w-32 space-y-2 text-center"><div className="h-1 overflow-hidden rounded-full bg-white/10"><div className="rf-photo-loading-bar h-full w-1/2 rounded-full bg-[#ff699c]"/></div><span className="block text-[9px] font-medium text-white/55">Cargando foto…</span></div></div>}
+function PhotoLoading({full=false}){return <div role="status" aria-label="Cargando fotografía" className={'rf-photo-state absolute inset-0 grid place-items-center overflow-hidden bg-[#201926] '+(full?'min-h-24':'')}><div className="w-[58%] max-w-32 space-y-2 text-center"><div className="h-1 overflow-hidden rounded-full bg-white/10"><div className="rf-photo-loading-bar h-full w-1/2 rounded-full bg-[#ff699c]"/></div><span className="block text-[9px] font-medium text-white/55">Cargando foto…</span></div></div>}
 
 export function thumbnailUrl(original) {
   try {
@@ -51,15 +51,15 @@ function PrivateImage({src,eager=false,full=false}){
  const {url,failed,retry}=usePrivateUrl(src,near);
  useEffect(()=>{setLoadError(false);setLoaded(false)},[url]);
  function reload(e){e.stopPropagation();setLoadError(false);setLoaded(false);setNear(true);retry()}
- return <div ref={host} className={full?'relative min-h-24 w-full':'relative h-full w-full'}>{url&&!loadError&&<img key={url} src={url} alt="Foto compartida" loading={eager||full?'eager':'lazy'} decoding="async" onLoad={()=>setLoaded(true)} onError={()=>setLoadError(true)} className={(full?'max-h-[68vh] w-full object-contain':'h-full w-full object-cover')+' transition-opacity '+(loaded?'opacity-100':'opacity-0')}/>}{failed||loadError?<div className="absolute inset-0 grid place-items-center bg-[#201926] p-2 text-center text-[10px] text-violet-200/70"><span role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reload(e)}}} onClick={reload}>Foto no disponible · Reintentar</span></div>:!loaded&&<PhotoLoading full={full}/>}</div>
+ return <div ref={host} className={full?'relative min-h-24 w-full':'relative h-full w-full'}>{url&&!loadError&&<img key={url} src={url} alt="Foto compartida" loading={eager||full?'eager':'lazy'} decoding="async" onLoad={()=>setLoaded(true)} onError={()=>setLoadError(true)} className={(full?'max-h-[68vh] w-full object-contain':'h-full w-full object-cover')+' transition-opacity '+(loaded?'opacity-100':'opacity-0')}/>}{failed||loadError?<div className="rf-photo-state absolute inset-0 grid place-items-center bg-[#201926] p-2 text-center text-[10px] text-violet-200/70"><span role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reload(e)}}} onClick={reload}>Foto no disponible · Reintentar</span></div>:!loaded&&<PhotoLoading full={full}/>}</div>
 }
 export default function CommunityPhoto({src,eager=false}){return privatePath(src)?<PrivateImage key={src} src={src} eager={eager}/>:<LegacyCommunityPhoto key={src} src={src} eager={eager}/>}
 function LegacyCommunityPhoto({ src, eager = false }) {
   const [fallback, setFallback] = useState(false)
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
-  return <div className="relative h-full w-full bg-violet-400/10">
-    {!loaded && (failed?<span role="status" className="absolute inset-0 grid place-items-center text-[10px] text-violet-200/70">No se pudo cargar la foto</span>:<PhotoLoading/>)}
+  return <div className="rf-photo-frame relative h-full w-full bg-violet-400/10">
+    {!loaded && (failed?<span role="status" className="rf-photo-state absolute inset-0 grid place-items-center text-[10px] text-violet-200/70">No se pudo cargar la foto</span>:<PhotoLoading/>)}
     <img src={fallback ? src : thumbnailUrl(src)} alt="Foto del álbum" loading={eager ? 'eager' : 'lazy'} decoding="async"
       className={`h-full w-full object-cover transition-opacity ${loaded ? 'opacity-100' : 'opacity-0'}`}
       onLoad={() => setLoaded(true)} onError={() => { if (!fallback) setFallback(true); else setFailed(true) }} />
@@ -70,7 +70,7 @@ export function CommunityFullPhoto({src}){return privatePath(src)?<PrivateImage 
 function LegacyCommunityFullPhoto({ src }) {
   const [loaded, setLoaded] = useState(false)
   const [failed, setFailed] = useState(false)
-  return <div className="relative overflow-hidden rounded-[24px] bg-violet-400/10">
+  return <div className="rf-photo-frame relative overflow-hidden rounded-[24px] bg-violet-400/10">
     <img src={thumbnailUrl(src)} alt="Foto del álbum" className="max-h-[68vh] w-full object-contain" />
     <img src={src} alt="Foto original del álbum" onLoad={() => setLoaded(true)} onError={() => setFailed(true)}
       className={`absolute inset-0 h-full w-full object-contain ${loaded ? 'opacity-100' : 'opacity-0'}`} />

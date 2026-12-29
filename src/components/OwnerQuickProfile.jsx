@@ -5,6 +5,7 @@ import {RClipsBrandBanner} from './RollerClipsPreview'
 import {isRollerClipsPhone} from '../lib/rollerClipsDevice'
 import {supabase} from '../lib/supabase'
 import {combineSkatingSources,readPrGoActivities} from '../lib/prSkatingSources'
+import {usePrGoLaunchOwner} from '../lib/prGoLaunchOwner'
 import {PilotFrame,useProfilePilot,GO_MARK} from './profile/ProfileSummer2027Extras'
 import {PR_MASCOT} from '../lib/prMascotBrand'
 import PRWeather from './PRWeather'
@@ -38,7 +39,8 @@ const links=[['Mi actividad','Mis registros sobre ruedas','/app/entrenamiento',g
 export default function OwnerQuickProfile({user,onClose}){
  const panel=useRef(null),closeButton=useRef(null),lastFocus=useRef(document.activeElement),touch=useRef(null)
  const [details,setDetails]=useState({status:'loading'}),[badImage,setBadImage]=useState(false)
- const pilot=useProfilePilot(user?.authUserId)
+ const ownerPilot=usePrGoLaunchOwner(user,true)
+ const pilot=useProfilePilot(ownerPilot?user?.authUserId:null)
  const family=useOwnerFamily(user)
  const cardsAllowed=useCardsAccess(user)
  useEffect(()=>{
@@ -52,7 +54,7 @@ export default function OwnerQuickProfile({user,onClose}){
         supabase.from('profiles').select('nombre,apellido,foto,verificado,instagram,tiktok,facebook').eq('id',user.id).maybeSingle(),
         supabase.from('pr_inline_skate_activities').select('id,alumno_id,distancia_metros,fecha_inicio,fuente,tiempo_movimiento_segundos,tiempo_total_segundos').eq('alumno_id',user.id).in('fuente',['strava','prgo']).eq('eliminada',false).order('fecha_inicio',{ascending:false}).limit(1000),
         supabase.from('pr_strava_connections').select('conectado').eq('alumno_id',user.id).maybeSingle(),
-        readPrGoActivities(session.access_token)
+        ownerPilot?readPrGoActivities(session.access_token):Promise.resolve([])
       ])
       if(!alive)return
       const rows=activities.error?null:combineSkatingSources([...(activities.data||[]),...prgo.filter(row=>String(row.alumno_id)===String(user.id))])
@@ -60,7 +62,7 @@ export default function OwnerQuickProfile({user,onClose}){
     }catch{if(alive)setDetails({status:'error'})}
    }
    load();return()=>{alive=false}
- },[user?.id,user?.authUserId])
+ },[user?.id,user?.authUserId,ownerPilot])
  useEffect(()=>{
    const previous=document.body.style.overflow
    document.body.style.overflow='hidden'
@@ -95,13 +97,13 @@ export default function OwnerQuickProfile({user,onClose}){
        <Link to="/app/qr-id" onClick={onClose} className="prcmd-qr"><span><Icon d={glyphs.qr}/><b>↗</b></span><strong>QR de clase</strong><small>Tu asistencia</small></Link>
        <Link to="/app/mi-pr" onClick={onClose} className="prcmd-mi"><span><Icon d={glyphs.mypr}/><b>↗</b></span><strong>Mi PR</strong><small>Tu mundo PR</small></Link>
       </nav>
-      <Link to="/app/rolli" className="prcmd-rolli" onClick={onClose}><img src={PR_MASCOT.image} alt=""/><div><small>NUEVO · TU GUÍA PR</small><strong>¿Qué buscás? Preguntale a {PR_MASCOT.name}</strong></div><b aria-hidden="true">↗</b></Link>
+      <Link to={PR_MASCOT.path} className="prcmd-rolli" onClick={onClose}><img src={PR_MASCOT.image} alt=""/><div><small>NUEVO · TU GUÍA PR</small><strong>¿Qué buscás? Preguntale a {PR_MASCOT.name}</strong></div><b aria-hidden="true">↗</b></Link>
       <div className="prcmd-section-head"><span>EN MOVIMIENTO</span><i/></div>
       <div className="pr27-drawer-metrics prcmd-metrics">
        <Link to="/app/pr-go?vista=lanzamiento" onClick={onClose} style={team?{'--prcmd-team':team.color}:undefined}><div className="prcmd-metric-top"><span className="prcmd-go-brand"><img src={GO_MARK} alt=""/><b>PR GO</b></span><span aria-hidden="true">↗</span></div><strong className="prcmd-gym" style={{color:team?.color}}>{team?'Gym '+team.name:pilot.state.status==='ok'?'Sin gimnasio':pilot.state.status==='loading'?'Consultando…':'No verificado'}</strong><small>Tu gimnasio</small></Link>
        <Link to="/app/entrenamiento" onClick={onClose}><div className="prcmd-metric-top"><Icon d={glyphs.activity}/><span aria-hidden="true">↗</span></div><strong className="prcmd-km">{km}<small> km</small></strong><small>{details.status==='loading'?'Consultando…':details.status==='error'?'Sin verificar':details.limited?'Últimas 1.000 salidas':'Registrados'}</small></Link>
       </div>
-      <PilotFrame authId={user?.authUserId} setFrame={pilot.setFrame}/>
+      <PilotFrame authId={ownerPilot?user?.authUserId:null} setFrame={pilot.setFrame}/>
       {isRollerClipsPhone()&&<RClipsBrandBanner compact to="/app/actividad?rclips=1" onOpen={onClose}/>}
       {cardsAllowed&&<Link to="/app/cartas" className="prcmd-collectibles" aria-label="Abrir mi álbum PR Collectibles" onClick={onClose}>
        <div className="prcmd-collect-art" aria-hidden="true"><div className="prcmd-collect-rings"/><img src="/pr-collectibles/PR-BACK.png" alt="" decoding="async" loading="lazy" draggable="false"/></div>
@@ -109,7 +111,7 @@ export default function OwnerQuickProfile({user,onClose}){
       </Link>}
       {family&&<Link to="/kids" className="pr27-drawer-family prcmd-family" onClick={onClose} aria-label="Mis hijos · PR Kids"><span className="pr27-drawer-family-icon"><svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><circle cx="11" cy="8" r="4"/><circle cx="23" cy="12" r="3"/><path d="M3 27v-4a8 8 0 0 1 16 0v4M19 20a6 6 0 0 1 10 4v3"/></svg></span><span><small>ESPACIO FAMILIAR</small><strong>Mis hijos</strong><small>PR Kids · Acceder</small></span><b aria-hidden="true">↗</b></Link>}
       <div className="prcmd-section-head"><span>MÁS PARA VOS</span><i/></div>
-      <nav aria-label="Atajos del perfil rápido" className="pr27-drawer-links prcmd-links">{links.map(([label,description,to,d])=><Link key={to} to={to} onClick={onClose}><span className="prcmd-link-icon"><Icon d={d}/></span><span><strong>{label}</strong><small>{description}</small></span><b aria-hidden="true">›</b></Link>)}</nav>
+      <nav aria-label="Atajos del perfil rápido" className="pr27-drawer-links prcmd-links">{links.filter(([, ,to])=>to!=='/admin'||['admin','profesor'].includes(user?.role)).map(([label,description,to,d])=><Link key={to} to={to} onClick={onClose}><span className="prcmd-link-icon"><Icon d={d}/></span><span><strong>{label}</strong><small>{description}</small></span><b aria-hidden="true">›</b></Link>)}</nav>
       <div className="prcmd-section-head"><span>CONEXIONES Y REDES</span><i/></div>
       <div className="pr27-drawer-connections prcmd-connections"><Link to="/app/perfil" onClick={onClose}><span className="pr27-drawer-strava prcmd-strava"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="currentColor"><path d="M11 2 4 14h4.2l2.8-5 2.8 5H18L11 2zM18 14l-3.5 6-3.5-6h-3l6.5 10L21 14z"/></svg></span><span><strong>Strava</strong><small>{details.strava===true?'Conectado':details.strava===false?'Sin conectar':'Sin verificar'}</small></span><b className={details.strava===true?'prcmd-connected':''} aria-hidden="true">{details.strava===true?'✓':'›'}</b></Link><Link to="/app/perfil" onClick={onClose}><img src="/prgo-art/pr-move-official.webp" alt="" /><span><strong>PR MOVE</strong><small>En desarrollo</small></span><b aria-hidden="true">›</b></Link></div>
       {Object.keys(networkRoots).some(network=>socialLink(network,profile[network]))&&<div className="pr27-drawer-social prcmd-social">{Object.keys(networkRoots).map(network=>{const href=socialLink(network,profile[network]);return href?<a key={network} href={href} target="_blank" rel="noopener noreferrer" aria-label={network}>{network==='instagram'?'Instagram':network==='tiktok'?'TikTok':'Facebook'} <span aria-hidden="true">↗</span></a>:null})}</div>}

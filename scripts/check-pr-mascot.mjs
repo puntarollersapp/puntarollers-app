@@ -17,7 +17,7 @@ test('directory contains only known exact non-admin routes, with card and family
 test('the private member guide uses existing owner verification and normal session gate',()=>{
  const page=read('src/pages/PRMascot.jsx'),app=read('src/App.jsx'),header=read('src/components/OwnerHeader2027.jsx')
  assert.match(page,/status!=='allowed'/);assert.match(page,/vista'\)==='clasica'/);assert.match(app,/<Route path="\/app\/rolli" element=\{<PrivateRoute><PRMascot\/>/)
- assert.match(header,/to="\/app\/rolli"/)
+ assert.match(header,/to=\{PR_MASCOT.path\}/);assert.ok(app.includes('path="/app/rollie"'))
  assert.doesNotMatch(page,/fetch\(|localStorage|sessionStorage|supabase/)
  assert.match(read('src/pages/pr-mascot.css'),/prefers-reduced-motion/)
 })
@@ -48,7 +48,7 @@ test('admin, other users credentials and gated family content cannot become assi
 })
 test('mascot identity has one source and movement rail is directly after online presence',()=>{
  const brand=read('src/lib/prMascotBrand.js')
- assert.match(brand,/name:'Rolli'/)
+ assert.match(brand,/name:'Rollie'/)
  for(const p of ['src/components/OwnerHeader2027.jsx','src/components/OwnerQuickProfile.jsx','src/pages/PRMascot.jsx'])assert.match(read(p),/PR_MASCOT.image/)
  const feed=read('src/components/RollerFeedSummer2027.jsx')
  assert.match(feed,/<RollerFeedOnline summer\/>\s*<TrackRail entries=\{tracks\} renderTrack=\{renderTrack\}\/>/)
@@ -75,9 +75,9 @@ test('the approved origin story is optional, verified and stays next to the sear
  assert.ok(page.indexOf('className="prm-story"')<page.indexOf('className="prm-find"'))
  assert.match(page,/PR_MASCOT.poses.greet/)
 })
-test('Rolli opens the new personal summary and unified notice center, not administration',async()=>{
+test('Rollie opens the new personal summary and unified notice center, not administration',async()=>{
  const {resolvePR}=await import('../src/lib/prMascotHelp.js')
- for(const [q,path] of [['Ver mi semana','/app/mi-pr#pr-weekly'],['Resumen mensual','/app/mi-pr#pr-weekly'],['Mis notificaciones','/app/perfil#pr-avisos']]){
+ for(const [q,path] of [['Ver mi semana','/app/mi-pr#pr-weekly'],['Resumen mensual','/app/mi-pr#pr-weekly'],['Mis notificaciones','/app/perfil#pr-avisos'],['Ver RClips','/app/actividad?rclips=1']]){
   const a=resolvePR(q);assert.equal(a.help?.path,path,q);assert.equal(a.results[0]?.path,path,q)
  }
  assert.deepEqual(resolvePR('administrador'),{help:null,results:[],blocked:true})

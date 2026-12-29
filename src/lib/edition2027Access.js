@@ -1,0 +1,15 @@
+// Presentation-only rollout. The flag is deliberately absent/off by default.
+// Never use this selector to authorize server resources, pilots, payments or admin actions.
+export const EDITION_2027_START = Date.parse('2027-01-01T00:00:00-03:00')
+const eligibleRoles = new Set(['alumno', 'profesor', 'admin'])
+export function memberEdition2027({user, sessionAuthId, loading, enabled, now = Date.now()}) {
+  return enabled === true && loading === false && Number.isFinite(now) &&
+    now >= EDITION_2027_START && Boolean(user?.id && user?.authUserId && sessionAuthId===user.authUserId) &&
+    eligibleRoles.has(user?.role) && user?.accesoHabilitado !== false
+}
+export function visualEditionStatus({ownerStatus, ownerAuthId, user, memberActive}) {
+  // A failed/unconfirmed owner check cannot grant owner privileges. After the
+  // public date that same account may independently use ordinary member UI.
+  if(memberActive) return {status:'allowed', authId:user.authUserId}
+  return {status:ownerStatus, authId:ownerAuthId}
+}

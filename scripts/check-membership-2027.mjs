@@ -35,7 +35,7 @@ test('campaign has a native horizontal carousel; the personal profile remains a 
  assert.match(launch,/data-pr-no-swipe/)
  assert.match(launch,/el.scrollTo\(/)
  assert.match(launch,/aria-label="Membresía siguiente"/)
- assert.match(launch,/if\(ownerPreview!==true\)return null/)
+ assert.match(launch,/if\(ownerPreview!==true&&released!==true\)return null/)
  assert.match(launch,/<MembershipClassValue planId=\{plan.id\}/)
  assert.match(css,/scroll-snap-type:x mandatory/)
  assert.match(css,/scroll-snap-align:start/)
