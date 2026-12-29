@@ -278,13 +278,51 @@ function PRGoExperience() {
   )
 }
 
-// The 2027 design can launch before PR GO's private pilot is accepted. Do not
-// mount its bridge, transmit a session, claim a team or expose a private preview.
+// The 2027 web experience is read-only: it never mounts the old AppDeploy
+// bridge, assigns a gym or exposes an APK. The backend verifies eligibility.
+function PRGoMemberView({user,owner}){
+ const [snapshot,setSnapshot]=useState(null),[error,setError]=useState(''),[retry,setRetry]=useState(0)
+ const authId=user?.authUserId
+ const result=snapshot?.authId===authId?snapshot.data:null
+ useEffect(()=>{
+  if(!authId)return
+  let pending=false
+  const controller=new AbortController()
+  setSnapshot(null);setError('')
+  async function load(){
+   if(pending||controller.signal.aborted)return
+   pending=true
+   try{
+    const {data,error:sessionError}=await supabase.auth.getSession()
+    if(sessionError||!data.session?.access_token||data.session.user?.id!==authId)throw Error('session')
+    const response=await fetch('/api/pr-go-member-standings',{headers:{Authorization:'Bearer '+data.session.access_token},signal:controller.signal,cache:'no-store',redirect:'error'})
+    if(response.status===401||response.status===403){
+     if(!controller.signal.aborted){setSnapshot(null);setError('access')}
+     return
+    }
+    if(!response.ok)throw Error('unavailable')
+    const standings=await response.json()
+    if(standings?.schema!==1||!standings.me||!standings.teamMeters||!Array.isArray(standings.zones)||!Array.isArray(standings.standings))throw Error('invalid')
+    if(!controller.signal.aborted){setSnapshot({authId,data:standings});setError('')}
+   }catch{if(!controller.signal.aborted)setError('unavailable')}
+   finally{pending=false}
+  }
+  void load()
+  const refresh=()=>{if(document.visibilityState==='visible')void load()}
+  const timer=setInterval(refresh,60000)
+  window.addEventListener('focus',refresh);document.addEventListener('visibilitychange',refresh)
+  return()=>{controller.abort();clearInterval(timer);window.removeEventListener('focus',refresh);document.removeEventListener('visibilitychange',refresh)}
+ },[authId,retry])
+ return <AppLayout title="PR GO"><PRGoLaunch ownerAuthId={owner?authId:null} spectator={!owner} allowed={error!=='access'} houses={houses} result={result} error={error} retry={()=>setRetry(n=>n+1)} GymPlate={GymPlate} zoneNames={zoneNames}/></AppLayout>
+}
 export default function PRGo(){
-  const [params]=useSearchParams()
-  const {user}=useAuth()
-  const {memberActive}=useEdition2027()
-  const owner=usePrGoLaunchOwner(user,true)
-  if(memberActive&&!owner&&params.get('vista')==='lanzamiento')return <AppLayout title="PR GO"><section className="pr-page max-w-lg mx-auto px-4 py-12 text-center"><img className="mx-auto w-40 max-w-full" src="/prgo-art/prgo-loader-logo.png" alt="PR GO"/><p className="mt-5 text-xs font-black tracking-widest text-pr-lime">PR GO · EN PREPARACIÓN</p><h1 className="mt-3 text-3xl font-black text-white">La ciudad es tu pista.</h1><p className="mt-4 text-white/75">Estamos preparando el juego. Te avisaremos cuando PR GO esté disponible para toda la comunidad.</p></section></AppLayout>
-  return <PRGoExperience/>
+ const [params]=useSearchParams()
+ const {user}=useAuth()
+ const {memberActive}=useEdition2027()
+ const owner=usePrGoLaunchOwner(user,true)
+ // Owner keeps exclusive access before the 2027 visual release. After release,
+ // any eligible authenticated member sees the same web overview; no gameplay.
+ if(memberActive||owner)return <PRGoMemberView key={user?.authUserId} user={user} owner={owner}/>
+ if(params.get('vista')==='lanzamiento')return <AppLayout title="PR GO"><section className="pr-page max-w-lg mx-auto px-4 py-12 text-center"><img className="mx-auto w-40 max-w-full" src="/prgo-art/prgo-loader-logo.png" alt="PR GO"/><p className="mt-5 text-xs font-black tracking-widest text-pr-lime">PR GO · EN PREPARACIÓN</p><h1 className="mt-3 text-3xl font-black text-white">La ciudad es tu pista.</h1><p className="mt-4 text-white/75">Te avisaremos cuando PR GO esté disponible.</p></section></AppLayout>
+ return <PRGoExperience/>
 }

@@ -1,7 +1,7 @@
-import {useEffect,useId,useMemo,useState} from 'react'
+import {useEffect,useMemo,useState} from 'react'
 import {supabase} from '../../lib/supabase'
 import {validEcosystemActivity,uniqueEcosystemActivities,ecosystemDayKey} from '../../lib/ecosystemActivity'
-import {routeScale,routeCallouts,routePalette,routeColor,routeX,personalSummary} from './rankingMetrics'
+import {routeScale,routeCallouts,routeColor,routeX,personalSummary} from './rankingMetrics'
 import './rankingExperience.css'
 const fmt=(v,d=1)=>new Intl.NumberFormat('es-UY',{maximumFractionDigits:d}).format(v)
 const monthText=new Intl.DateTimeFormat('es-UY',{month:'long',year:'numeric',timeZone:'America/Montevideo'})
@@ -16,38 +16,18 @@ function Marker({marker,select,selected}) {
  return <button className="rk27-marker rk27-callout" type="button" style={{'--p':display,'--rail':side?'87%':'13%','--marker-color':routeColor(actual)}} aria-label={group.length>1?group.length+' personas con aportes próximos; ver aportes':row.name+', '+fmt(row.km)+' km'} aria-pressed={active} data-side={side} onClick={()=>select(group)}>
  <span className="rk27-callout-photo" data-group={group.length>1?'true':'false'}><Avatar row={row}/>{group.length>1&&<span className="rk27-callout-stack">{group.slice(1,3).map(r=><Avatar key={r.alumnoId} row={r}/>)}</span>}{group.length>1&&<b>+{group.length-1}</b>}</span><span className="rk27-callout-name"><strong>{group.length>1?row.name.split(' ')[0]+' +'+(group.length-1):row.name}</strong><span>{group.length>1?fmt(Math.min(...group.map(r=>r.km)))+'–'+fmt(Math.max(...group.map(r=>r.km)))+' km':fmt(row.km)+' km'}</span></span></button>
 }
-function ReliefRibbon({roster,scale,markers,selected}){
- const id=useId().replace(/:/g,'-'),points=Array.from({length:201},(_,i)=>[routeX(i/200),100-i/2])
- const line=points.map(([x,y],i)=>(i?'L':'M')+x.toFixed(2)+','+y.toFixed(2)).join(' ')
- const surface=line+' Q 75,-1 75,2 L 76,98 C 74,105 47,107 34,100 Z'
- return <svg className="rk27-road rk27-relief" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-  <defs>
-   <linearGradient id={id+'color'} x1="0%" y1="100%" x2="0%" y2="0%">{routePalette.map(([offset,color])=><stop key={offset} offset={offset} stopColor={color}/>)}</linearGradient>
-   <linearGradient id={id+'light'} x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0" stopColor="#090c08" stopOpacity=".01"/><stop offset=".38" stopColor="#fff" stopOpacity=".18"/><stop offset=".75" stopColor="#fff" stopOpacity=".025"/><stop offset="1" stopColor="#0c110e" stopOpacity=".38"/></linearGradient>
-   <linearGradient id={id+'edge'} x1="0%" y1="100%" x2="0%" y2="0%"><stop offset="0" stopColor="#ff6135"/><stop offset=".25" stopColor="#ffc43a"/><stop offset=".55" stopColor="#f2ff46"/><stop offset=".78" stopColor="#92ffd3"/><stop offset="1" stopColor="#57e5ff"/></linearGradient>
-   <clipPath id={id+'clip'}><path d={surface}/></clipPath>
-  </defs>
+function ReliefRibbon({roster,markers,selected}){
+ // Artwork is a single pre-rasterized, data-independent image aligned with
+ // routeX. Keep positions and selection live and no animated/filter SVG.
+ return <>
+  {roster.length>0&&<img className="rk27-relief-image" src="/ranking-2027/relief.webp" alt="" aria-hidden="true" decoding="async" width="648" height="1400"/>}
+  <svg className="rk27-road rk27-relief" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
   {[0,20,40,60,80,100].map(t=><path key={t} d={'M0 '+t+'H100'} stroke="#dbe5d2" strokeOpacity=".12" strokeWidth=".12" strokeDasharray=".8 2"/>)}
-  {roster.length>0&&<g className="rk27-terrain-art">
-   <path d={surface} fill={'url(#'+id+'color)'}/>
-   <path d={surface} fill={'url(#'+id+'light)'}/>
-   <g clipPath={'url(#'+id+'clip)'}>
-    {Array.from({length:155},(_,i)=>{
-     const p=i/154,y=100-p*100,x=routeX(p),span=Math.max(0,76-x),bow=1.6+3.4*Math.sin(p*Math.PI)**2
-     return <path key={i} d={`M ${x-1},${y} C ${x+span*.22},${y+bow*.45} ${x+span*.53},${y+bow} 76,${y+bow*.72}`} fill="none" stroke="#17170c" strokeOpacity={i%5===0?.39:.23} strokeWidth={i%5===0?.42:.32} vectorEffect="non-scaling-stroke"/>
-    })}
-   </g>
-   <path d="M75 2L76 98Q74 104 63 105" fill="none" stroke="#101811" strokeOpacity=".29" strokeWidth="1.4" vectorEffect="non-scaling-stroke"/>
-   <path d={line} fill="none" stroke="#111411" strokeOpacity=".65" strokeWidth="10" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
-   <path d={line} fill="none" stroke={'url(#'+id+'edge)'} strokeWidth="8" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
-   <path d={line} fill="none" stroke="#ffffff" strokeOpacity=".43" strokeWidth="1" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
-   <path className="rk27-ribbon-motion" d={line} fill="none" stroke="#fff" strokeOpacity=".65" strokeWidth="2" strokeDasharray="2 26" strokeLinecap="round" vectorEffect="non-scaling-stroke"/>
-  </g>}
   {markers.map(({group,actual,display,side})=>{
    const x=routeX(actual),y=100-actual*100,dy=100-display*100,active=group.some(r=>String(r.alumnoId)===selected),rail=side?87:13,edge=side?78:22
    return <g key={group[0].alumnoId}><path d={`M ${x},${y} L ${edge},${y} L ${rail},${dy}`} fill="none" stroke={active?routeColor(actual):'#dce3d3'} strokeOpacity={active?1:.40} strokeWidth={active?1.8:.85} strokeLinejoin="round" vectorEffect="non-scaling-stroke"/><circle cx={rail} cy={dy} r=".7" fill={routeColor(actual)}/></g>
   })}
- </svg>
+ </svg></>
 }
 export function JourneyMap({roster,km,goal,countGoal}){
  const scale=routeScale(roster)
@@ -65,7 +45,7 @@ export function JourneyMap({roster,km,goal,countGoal}){
   <div className="rk27-roadmap rk27-relief-map" style={{'--plot-height':layout.plotHeight+'px'}}>
    <div className="rk27-road-axis" aria-hidden="true">{Array.from({length:6},(_,i)=><span key={i} style={{bottom:i*20+'%'}}>{fmt(scale*i/5)}<i> km</i></span>)}</div>
    <div className="rk27-road-inner">
-    <ReliefRibbon roster={roster} scale={scale} markers={layout.markers} selected={selected}/>
+    <ReliefRibbon roster={roster} markers={layout.markers} selected={selected}/>
     {roster.map(r=><i className="rk27-position" key={r.alumnoId} aria-hidden="true" data-selected={String(r.alumnoId)===selected?'true':'false'} style={{bottom:Number(r.km)/scale*100+'%',left:routeX(Number(r.km)/scale)+'%','--point':routeColor(Number(r.km)/scale)}}/>)}
     {layout.markers.map(marker=><Marker key={marker.group[0].alumnoId} marker={marker} select={select} selected={selected}/>)}
     {!roster.length&&<span className="rk27-empty-route">Todavía no hay aportes registrados en el mes.</span>}

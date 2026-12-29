@@ -123,3 +123,23 @@ html.pr-edition-2027[data-pr-edition-scope="platform"] body .vuelta.vuelta .lv-p
 .rk27-graph-controls{flex-wrap:wrap;min-width:0}
 .rk27-search{min-width:0}
 .rk27-search input{width:0;flex:1 1 0}
+/* Eliminate large composited filter/clip surfaces that corrupt scrolling on
+   mobile Chrome. Raster art and lightweight foreground marks remain aligned. */
+.rk27-relief-image{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;pointer-events:none}
+.vuelta .rk27-roadmap.rk27-relief-map{contain:none;isolation:auto}
+.rk27-relief-map .rk27-road{overflow:hidden;filter:none;animation:none}
+.rk27-relief-map .rk27-road>path:last-child{animation:none}
+.rk27-relief-map .rk27-position{transform:none;margin-left:-3.5px;margin-bottom:-3.5px}
+.rk27-relief-map .rk27-position[data-selected=true]{margin-left:-5.5px;margin-bottom:-5.5px}
+.rk27-relief-map .rk27-marker.rk27-callout{transform:none;left:calc(var(--rail) - min(13%,52.5px));bottom:calc(var(--p)*100% - 34px);height:68px;min-height:68px}
+@media(min-width:650px){.rk27-relief-map .rk27-marker.rk27-callout{left:calc(var(--rail) - min(13%,66.5px))}}
+/* No transform layer for the hundreds of avatar/axis elements. */
+.rk27-relief-map .rk27-road-axis>span{transform:none;margin-bottom:-7px}
+@media(max-width:900px),(hover:none) and (pointer:coarse){
+ html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta .rk27-roadmap.rk27-relief-map{contain:none;isolation:auto}
+ html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta :is(.rk27-journey,.rk27-personal,.lv-goals-premium,.rk27-alternates,.lv-premium-history) *,
+ html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta :is(.rk27-journey,.rk27-personal,.lv-goals-premium,.rk27-alternates,.lv-premium-history) *::before,
+ html.pr-edition-2027[data-pr-edition-scope="platform"] .vuelta :is(.rk27-journey,.rk27-personal,.lv-goals-premium,.rk27-alternates,.lv-premium-history) *::after{
+  animation:none!important;filter:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;will-change:auto!important
+ }
+}

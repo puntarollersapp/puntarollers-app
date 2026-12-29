@@ -277,3 +277,13 @@ html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-badgeFrame::after{background:linear-gradient(140deg,transparent 32%,#dfff001b 49%,transparent 65%)}
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-badgeArrow button{background:#262b23;border-color:#a9b1a160;color:#dfff00}
 html.pr-edition-2027[data-pr-edition-scope="platform"] .pr-summer27 .pr-summer27-badgeShelf ul{scrollbar-color:#dfff0066 transparent}
+/* Scrolling behind a fixed translucent blurred navigation layer triggers
+   stale GPU tiles on some mobile Chrome/Samsung devices. Opaque matching
+   graphite keeps the exact navigation layout without live backdrop blur. */
+@media(max-width:900px),(hover:none) and (pointer:coarse){
+ html.pr-edition-2027[data-pr-edition-scope] .pr27-bottom-nav,
+ html.pr-edition-2027[data-pr-edition-scope] .pr27-bottom-nav.pr27-quick-open{
+  background:#1b201a!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+ }
+ html.pr-edition-2027[data-pr-edition-scope] .pr27-mobile-shell:not(.pr27-drawer-open){transform:none;will-change:auto}
+}

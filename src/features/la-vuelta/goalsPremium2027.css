@@ -73,3 +73,11 @@ html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-foot small {fon
 html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-percent-label{
  display:block;text-align:right;color:var(--goal-muted);font-weight:750;font-size:8px;line-height:1.1;letter-spacing:.105em;margin-top:3px;
 }
+/* Static antialiased badge art: no nested SVG shadow surfaces, no animated
+   drop-shadow. A tiny, unfiltered ring preserves actual partial progress. */
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-badge-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-insignia,
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-level[aria-pressed=true] .lv-goals-insignia{filter:none;animation:none}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-ring-value{animation:none;filter:none;stroke-width:3.4}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-emblem{overflow:hidden}
+html.pr-edition-2027[data-pr-edition-scope="platform"] .lv-goals-premium{isolation:auto}

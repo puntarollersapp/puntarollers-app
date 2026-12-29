@@ -41,14 +41,14 @@ function Circuit({ zones }) {
 }
 
 function GymBanner({ gym, connected, allowed, error }) {
-  const label = gym ? 'Gimnasio ' + gym.name : connected ? 'Sin confirmar' :
+  const label = gym ? 'Gimnasio ' + gym.name : connected ? 'No asignado aún' :
     !allowed ? 'No disponible' : error ? 'Sin conexión con PR GO' : 'Consultando PR GO…'
   return <aside className="prgl-gym-banner" aria-label="Tu gimnasio en PR GO"
     style={{ '--prgl-banner-color': gym?.color || '#a9b7ca' }}>
     <svg className="prgl-gym-banner-mark" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
       <path d="M5 21V4m0 1h14l-3 4 3 4H5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
-    <span className="prgl-gym-banner-copy" aria-live="polite"><span>Tu gimnasio es</span><strong>{label}</strong></span>
+    <span className="prgl-gym-banner-copy" aria-live="polite"><span>Tu gimnasio</span><strong>{label}</strong></span>
     {gym && <small>{error ? 'Última lectura' : 'Desde PR GO'}</small>}
   </aside>
 }
@@ -68,7 +68,7 @@ function LaunchBadge() {
   </div>
 }
 
-export default function PRGoLaunch({ ownerAuthId, allowed, houses, result, error, retry, GymPlate, zoneNames }) {
+export default function PRGoLaunch({ ownerAuthId, allowed, houses, result, error, retry, GymPlate, zoneNames, spectator=false }) {
   const [selected, setSelected] = useState('')
   const score = buildLaunchScoreboard(houses, result, zoneNames)
   const myGym = score.teams.find(team => team.id === teamKey(result?.me?.teamId))
@@ -85,7 +85,7 @@ export default function PRGoLaunch({ ownerAuthId, allowed, houses, result, error
       <div className="prgl-hero-copy">
         <p className="prgl-kicker"><span aria-hidden="true"/> Tres equipos · una ciudad</p>
         <h1>Conquistá<br/><em>la ciudad.</em></h1>
-        <p>Salí a rodar con tu gimnasio. Completá el recorrido y plantá tu bandera.</p>
+        <p>Conocé los gimnasios, las conquistas y todo lo que te espera en el juego.</p>
       </div>
       <LaunchBadge/>
       <div className="prgl-hero-actions">
@@ -96,7 +96,7 @@ export default function PRGoLaunch({ ownerAuthId, allowed, houses, result, error
     <GymBanner gym={myGym} connected={Boolean(result)} allowed={allowed} error={error} />
     <section className="prgl-status" aria-labelledby="prgl-connection">
       <div><p className="prgl-kicker">PUNTA ROLLERS × PR GO</p><h2 id="prgl-connection">{result ? 'Tu cuenta está conectada' : 'Conexión con PR GO'}</h2></div>
-      <div role="status">{!allowed ? 'Disponible para cuentas habilitadas.' : error ? (result ? 'Mostrando la última lectura de esta sesión.' : 'No pudimos conectar. Probá de nuevo.') : (result ? 'Datos del piloto de PR GO' : 'Consultando tu cuenta…')}</div>
+      <div role="status">{!allowed ? 'El juego estará disponible para perfiles elegibles. Por ahora podés conocer PR GO.' : error ? (result ? 'Mostrando la última lectura de esta sesión.' : 'No pudimos conectar. Probá de nuevo.') : (result ? 'Datos oficiales del piloto · solo lectura' : 'Consultando tu cuenta…')}</div>
       {allowed && error && <button type="button" onClick={retry}>Volver a intentar</button>}
     </section>
 
@@ -146,14 +146,14 @@ export default function PRGoLaunch({ ownerAuthId, allowed, houses, result, error
 
     <section className="prgl-section prgl-mine">
       <div><p className="prgl-kicker">SOLO PARA VOS</p><h2>Mi PR GO</h2>
-        <p>{myGym ? 'Tu progreso respaldado en PR GO.' : result ? 'Elegí tu gimnasio en la app.' : 'Conectá tu cuenta para ver tu progreso.'}</p>
+        <p>{myGym ? 'Tu progreso respaldado en PR GO.' : result ? 'Todavía no elegiste gimnasio. Podrás hacerlo desde la app cuando esté disponible.' : 'Los datos personales aparecen cuando se confirma tu cuenta.'}</p>
       </div>
       <dl><div><dt>Salidas respaldadas</dt><dd>{Number.isFinite(result?.me?.savedOutings) ? result.me.savedOutings : '—'}</dd></div>
         <div><dt>Km privados</dt><dd>{km(result?.me?.privateMeters)}</dd></div>
         <div><dt>Km compartidos</dt><dd>{km(result?.me?.sharedMeters)}</dd></div></dl>
     </section>
 
-    <PRGoGuide ownerAuthId={ownerAuthId}/>
+    <PRGoGuide ownerAuthId={ownerAuthId} spectator={spectator}/>
     <footer className="prgl-footer"><span>PR GO · PUNTA ROLLERS</span><Link to="/app/ecosistema">Volver a Ecosistema ↗</Link></footer>
   </div>
 }

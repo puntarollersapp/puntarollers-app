@@ -67,7 +67,7 @@ function ItemDemo({ ownerAuthId }) {
   </div>
 }
 
-export default function PRGoGuide({ ownerAuthId }) {
+export default function PRGoGuide({ ownerAuthId, spectator=false }) {
   const [active,setActive]=useState(0)
   const mission=missions[active]
   return <section id="prgl-guia" className="prgg" aria-labelledby="prgg-title">
@@ -88,9 +88,9 @@ export default function PRGoGuide({ ownerAuthId }) {
           <button type="button" disabled={active===missions.length-1} onClick={()=>setActive(i=>Math.min(missions.length-1,i+1))}>Siguiente →</button>
         </div>
       </div>
-      <ItemDemo ownerAuthId={ownerAuthId}/>
+      {spectator?<div className="prgg-relic"><header className="prgg-dex-intro"><div className="prgg-relic-caption"><span>ROLLERDEX / COLECCIÓN 001</span><span>PR ITEMS</span></div><h3>Tu álbum de descubrimientos</h3><p>Conocé las rarezas y completá tu colección desde PR GO. Los cromos y el juego se habilitarán con la app oficial.</p></header></div>:<ItemDemo ownerAuthId={ownerAuthId}/>}
     </div>
-    <div className="prgg-app"><div><b>El juego está en tu celu</b><p>El acceso se habilitará cuando lancemos PR GO.</p></div>
-      <button type="button" disabled>Ir a la app ↗</button></div>
+    <div className="prgg-app"><div><b>PR GO · Próximamente</b><p>El acceso se habilitará cuando lancemos PR GO.</p></div>
+      <button type="button" disabled>Próximamente</button></div>
   </section>
 }

@@ -35,3 +35,21 @@ test('class-sized roster gets one readable callout per member; precise distance 
  }
  assert.equal(routeColor(0),'#ff3f1c');assert.equal(routeColor(1),'#00c8ff')
 })
+
+test('ranking route and badges use pre-rendered art and avoid complex composited scrolling surfaces',()=>{
+ const s=readFileSync('src/features/la-vuelta/RankingExperience.jsx','utf8')
+ const goals=readFileSync('src/features/la-vuelta/VueltaRewardLine.jsx','utf8')
+ const css=readFileSync('src/features/la-vuelta/rankingExperience.css','utf8')
+ const global=readFileSync('src/styles/editorial-2027.css','utf8')
+ assert.match(s,/\/ranking-2027\/relief\.webp/)
+ assert.doesNotMatch(s,/clipPath|rk27-ribbon-motion|length:155/)
+ assert.match(s,/bottom:Number\(r.km\)\/scale\*100/)
+ assert.match(goals,/\/ranking-2027\/badge-/)
+ assert.match(goals,/strokeDasharray=\{/)
+ assert.match(css,/contain:none;isolation:auto/)
+ assert.match(global,/background:#1b201a!important;backdrop-filter:none!important/)
+ for(const name of ['relief','badge-0','badge-1','badge-2']){
+  const buf=readFileSync('public/ranking-2027/'+name+'.webp')
+  assert.equal(buf.toString('ascii',8,12),'WEBP')
+ }
+})

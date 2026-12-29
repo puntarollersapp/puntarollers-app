@@ -43,15 +43,10 @@ export default function VueltaRewardLine({km,milestones,people,countGoal}){
         return <button type="button" className="lv-goals-level" key={m} data-level={i} data-phase={phase} aria-pressed={active===i} aria-label={`${levels[i].title}, ${m} km, ${open?'meta lograda':distance?'distancia cumplida, falta participación':'en camino'}`} onClick={()=>setSelected(i)}>
           <span className="lv-goals-stage">NIVEL 0{i+1}</span>
           <span className="lv-goals-insignia" aria-hidden="true">
-            <svg className="lv-goals-emblem" viewBox="0 0 100 106" fill="none">
-              <path className="lv-goals-shield" d="M50 5 87 23 90 66 50 96 10 66 13 23Z"/>
-              <path className="lv-goals-bevel" d="M50 12 80 27 83 63 50 88 17 63 20 27Z"/>
-              <path className="lv-goals-wings" d="M5 38H16M5 46H13M84 38H95M87 46H95M33 91 50 103 67 91"/>
-              <circle className="lv-goals-ring-track" cx="50" cy="49" r="30"/>
+            <img className="lv-goals-badge-art" src={'/ranking-2027/badge-'+i+'.webp'} alt="" width="300" height="318" decoding="async"/>
+            <svg className="lv-goals-emblem" viewBox="0 0 100 106" fill="none" aria-hidden="true">
               <circle className="lv-goals-ring-value" cx="50" cy="49" r="30" pathLength="100" transform="rotate(-90 50 49)" strokeDasharray={`${progress*100} 100`}/>
-              <path className="lv-goals-tick" d="M50 5v6M13 23l5 3m69-3-5 3"/>
             </svg>
-            <span className="lv-goals-symbol"><VueltaIcon name={levels[i].icon} size={27} strokeWidth={2.3}/></span>
             {open&&<span className="lv-goals-done">✓</span>}
           </span>
           <strong>{m}<small> km</small></strong>
