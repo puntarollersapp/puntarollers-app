@@ -1,4 +1,4 @@
-import Membership2027 from './Membership2027'
+import Membership2027,{JanuaryMembershipNotice} from './Membership2027'
 import OwnerNoticeCenter2027 from './OwnerNoticeCenter2027'
 import {useAuth} from '../../lib/auth'
 import {usePrGoLaunchOwner} from '../../lib/prGoLaunchOwner'
@@ -103,7 +103,7 @@ function ProfileClub({ profile, loading, stravaConnected, stravaConnecting, stra
     {observations&&<details id="observaciones" className="pr-summer27-clubCard pr-summer27-observations"><summary><span className="pr-summer27-observationIcon"><SummerVector type="note"/></span><span><strong>Observaciones de clase</strong><small>Acá tus profes te dejan devoluciones para ayudarte a seguir mejorando.</small></span></summary>{observations}</details>}
   </section></div>
 }
-export default function ProfileSummer2027({ profile, stats, badges = [], friends = [], paymentStatus, membershipDue, accessory, recent = [], loading, stravaConnected, stravaConnecting, stravaError, onConnectStrava, observations, referral, authId }) {
+export default function ProfileSummer2027({ profile, stats, badges = [], friends = [], paymentStatus, membershipDue, januaryNotice, accessory, recent = [], loading, stravaConnected, stravaConnecting, stravaError, onConnectStrava, observations, referral, authId }) {
   const [view, setView] = useState('Muro')
   const clipsOnPhone=isRollerClipsPhone()
   const workshop=useWheelWorkshop(profile.id)
@@ -164,6 +164,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
       <Link to="/app/prcard" className="pr-summer27-essentialsCard"><svg viewBox="0 0 48 48" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><rect x="5" y="10" width="38" height="28" rx="6"/><path d="M5 19h38M13 29h11m4 0h7"/></svg><span><small>BENEFICIOS</small><strong>PR Card</strong></span><b aria-hidden="true">↗</b></Link>
     </nav>
     <Membership2027 due={membershipDue} paymentStatus={paymentStatus}/>
+    <JanuaryMembershipNotice notice={januaryNotice}/>
     <WheelWorkshop workshop={workshop} blockRef={workshopBlock}/>
     <ProfileAccessories profile={profile} compact/>
     <Link to="/app/comunidad" className="pr-summer27-circle"><div><p className="pr-summer27-kicker">TU CÍRCULO</p><h2>Amigos roller</h2></div><div className="pr-summer27-faces">{friends.slice(0,5).map((friend,i) => <span className="pr-summer27-friendTile" style={{'--friend-i':i}} key={friend.id || i}><ProfileAvatar profile={friend} className="h-full w-full" rounded="rounded-[10px]" badge={false}/></span>)}{friends.length>5 && <b>+{friends.length-5}</b>}{!friends.length && <span className="pr-summer27-add" aria-hidden="true">+</span>}</div><span className="pr-summer27-circle-arrow"><Icon name="arrow"/></span></Link>

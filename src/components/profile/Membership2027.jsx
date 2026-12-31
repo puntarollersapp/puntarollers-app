@@ -33,3 +33,14 @@ export default function Membership2027({due,paymentStatus}){
   <MembershipClassValue planId={plan.id} amount={due?.monto}/>
  </section>
 }
+
+export function JanuaryMembershipNotice({notice}){
+ if(!notice)return null
+ return <aside className="pr27-january-notice" aria-label="Mensualidad de enero pendiente" role="status">
+  <div className="pr27-january-calendar" aria-hidden="true"><span>ENE</span><strong>10</strong><small>2027</small></div>
+  <div className="pr27-january-copy"><span className="pr27-january-kicker">TU MEMBRESÍA · 2027</span><h3>Mensualidad de enero pendiente</h3>
+   {notice.deadlinePassed?<p>El plazo del 10 de enero ya pasó. Consultá con Tesorería para regularizar tu mensualidad.</p>:<p>{notice.planName?'Tenés hasta el 10 de enero para abonar tu membresía.':'Tenés hasta el 10 de enero para elegir tu membresía y abonar.'}</p>}
+   {notice.planName&&<p className="pr27-january-plan">Modalidad seleccionada: <strong>{notice.planName}</strong>{notice.amount!==null&&<> · <strong>{money(notice.amount)}</strong></>}</p>}
+  </div>
+ </aside>
+}

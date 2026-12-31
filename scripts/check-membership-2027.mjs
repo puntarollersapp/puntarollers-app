@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {membershipPlan,membershipForDue,paymentAmountForPlan,validMembershipAmount,approximateClassValue} from '../src/lib/membership2027.js'
+import {membershipPlan,membershipForDue,paymentAmountForPlan,validMembershipAmount,approximateClassValue,ownJanuaryMembership,januaryMembershipPending} from '../src/lib/membership2027.js'
 test('Standard retains actual custom fee',()=>{for(const n of [1200,1500,1700,2000,2200])assert.equal(paymentAmountForPlan('standard',n),n)})
 test('fixed rates independent of standard',()=>{assert.equal(paymentAmountForPlan('libre',1500),2000);assert.equal(paymentAmountForPlan('vip',1500),2200);assert.equal(validMembershipAmount('libre',1500),false);assert.equal(validMembershipAmount('vip',2000),false)})
 test('plan is explicit and active only in January or later',()=>{assert.equal(membershipForDue({periodo:'2026-12-01',estado:'pagado',modalidad_2027:'vip'}),null);assert.equal(membershipForDue({periodo:'2027-01-01',estado:'pendiente',modalidad_2027:'vip'}),null);assert.equal(membershipForDue({periodo:'2027-01-01',estado:'pagado',monto:2200}),null);assert.equal(membershipForDue({periodo:'2027-01-01',estado:'pagado',monto:2200,modalidad_2027:'vip'}).id,'vip')})
@@ -49,4 +49,38 @@ test('fourth card includes every adult time, Monday only Libre/VIP and fixed Sat
  for(const v of ['19:00–20:00','20:00–21:00','08:00–09:00','09:00–10:00','Libre y VIP','Una clase por semana','Solís 1169','segunda semana de enero']) assert.ok(launch.includes(v))
  assert.match(launch,/<ScheduleCard active=/)
  assert.match(launch,/const slides=\[\.\.\.plans,\{id:'horarios'/)
+})
+
+test('January notice uses only self-scoped current RPC data; paid, exempt and invalid states are silent',()=>{
+ const data={eligible:true,profile_id:'synthetic-student',periodo:'2027-01-01',today:'2027-01-01',due:null}
+ const inspect=(overrides={})=>januaryMembershipPending(ownJanuaryMembership({...data,...overrides},'synthetic-student'))
+ assert.deepEqual(inspect(),{planName:null,amount:null,deadlinePassed:false})
+ assert.equal(inspect({eligible:false}),null)
+ assert.equal(inspect({profile_id:'someone-else'}),null)
+ assert.equal(inspect({periodo:'2026-12-01'}),null)
+ assert.equal(inspect({today:'2026-12-31'}),null)
+ assert.equal(inspect({today:'2027-02-01'}),null)
+ assert.equal(inspect({today:'2027-01-99'}),null)
+ assert.equal(inspect({due:{periodo:'2026-12-01',estado:'pagado'}}),null)
+ for(const estado of ['pagado','bonificado','acuerdo','desconocido'])assert.equal(inspect({due:{periodo:'2027-01-01',estado}}),null)
+ assert.deepEqual(inspect({due:{periodo:'2027-01-01',estado:'pendiente',monto:2000}}),{planName:null,amount:null,deadlinePassed:false})
+ assert.deepEqual(inspect({due:{periodo:'2027-01-01',estado:'pendiente',monto:1500,modalidad_2027:'standard'}}),{planName:'Standard',amount:1500,deadlinePassed:false})
+ assert.deepEqual(inspect({due:{periodo:'2027-01-01',estado:'pendiente',monto:1500,modalidad_2027:'vip'}}),{planName:'Pase Libre VIP',amount:null,deadlinePassed:false})
+ assert.deepEqual(inspect({today:'2027-01-10'}),{planName:null,amount:null,deadlinePassed:false})
+ assert.deepEqual(inspect({today:'2027-01-11',due:{periodo:'2027-01-01',estado:'vencido',monto:2200,modalidad_2027:'vip'}}),{planName:'Pase Libre VIP',amount:2200,deadlinePassed:true})
+})
+test('January profile reminder uses a read-only self RPC, refresh and real credited due',async()=>{
+ const {readFileSync}=await import('node:fs')
+ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+ const hook=read('src/lib/useJanuaryMembershipNotice.js'),page=read('src/pages/Profile2026.jsx'),summer=read('src/components/profile/ProfileSummer2027.jsx'),card=read('src/components/profile/Membership2027.jsx')
+ assert.match(hook,/rpc\('pr_january_membership_notice'\)/)
+ assert.doesNotMatch(hook,/\.insert\(|\.update\(|\.delete\(/)
+ assert.match(hook,/state\?\.authId===authId&&state\?\.profileId===profileId/)
+ assert.match(hook,/setInterval\(refresh,30000\)/)
+ assert.match(page,/const membershipDue=januarySnapshot\?januarySnapshot\.due:treasury\.due/)
+ assert.match(page,/currentPeriod\(\)===JANUARY_2027_PERIOD/)
+ assert.match(summer,/<Membership2027 due=\{membershipDue\} paymentStatus=\{paymentStatus\}\/>\s*<JanuaryMembershipNotice notice=\{januaryNotice\}\/>/)
+ assert.match(card,/if\(!notice\)return null/)
+ assert.match(card,/Mensualidad de enero pendiente/)
+ assert.match(card,/Tenés hasta el 10 de enero para elegir tu membresía y abonar/)
 })

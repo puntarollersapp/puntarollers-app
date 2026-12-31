@@ -32,3 +32,20 @@ export function approximateClassValue(id,amount){
  const classes=plan.days.length*4
  return {fee,classes,value:Math.round(fee/classes)}
 }
+
+export const JANUARY_2027_PERIOD='2027-01-01'
+// Only a fresh, self-scoped response from the official read RPC may create this notice.
+// No missing local query, cached December payment, unknown state or amount infers a plan.
+export function ownJanuaryMembership(raw,profileId){
+ if(!profileId||raw?.eligible!==true||String(raw.profile_id)!==String(profileId)||raw.periodo!==JANUARY_2027_PERIOD
+  ||typeof raw.today!=='string'||!/^2027-01-(0[1-9]|[12][0-9]|3[01])$/.test(raw.today))return null
+ if(raw.due!==null&&(!raw.due||raw.due.periodo!==JANUARY_2027_PERIOD||!['pendiente','vencido','pagado','bonificado','acuerdo'].includes(raw.due.estado)))return null
+ return {profileId:String(profileId),today:raw.today,due:raw.due}
+}
+export function januaryMembershipPending(snapshot){
+ if(!snapshot||(snapshot.due!==null&&!['pendiente','vencido'].includes(snapshot.due?.estado)))return null
+ const plan=membershipPlan(snapshot.due?.modalidad_2027)
+ const amount=plan&&validMembershipAmount(plan.id,snapshot.due?.monto)?Number(snapshot.due.monto):null
+ const deadlinePassed=snapshot.today>'2027-01-10'
+ return {planName:plan?.name||null,amount,deadlinePassed}
+}
