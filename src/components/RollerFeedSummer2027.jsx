@@ -194,7 +194,8 @@ export default function RollerFeedSummer2027({socialEnabled,socialStatusReady, a
   <RollerFeedOnline summer/>
   <TrackRail entries={tracks} renderTrack={renderTrack}/>
   {clipsOnPhone&&<RClipsFloatingEntry/>}
-  {clipsOnPhone&&<><RollerClipsPreview/><RollerClipsPreview shared official={officialClips}/></>}
+  {clipsOnPhone&&officialClips&&<RollerClipsPreview/>}
+  {clipsOnPhone&&<RollerClipsPreview shared official={officialClips}/>}
   {!clipsOnPhone&&officialClips&&quickParams.get('rclips')==='batch'&&<RollerClipsPreview shared official/>}
   <div className={clipsOnPhone?"rf27-feed-quick rf27-clips-quick":"rf27-feed-quick"}><p><span aria-hidden="true"/> Publicaciones</p><div className="rf27-clips-actions">{clipsOnPhone&&<RollerClipsButton shared upload/>}<button type="button" aria-haspopup="dialog" onClick={()=>publish()}><b aria-hidden="true">＋</b> Publicar</button></div></div>
   {(membershipOwnerPreview===true||membershipReleased===true)&&<MembershipLaunch2027 ownerPreview={membershipOwnerPreview} released={membershipReleased}/>}

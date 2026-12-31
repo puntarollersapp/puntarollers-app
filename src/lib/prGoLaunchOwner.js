@@ -3,9 +3,9 @@ import { supabase } from './supabase'
 import { useAuth } from './auth'
 export { PR_GO_LAUNCH_PATH, isPrGoOwnerCandidate } from './prGoLaunchAccess.js'
 import { isPrGoOwnerCandidate, readPrGoLaunchOwnerStatus } from './prGoLaunchAccess.js'
-import {EDITION_2027_START,memberEdition2027,visualEditionStatus} from './edition2027Access.js'
+import {EDITION_2027_START,memberEdition2027,visualEditionStatus,publicEdition2027Released} from './edition2027Access.js'
 
-const OwnerContext = createContext({authId:null,status:'denied',retry:()=>{},edition:{authId:null,status:'denied'},memberActive:false})
+const OwnerContext = createContext({authId:null,status:'denied',retry:()=>{},edition:{authId:null,status:'denied'},memberActive:false,publicReleased:false})
 const MEMBER_FLAG = import.meta.env.VITE_PR_EDITION_2027_PUBLIC === '1'
 
 // Verify the current account once at the app boundary, never on individual routes.
@@ -68,15 +68,16 @@ export function PrGoLaunchOwnerProvider({children}) {
   }, [authId,attempt])
   const status = !authId ? 'denied' : decision?.authId===authId ? decision.status : 'checking'
   const memberActive=memberEdition2027({user,sessionAuthId:memberSessionId,loading,enabled:MEMBER_FLAG,now})
+  const publicReleased=publicEdition2027Released({enabled:MEMBER_FLAG,now})
   const edition=visualEditionStatus({ownerStatus:status,ownerAuthId:authId,user,memberActive})
-  return createElement(OwnerContext.Provider,{value:{authId,status,retry,edition,memberActive}},children)
+  return createElement(OwnerContext.Provider,{value:{authId,status,retry,edition,memberActive,publicReleased}},children)
 }
 
 export function usePrGoOwnerEdition() { return useContext(OwnerContext) }
 
 export function useEdition2027() {
-  const {edition,retry,memberActive}=useContext(OwnerContext)
-  return {...edition,retry,memberActive}
+  const {edition,retry,memberActive,publicReleased}=useContext(OwnerContext)
+  return {...edition,retry,memberActive,publicReleased}
 }
 
 export function usePrGoLaunchOwner(user, enabled) {

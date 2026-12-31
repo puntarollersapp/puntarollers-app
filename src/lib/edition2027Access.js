@@ -1,10 +1,13 @@
 // Presentation-only rollout. The flag is deliberately absent/off by default.
 // Never use this selector to authorize server resources, pilots, payments or admin actions.
 export const EDITION_2027_START = Date.parse('2027-01-01T00:02:00-03:00')
+// Public artwork only. This does not grant any member, owner or server entitlement.
+export function publicEdition2027Released({enabled,now=Date.now()}) {
+  return enabled===true && Number.isFinite(now) && now>=EDITION_2027_START
+}
 const eligibleRoles = new Set(['alumno', 'profesor', 'admin'])
 export function memberEdition2027({user, sessionAuthId, loading, enabled, now = Date.now()}) {
-  return enabled === true && loading === false && Number.isFinite(now) &&
-    now >= EDITION_2027_START && Boolean(user?.id && user?.authUserId && sessionAuthId===user.authUserId) &&
+  return publicEdition2027Released({enabled,now}) && loading === false && Boolean(user?.id && user?.authUserId && sessionAuthId===user.authUserId) &&
     eligibleRoles.has(user?.role) && user?.accesoHabilitado !== false
 }
 export function visualEditionStatus({ownerStatus, ownerAuthId, user, memberActive}) {

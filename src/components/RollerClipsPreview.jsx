@@ -7,6 +7,7 @@ import {orderRollerClips} from '../lib/rollerClipsOrder'
 import {mergeClipPages,clipWarmRole,clipViewportIndex,RCLIP_PAGE_SIZE,titleFromFilename,clipUuidFromDigest} from '../lib/rclipDiscovery'
 import {isRollerClipsPhone} from '../lib/rollerClipsDevice'
 import {useAuth} from '../lib/auth'
+import {usePrGoLaunchOwner} from '../lib/prGoLaunchOwner'
 import VerifiedBadge from './VerifiedBadge'
 import {needsRClipPreparation,prepareRClip,RCLIP_SOURCE_MAX,RClipPreparationError} from '../lib/prepareRClip'
 
@@ -428,7 +429,12 @@ export function RollerClipsButton({upload=false,shared=false}){
 }
 export default function RollerClipsPreview(props){
  const [params]=useSearchParams()
- return isRollerClipsPhone()||props.shared&&props.official&&params.get('rclips')==='batch'?<PhoneRollerClips {...props}/>:null
+ const {user}=useAuth()
+ const owner=usePrGoLaunchOwner(user,true)
+ // A shared member viewer is not the director's private beta or brand studio.
+ if(!props.shared&&!owner)return null
+ const official=props.official===true&&owner
+ return isRollerClipsPhone()||props.shared&&official&&params.get('rclips')==='batch'?<PhoneRollerClips {...props} official={official}/>:null
 }
 function PhoneRollerClips({surface='feed', name='Claudio',shared=false,target=null,official=false,canUpload=true}){
  const {user}=useAuth()

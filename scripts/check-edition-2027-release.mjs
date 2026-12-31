@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {memberEdition2027,visualEditionStatus,EDITION_2027_START,prGoMemberOverviewActive} from '../src/lib/edition2027Access.js'
+import {memberEdition2027,visualEditionStatus,EDITION_2027_START,prGoMemberOverviewActive,publicEdition2027Released} from '../src/lib/edition2027Access.js'
 import {isPrGoOwnerCandidate} from '../src/lib/prGoLaunchAccess.js'
 const user={id:'student-qa',authUserId:'synthetic-auth',role:'alumno',accesoHabilitado:true}
 const input={user,sessionAuthId:user.authUserId,loading:false,enabled:true,now:EDITION_2027_START}
@@ -89,4 +89,15 @@ test('verified contact enrollment remains available on the 2027 own-student prof
  const layout=page.slice(pos,page.indexOf(';return <AppLayout',pos))
  assert.match(layout,/<ProfileSummer2027/)
  assert.match(layout, /!loading&&user\?\.role==='alumno'&&profileId===user\.id&&profile\?\.id===user\.id&&<PRMailContact2027 key=\{profileId\} profileId=\{profileId\} email=\{profile\?\.email\}/)
+})
+
+test('public splash is date-and-flag gated even for signed-out visitors without granting member access',()=>{
+ const before=EDITION_2027_START-1
+ assert.equal(publicEdition2027Released({enabled:true,now:before}),false)
+ assert.equal(publicEdition2027Released({enabled:true,now:EDITION_2027_START}),true)
+ for(const enabled of [false,undefined,null,'1'])assert.equal(publicEdition2027Released({enabled,now:EDITION_2027_START}),false)
+ assert.equal(memberEdition2027({...input,user:null,sessionAuthId:null}),false)
+ assert.equal(memberEdition2027({...input,user:{...user,role:'familiar'}}),false)
+ assert.equal(memberEdition2027(input),true)
+ assert.match(read('src/lib/prGoLaunchOwner.js'),/publicReleased=publicEdition2027Released\(\{enabled:MEMBER_FLAG,now\}\)/)
 })

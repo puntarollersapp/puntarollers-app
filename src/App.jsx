@@ -93,7 +93,7 @@ const OWNER_INTRO_MS = 1450
 function EntryRoutes() {
   const { pathname,search,hash } = useLocation()
   const { loading } = useAuth()
-  const { status, retry } = useEdition2027()
+  const { status, retry, publicReleased } = useEdition2027()
   const [cachedOwner] = useState(() => {try{return isCachedOwnerCandidate(window.localStorage)}catch{return false}})
   const params = new URLSearchParams(search)
   const classic = params.get('vista')==='clasica'
@@ -104,7 +104,10 @@ function EntryRoutes() {
   // One branded intro per document, never per route or session refresh.
   const [ownerIntroDone,setOwnerIntroDone]=useState(false)
   const ownerEntry=(editionRoute||isEntry)&&!classic&&status==='allowed'
-  const ownerIntro=ownerEntry&&!loading&&!ownerIntroDone
+  const ownerIntro=ownerEntry&&!loading&&!ownerIntroDone&&!(publicReleased&&isEntry)
+  // After the visual release the splash is public brand art, not authorization.
+  // Completing this entry splash also consumes the once-per-document intro.
+  useEffect(()=>{if(publicReleased&&isEntry&&!ownerIntroDone)setOwnerIntroDone(true)},[publicReleased,isEntry,ownerIntroDone])
   useEffect(()=>{
     if(!ownerIntro)return
     setHoldIntro(false)
@@ -115,9 +118,10 @@ function EntryRoutes() {
   useEffect(() => {
     if (!holdIntro) return
     if (!isEntry) { setHoldIntro(false); return }
-    const timer = window.setTimeout(() => setHoldIntro(false), CHRISTMAS_INTRO_MS)
+    const reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const timer = window.setTimeout(() => setHoldIntro(false), publicReleased?(reduced?250:OWNER_INTRO_MS):CHRISTMAS_INTRO_MS)
     return () => window.clearTimeout(timer)
-  }, [holdIntro, isEntry])
+  }, [holdIntro, isEntry, publicReleased])
   useLayoutEffect(() => {
     const root=document.documentElement
     root.classList.toggle('pr-edition-2027',active)
@@ -126,6 +130,8 @@ function EntryRoutes() {
     return ()=>{root.classList.remove('pr-edition-2027');delete root.dataset.prEditionScope}
   },[active,pathname])
   const gate=editionGate({editionRoute,classic,loading,cachedOwner,status})
+  // Includes signed-out `/` and `/login`; no protected account data is rendered.
+  if(publicReleased&&isEntry&&(loading||holdIntro))return <Edition2027Loading verified/>
   if(gate==='checking') return <Edition2027Loading/>
   if(gate==='unavailable'){
     params.set('vista','clasica')

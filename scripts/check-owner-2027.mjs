@@ -99,12 +99,15 @@ test('production Vite pipeline includes the scoped palette plugin',()=>{
   assert.match(vite,/scopedRollerMap, edition2027\(\)/)
 })
 
-test('holographic entry runs once per document only after the verified owner decision',()=>{
+test('holographic entry runs once per document for verified owner or approved public release',()=>{
  const app=read('src/App.jsx'),loader=read('src/components/Edition2027Loading.jsx'),welcome=read('src/components/EditionWelcome2027.jsx'),layout=read('src/layouts/AppLayout.jsx')
  assert.match(app,/ownerEntry=\(editionRoute\|\|isEntry\)&&!classic&&status==='allowed'/)
  assert.match(app,/ownerIntro=ownerEntry&&!loading&&!ownerIntroDone/)
  assert.match(app,/return !ownerEntry && isEntry && \(loading \|\| holdIntro\) \? <LoadingScreen/)
  assert.match(app,/if\(ownerIntro\)return <Edition2027Loading verified\/>/)
+ assert.match(app,/if\(publicReleased&&isEntry&&\(loading\|\|holdIntro\)\)return <Edition2027Loading verified\/>/)
+ assert.match(app,/if\(publicReleased&&isEntry&&!ownerIntroDone\)setOwnerIntroDone\(true\)/)
+ assert.match(app,/ownerIntro=ownerEntry&&!loading&&!ownerIntroDone&&!\(publicReleased&&isEntry\)/)
  assert.match(app,/setTimeout\(\(\)=>setOwnerIntroDone\(true\)/)
  assert.match(loader,/if\(!verified\) return/)
  assert.match(loader,/\/pr-app-icons-2027\/icon-512.png/)

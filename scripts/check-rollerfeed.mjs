@@ -19,14 +19,25 @@ assert.ok(social.includes('interactionProfiles[c.profile_id]'),'Comments must re
 assert.ok(social.includes('Ver nombres de quienes reaccionaron'),'Reactions must offer a list of participants')
 console.log('RollerFeed identity wiring checks passed. Live permissions still require integration tests.')
 
-// RClips is part of the owner-only 2027 preview, not the running feed or profiles.
+// RClips belongs to the 2027 layout; the private beta and brand studio remain director-only.
 for (const legacySurface of [activity,read('src/pages/Profile2026.jsx'),read('src/pages/FriendProfile.jsx')]) {
   assert.doesNotMatch(legacySurface,/RollerClipsPreview|RollerClipsButton|rc-community-launch/,'Do not mount RClips on the current platform')
 }
 assert.match(activity,/isOwner2027Layout\(edition.status==='allowed', summerParams\)/)
-assert.match(read('src/components/RollerFeedSummer2027.jsx'),/clipsOnPhone&&<><RollerClipsPreview/)
+const memberFeed=read('src/components/RollerFeedSummer2027.jsx'),rclipViewer=read('src/components/RollerClipsPreview.jsx')
+assert.match(memberFeed,/clipsOnPhone&&officialClips&&<RollerClipsPreview\/>/)
+assert.match(memberFeed,/clipsOnPhone&&<RollerClipsPreview shared official=\{officialClips\}\/>/)
+assert.match(activity,/summerOwner = usePrGoLaunchOwner\(user, true\)/)
+assert.match(rclipViewer,/if\(!props.shared&&!owner\)return null/)
+assert.match(rclipViewer,/const official=props.official===true&&owner/)
+assert.match(memberFeed,/clipsOnPhone&&<RollerClipsButton shared upload\/>/)
+assert.match(rclipViewer,/pr_rclips_discovery/)
+assert.match(rclipViewer,/p_action:'react'/)
+assert.match(rclipViewer,/p_action:'comment'/)
+assert.match(social,/pr_social_react/)
+assert.match(social,/<SocialCommentInput post=\{post\}/)
 assert.match(read('src/components/profile/ProfileSummer2027.jsx'),/view==='RClips'&&clipsOnPhone/)
-console.log('RClips 2027 preview isolation checks passed.')
+console.log('RClips 2027 shared-viewer, member interaction and private-studio isolation checks passed.')
 
 // Keep December changes scoped to the classic feed and keep member assets private.
 const december = read('src/components/RollerFeedSeasonal.jsx')
