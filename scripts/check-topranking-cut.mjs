@@ -12,6 +12,8 @@ test('Montevideo midnight closes exactly, without mixed January week',()=>{
 test('all three podium surfaces gated and historical archive separate',()=>{
  const r=readFileSync('src/pages/PublicWeeklyRanking.jsx','utf8'),p=readFileSync('src/pages/PublicRollerFeed.jsx','utf8'),a=readFileSync('src/pages/Activity.jsx','utf8')
  assert.match(r,/showingPreview \? <Suspense[\s\S]*?topRankingClosed \? <>[\s\S]*?Archivo histórico/)
+ assert.match(r,/if\(showingPreview\|\|topRankingClosed\)\{setLoading\(false\);return\}/)
+ assert.match(r,/El archivo se conserva para su revisión y liquidación/)
  assert.match(r,/topRankingClosed \? Promise.resolve\(\{data:\[\]\}\) : supabase.rpc\('pr_get_inline_ranking', \{ p_start_date: ranges.week.start/)
  assert.match(r,/december.data\?\.ends_on==='2026-12-31'/)
  assert.match(p,/topRankingClosed \? <section[\s\S]*?Ver la transición 2027/)

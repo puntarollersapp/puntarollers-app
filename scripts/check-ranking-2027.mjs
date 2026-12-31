@@ -14,10 +14,10 @@ test('own distance and calories exclude unreported calories rather than inventin
  assert.equal(s.totalKm,10);assert.equal(s.monthKm,5);assert.equal(s.calories,140);assert.equal(s.calorieCount,1);assert.equal(s.monthCount,2)
  assert.equal(personalSummary([{fecha_inicio:'2026-12-25T14:00:00Z',distancia_metros:2000}],'2026-12').calorieCount,0)
 })
-test('owner ranking is separate from previous prize campaign and queries own personal history only',()=>{
+test('new ranking is separate from shared Strava data and queries own personal history only',()=>{
  const p=readFileSync('src/pages/PublicWeeklyRanking.jsx','utf8'),v=readFileSync('src/features/la-vuelta/VueltaRewardLine.jsx','utf8'),s=readFileSync('src/features/la-vuelta/RankingExperience.jsx','utf8')
- assert.match(p,/showingPreview = isOwner2027Layout\(showPreviewButton,params\)/);assert.match(p,/if\(showingPreview\)return/)
- assert.match(p,/participants=\{vueltaRows\}/);assert.match(s,/\.eq\('alumno_id',profileId\)/)
+ assert.match(p,/showingPreview = isOwner2027Layout\(showPreviewButton,params\)/);assert.match(p,/if\(showingPreview\|\|topRankingClosed\)\{setLoading\(false\);return\}/)
+ assert.doesNotMatch(p,/participants=\{vueltaRows\}|loadPreview\(/);const hold=readFileSync('src/features/la-vuelta/LaVueltaPreview.jsx','utf8');assert.match(hold,/Mapa y aportes colectivos · Próximamente/);assert.match(hold,/<PersonalDistance viewer=\{viewer\} profileId=\{profileId\}/);assert.doesNotMatch(hold,/<VueltaHistory|<JourneyMap|<VueltaCommunity|<VueltaRewardLine|<VueltaCuriosities/);assert.match(s,/\.eq\('alumno_id',profileId\)/)
  assert.match(s,/Recorrido gráfico simbólico, no representa calles ni ubicaciones GPS/)
  assert.match(v,/Metas Punta Rollers en Calle/);assert.match(v,/No otorgan premios/);assert.doesNotMatch(v,/Ruta de premios|Revelar hito/)
 })

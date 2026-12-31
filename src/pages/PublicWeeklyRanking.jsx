@@ -342,8 +342,6 @@ export default function PublicWeeklyRanking() {
   const [period, setPeriod] = useState(initialPeriod)
   const [loading, setLoading] = useState(true)
   const [rankingRows, setRankingRows] = useState({ week: [], month: [], previousMonth: [] })
-  const [vueltaRows,setVueltaRows]=useState([])
-  const [vueltaReady,setVueltaReady]=useState(false)
   const [unlockRanking, setUnlockRanking] = useState([])
   const [profiles, setProfiles] = useState(new Map())
   const [message, setMessage] = useState('')
@@ -359,38 +357,9 @@ export default function PublicWeeklyRanking() {
     setParams(previous=>{const changed=new URLSearchParams(previous);changed.set('period',next);return changed})
   }
 
-  // New owner preview uses only the shared monthly feed. It must not depend on
-  // December prize campaigns, PR GO pilot data, or the classic podium queries.
+  // The new edition retains only the signed-in member's own activity. Shared Strava rankings remain held.
   useEffect(() => {
-    if(!showingPreview){setVueltaReady(false);setVueltaRows([]);return}
-    let active=true
-    async function loadPreview({silent=false}={}){
-      if(!silent)setVueltaReady(false)
-      try{
-        const [profileResult,rankingResult]=await Promise.all([
-          supabase.from('profiles_public').select('*').limit(500),
-          supabase.rpc('pr_get_inline_ranking',{p_start_date:ranges.month.start,p_end_date:ranges.month.end})
-        ])
-        if(!active)return
-        if(profileResult.error||rankingResult.error)throw (profileResult.error||rankingResult.error)
-        const profileMap=buildProfileMap(profileResult.data||[])
-        const rows=(rankingResult.data||[]).filter(r=>r.alumno_id&&Number.isFinite(Number(r.km))&&Number(r.km)>0).map(row=>{
-          const alumnoId=String(row.alumno_id),profile=profileMap.get(alumnoId)||{}
-          return {alumnoId,km:Number(row.km),sessions:Number(row.sessions)||0,name:profileName(profile),photo:profilePhoto(profile)}
-        })
-        setProfiles(profileMap);setVueltaRows(rows);setVueltaReady(true)
-      }catch{if(active)setVueltaReady(false)}
-    }
-    loadPreview()
-    const timer=setInterval(()=>loadPreview({silent:true}),60000)
-    const onFocus=()=>loadPreview({silent:true})
-    const onVisible=()=>{if(document.visibilityState==='visible')onFocus()}
-    window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',onVisible)
-    return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onVisible)}
-  },[showingPreview,ranges.month.start,ranges.month.end])
-
-  useEffect(() => {
-    if(showingPreview)return
+    if(showingPreview||topRankingClosed){setLoading(false);return}
     let active = true
     async function load({ silent = false } = {}) {
       if (!silent) setLoading(true)
@@ -508,7 +477,7 @@ export default function PublicWeeklyRanking() {
   const previousMonthRanking = rankingRows.previousMonth || []
   const myId = String(user?.id || '')
   const myPosition = ranking.findIndex((row) => String(row.alumnoId) === myId) + 1
-  const previewViewerProfile = profiles.get(myId) || profiles.get(String(user?.authUserId || '')) || user
+  const previewViewerProfile = user
   const myRow = myPosition > 0 ? ranking[myPosition - 1] : null
   const totalKm = ranking.reduce((sum, row) => sum + row.km, 0)
   const topFive = ranking.slice(0, 5)
@@ -526,10 +495,10 @@ export default function PublicWeeklyRanking() {
     <Shell>
       <div className="pr-ranking-workspace mx-auto w-full max-w-4xl px-4 pb-28 pt-6 text-[#f3f1e9]">
         {showPreviewButton && <div className="lv-owner-preview-bar mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-teal-200/25 bg-teal-950 px-4 py-3 text-sm text-teal-100">
-          <div><strong>La Vuelta · Comunidad PR</strong><p className="mt-0.5 text-xs">Kilómetros registrados del mes en curso.</p></div>
+          <div><strong>La Vuelta · Comunidad PR</strong><p className="mt-0.5 text-xs">Tus registros personales del mes en curso.</p></div>
           <button type="button" onClick={() => toggleVuelta(!showingPreview)} className="min-h-11 rounded-xl bg-teal-200 px-4 font-black text-teal-950">{showingPreview ? 'Ver ranking anterior' : 'Volver a La Vuelta'}</button>
         </div>}
-        {showingPreview ? <Suspense fallback={<p className="p-4">Cargando La Vuelta…</p>}><LaVueltaPreview participants={vueltaRows} liveReady={vueltaReady} viewer={{name:profileName(previewViewerProfile),photo:profilePhoto(previewViewerProfile)||profilePhoto(user)}} profileId={myId} periodDay={rangeDay} /></Suspense> : topRankingClosed ? <>
+        {showingPreview ? <Suspense fallback={<p className="p-4">Cargando La Vuelta…</p>}><LaVueltaPreview viewer={{name:profileName(previewViewerProfile),photo:profilePhoto(previewViewerProfile)||profilePhoto(user)}} profileId={myId} periodDay={rangeDay} /></Suspense> : topRankingClosed ? <>
           <section className="rounded-[30px] border border-[#DFFF00]/30 bg-[#111411] p-6 sm:p-8" aria-label="TopRanking finalizado">
             <p className="text-[10px] font-black uppercase tracking-[.22em] text-[#DFFF00]">TEMPORADA 2027</p>
             <h1 className="mt-3 text-4xl font-black tracking-tight">No es un adiós.<br/><span className="text-[#DFFF00]">Es un cambio de pista.</span></h1>
@@ -538,10 +507,7 @@ export default function PublicWeeklyRanking() {
           </section>
           <details className="mt-5 rounded-[24px] border border-white/10 bg-white/[.03] p-4">
             <summary className="cursor-pointer font-black text-sm">Archivo histórico · Premios 2026</summary>
-            {loading ? <p className="mt-4 text-xs text-white/60">Consultando el archivo…</p> : message ? <p className="mt-4 text-xs text-white/60">{message}</p> : <div className="mt-4 space-y-4">
-              <HallOfChampions octoberResult={octoberResult} novemberResult={novemberResult} includeDecember={!unlockCampaign} decemberResult={decemberArchivedResult} />
-              <PRUnlock campaign={unlockCampaign?.ends_on==='2026-12-31' ? unlockCampaign : null} ranking={unlockRanking} result={unlockResult} preview={false} demo={false} />
-            </div>}
+            <p className="mt-4 text-xs text-white/60">El archivo se conserva para su revisión y liquidación. Los resultados compartidos estarán disponibles cuando se confirme una fuente compatible.</p>
           </details>
           <Link to={user ? '/app/actividad' : '/'} className="mt-5 flex min-h-12 items-center justify-center rounded-[18px] border border-white/10 bg-white/[.04] text-xs font-black text-white/55">{user ? 'VOLVER AL ROLLER FEED' : 'VOLVER A PUNTA ROLLERS'}</Link>
         </> : <>
