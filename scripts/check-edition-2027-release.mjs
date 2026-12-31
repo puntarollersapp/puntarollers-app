@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {memberEdition2027,visualEditionStatus,EDITION_2027_START} from '../src/lib/edition2027Access.js'
+import {memberEdition2027,visualEditionStatus,EDITION_2027_START,prGoMemberOverviewActive} from '../src/lib/edition2027Access.js'
 import {isPrGoOwnerCandidate} from '../src/lib/prGoLaunchAccess.js'
 const user={id:'student-qa',authUserId:'synthetic-auth',role:'alumno',accesoHabilitado:true}
 const input={user,sessionAuthId:user.authUserId,loading:false,enabled:true,now:EDITION_2027_START}
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
-test('release begins precisely at midnight Uruguay and flag fails closed',()=>{
- assert.equal(new Date(EDITION_2027_START).toISOString(),'2027-01-01T03:00:00.000Z')
+test('release begins precisely at 00:02 Uruguay and flag fails closed',()=>{
+ assert.equal(new Date(EDITION_2027_START).toISOString(),'2027-01-01T03:02:00.000Z')
  assert.equal(memberEdition2027({...input,now:EDITION_2027_START-1}),false)
  assert.equal(memberEdition2027(input),true)
  for(const enabled of [false,undefined,'1',null])assert.equal(memberEdition2027({...input,enabled}),false)
@@ -23,8 +23,10 @@ test('member visual release leaves owner authorization independent',()=>{
  const provider=read('src/lib/prGoLaunchOwner.js')
  assert.match(provider,/VITE_PR_EDITION_2027_PUBLIC === '1'/)
  assert.match(provider,/isPrGoOwnerCandidate\(user\) && authId && user.authUserId===authId && status==='allowed'/)
- assert.match(read('src/pages/PRGo.jsx'),/if\(memberActive\|\|owner\)return <PRGoMemberView/)
- assert.match(read('src/pages/PRGo.jsx'),/if\(params.get\('vista'\)==='lanzamiento'\)return <AppLayout/)
+ assert.match(read('src/pages/PRGo.jsx'),/if\(prGoMemberOverviewActive\(\{owner,memberActive,overviewEnabled\}\)\)return <PRGoMemberView/)
+ assert.match(read('src/pages/PRGo.jsx'),/VITE_PR_GO_MEMBER_OVERVIEW_PUBLIC==='1'/)
+ assert.match(read('src/pages/PRGo.jsx'),/return <AppLayout title="PR GO"><section.*PR GO · PRÓXIMAMENTE/)
+ assert.doesNotMatch(read('src/pages/PRGo.jsx').slice(read('src/pages/PRGo.jsx').lastIndexOf('export default function PRGo()')),/<PRGoExperience\/>/)
  assert.match(read('src/pages/PRGoLaunch.jsx'),/No asignado aún/)
  assert.match(read('src/pages/PRTesoreria.jsx'),/ownerPreview=usePrGoLaunchOwner\(user,true\)/)
  assert.match(read('src/pages/Activity.jsx'),/officialClips=\{summerOwner\}/)
@@ -67,4 +69,24 @@ test('member standings respects release gate and server-authorized official read
  const denied=await memberStandings({...args,request:async()=>({ok:false,status:403})})
  assert.equal(denied.status,403);assert.equal(denied.data,undefined)
  assert.equal((await memberStandings({...args,publicEnabled:false,ownerCheck:async()=>200})).status,200)
+})
+
+test('PR GO remains upcoming after general release until independently accepted; owner remains unchanged',()=>{
+ for(const memberActive of [false,true])for(const overviewEnabled of [false,undefined,'1',null]){
+  assert.equal(prGoMemberOverviewActive({owner:false,memberActive,overviewEnabled}),false)
+  assert.equal(prGoMemberOverviewActive({owner:true,memberActive,overviewEnabled}),true)
+ }
+ assert.equal(prGoMemberOverviewActive({owner:false,memberActive:false,overviewEnabled:true}),false)
+ assert.equal(prGoMemberOverviewActive({owner:false,memberActive:true,overviewEnabled:true}),true)
+ const endpoint=read('api/pr-go-member-standings.js')
+ assert.match(endpoint,/publicEnabled:process.env.VITE_PR_EDITION_2027_PUBLIC==='1'&&process.env.VITE_PR_GO_MEMBER_OVERVIEW_PUBLIC==='1'/)
+ assert.match(endpoint,/2027-01-01T00:02:00-03:00/)
+})
+test('verified contact enrollment remains available on the 2027 own-student profile',()=>{
+ const page=read('src/pages/Profile2026.jsx')
+ const pos=page.indexOf('if(summerOwner&&summerView&&!editing&&profileLoaded&&profileId===user?.id&&profile?.id===user.id)return')
+ assert.ok(pos>=0)
+ const layout=page.slice(pos,page.indexOf(';return <AppLayout',pos))
+ assert.match(layout,/<ProfileSummer2027/)
+ assert.match(layout, /!loading&&user\?\.role==='alumno'&&profileId===user\.id&&profile\?\.id===user\.id&&<PRMailContact2027 key=\{profileId\} profileId=\{profileId\} email=\{profile\?\.email\}/)
 })

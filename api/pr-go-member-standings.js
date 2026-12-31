@@ -2,7 +2,7 @@
 // The private function itself verifies the current session and membership.
 import {ownerPreviewStatus} from './la-vuelta-preview.js'
 const URL='https://ycgxnzeaihuwlwfwalom.supabase.co/functions/v1/prgo-private/api/standings'
-const START=Date.parse('2027-01-01T00:00:00-03:00')
+const START=Date.parse('2027-01-01T00:02:00-03:00')
 const TEAMS=['blue','green','pink']
 const metric=value=>typeof value==='number'&&Number.isFinite(value)&&value>=0?value:null
 const totals=value=>Object.fromEntries(TEAMS.map(team=>[team,metric(value?.[team])]))
@@ -39,7 +39,7 @@ export async function memberStandings({method,authorization,apiKey,publicEnabled
 }
 export default async function handler(req,res){
  res.setHeader('Cache-Control','private, no-store, max-age=0');res.setHeader('CDN-Cache-Control','no-store');res.setHeader('Vary','Authorization');res.setHeader('X-Robots-Tag','noindex, nofollow, noarchive')
- const result=await memberStandings({method:req.method,authorization:req.headers.authorization,apiKey:process.env.VITE_SUPABASE_ANON_KEY,publicEnabled:process.env.VITE_PR_EDITION_2027_PUBLIC==='1'})
+ const result=await memberStandings({method:req.method,authorization:req.headers.authorization,apiKey:process.env.VITE_SUPABASE_ANON_KEY,publicEnabled:process.env.VITE_PR_EDITION_2027_PUBLIC==='1'&&process.env.VITE_PR_GO_MEMBER_OVERVIEW_PUBLIC==='1'})
  if(result.status===405)res.setHeader('Allow','GET')
  return res.status(result.status).json(result.data??{error:'standings_unavailable'})
 }

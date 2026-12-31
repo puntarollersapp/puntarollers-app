@@ -1,6 +1,6 @@
 // Presentation-only rollout. The flag is deliberately absent/off by default.
 // Never use this selector to authorize server resources, pilots, payments or admin actions.
-export const EDITION_2027_START = Date.parse('2027-01-01T00:00:00-03:00')
+export const EDITION_2027_START = Date.parse('2027-01-01T00:02:00-03:00')
 const eligibleRoles = new Set(['alumno', 'profesor', 'admin'])
 export function memberEdition2027({user, sessionAuthId, loading, enabled, now = Date.now()}) {
   return enabled === true && loading === false && Number.isFinite(now) &&
@@ -12,4 +12,10 @@ export function visualEditionStatus({ownerStatus, ownerAuthId, user, memberActiv
   // public date that same account may independently use ordinary member UI.
   if(memberActive) return {status:'allowed', authId:user.authUserId}
   return {status:ownerStatus, authId:ownerAuthId}
+}
+
+// Native PR GO acceptance is independent from the visual renewal. This only
+// selects the presentation; the member endpoint separately enforces authorization.
+export function prGoMemberOverviewActive({owner,memberActive,overviewEnabled}) {
+  return owner===true || (memberActive===true && overviewEnabled===true)
 }

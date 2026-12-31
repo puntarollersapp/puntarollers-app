@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import PRGoLaunch from './PRGoLaunch'
 import { usePrGoLaunchOwner, useEdition2027 } from '../lib/prGoLaunchOwner'
+import { prGoMemberOverviewActive } from '../lib/edition2027Access.js'
 import AppLayout from '../layouts/AppLayout'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
@@ -316,13 +317,11 @@ function PRGoMemberView({user,owner}){
  return <AppLayout title="PR GO"><PRGoLaunch ownerAuthId={owner?authId:null} spectator={!owner} allowed={error!=='access'} houses={houses} result={result} error={error} retry={()=>setRetry(n=>n+1)} GymPlate={GymPlate} zoneNames={zoneNames}/></AppLayout>
 }
 export default function PRGo(){
- const [params]=useSearchParams()
  const {user}=useAuth()
  const {memberActive}=useEdition2027()
  const owner=usePrGoLaunchOwner(user,true)
- // Owner keeps exclusive access before the 2027 visual release. After release,
- // any eligible authenticated member sees the same web overview; no gameplay.
- if(memberActive||owner)return <PRGoMemberView key={user?.authUserId} user={user} owner={owner}/>
- if(params.get('vista')==='lanzamiento')return <AppLayout title="PR GO"><section className="pr-page max-w-lg mx-auto px-4 py-12 text-center"><img className="mx-auto w-40 max-w-full" src="/prgo-art/prgo-loader-logo.png" alt="PR GO"/><p className="mt-5 text-xs font-black tracking-widest text-pr-lime">PR GO · EN PREPARACIÓN</p><h1 className="mt-3 text-3xl font-black text-white">La ciudad es tu pista.</h1><p className="mt-4 text-white/75">Te avisaremos cuando PR GO esté disponible.</p></section></AppLayout>
- return <PRGoExperience/>
+ // Visual renewal never implicitly opens this member overview or the old pilot bridge.
+ const overviewEnabled=import.meta.env.VITE_PR_GO_MEMBER_OVERVIEW_PUBLIC==='1'
+ if(prGoMemberOverviewActive({owner,memberActive,overviewEnabled}))return <PRGoMemberView key={user?.authUserId} user={user} owner={owner}/>
+ return <AppLayout title="PR GO"><section className="pr-page max-w-lg mx-auto px-4 py-12 text-center"><img className="mx-auto w-40 max-w-full" src="/prgo-art/prgo-loader-logo.png" alt="PR GO"/><p className="mt-5 text-xs font-black tracking-widest text-pr-lime">PR GO · PRÓXIMAMENTE</p><h1 className="mt-3 text-3xl font-black text-white">La ciudad es tu pista.</h1><p className="mt-4 text-white/75">Te avisaremos cuando PR GO esté disponible.</p></section></AppLayout>
 }
