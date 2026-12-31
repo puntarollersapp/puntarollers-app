@@ -16,5 +16,7 @@ test('authorized operator uses explicit plan, not amount, or a child',()=>{
 })
 test('even while full 2027 redesign remains owner-only, an own real active accreditation is visible',()=>{
  const s=read('src/pages/Profile2026.jsx')
- assert.match(s,/membershipNode=\{!editing&&profileId===user\?\.id&&profile\?\.id===user.id&&membershipCardState\(treasury.due,paymentStatus\).plan\?/)
+ assert.match(s,/membershipNode=\{!editing&&user\?\.id&&profileId===user.id&&profile\?\.id===user.id\?<>\{membershipCardState/)
+ assert.match(s,/membershipCardState\(membershipDue,paymentStatus\).plan&&<Membership2027 due=\{membershipDue\} paymentStatus=\{paymentStatus\}\/\>/)
+ assert.match(s,/<JanuaryMembershipNotice notice=\{januaryNotice\}\/>/)
 })
