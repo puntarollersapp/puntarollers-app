@@ -1,3 +1,4 @@
+import {PRUsagePreference} from '../PRUsageAnalytics'
 import Membership2027,{JanuaryMembershipNotice} from './Membership2027'
 import OwnerNoticeCenter2027 from './OwnerNoticeCenter2027'
 import {useAuth} from '../../lib/auth'
@@ -183,6 +184,7 @@ export default function ProfileSummer2027({ profile, stats, badges = [], friends
         <JumpCards/><BadgeShelf badges={badges}/></aside>
     </div>
     <ProfileClub profile={profile} loading={loading} stravaConnected={stravaConnected} stravaConnecting={stravaConnecting} stravaError={stravaError} onConnectStrava={onConnectStrava} observations={observations} pilot={pilot.state}/>
+    {authId&&<PRUsagePreference/>}
     {referral&&<div className="pr-summer27-referral">{referral}</div>}
   </div>
 }
