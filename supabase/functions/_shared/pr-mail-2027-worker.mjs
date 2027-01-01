@@ -4,7 +4,9 @@ export function receiptMessage(source,job){
  if(!source||source.status!=='ok'||source.profile_id!==job.profile_id||!safeEmail(source.email)||source.verified!==true)return null;
  const d=source.payment,p=job.source;
  if(!receiptEligible(d)||d.periodo!==job.period||d.payment_id!==p.payment_id||
- d.modalidad_2027!==p.modalidad_2027||Number(d.monto)!==Number(p.monto)||d.fecha_pago!==p.fecha_pago)return null;
+ d.modalidad_2027!==p.modalidad_2027||Number(d.monto)!==Number(p.monto)||d.fecha_pago!==p.fecha_pago||
+ (d.family_payment_id??null)!==(p.family_payment_id??null)||
+ (d.family_payment_id!=null&&Number(d.family_base_amount)!==Number(p.family_base_amount)))return null;
  return {to:source.email,...renderReceipt({...d,nombre:source.nombre,club_active:source.club_active===true,chips_delivered:source.chips_delivered===true})};
 }
 export async function processReceipt(job,io){
