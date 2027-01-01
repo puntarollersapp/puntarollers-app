@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { accessWelcomeLink } from '../lib/accessWelcomeWhatsApp'
 
 const statusStyles = {
   pendiente: 'border-amber-300/20 bg-amber-300/10 text-amber-200',
@@ -23,6 +24,9 @@ export default function AdminAccessRequests() {
   const [working, setWorking] = useState('')
   const [error, setError] = useState('')
   const [filter, setFilter] = useState('todos')
+  const [verifiedAccess,setVerifiedAccess] = useState({})
+  const [lastActivated,setLastActivated] = useState(null)
+  const [accessCheckError,setAccessCheckError] = useState(false)
 
   const invoke = useCallback(async (body) => {
     const { data, error: invokeError } = await supabase.functions.invoke('pr-access-admin', { body })
@@ -33,9 +37,21 @@ export default function AdminAccessRequests() {
   const load = useCallback(async () => {
     setLoading(true)
     setError('')
+    setVerifiedAccess({})
+    setAccessCheckError(false)
     try {
       const result = await invoke({ action: 'list' })
-      setRows(result?.requests || [])
+      const requests=result?.requests || []
+      setRows(requests)
+      const ids=[...new Set(requests.filter(row=>row.estado==='activo'&&row.profile_id).map(row=>row.profile_id))]
+      let verified={}
+      if(ids.length){
+        const {data,error:checkError}=await supabase.from('profiles').select('id,telefono').in('id',ids).eq('role','alumno').eq('estado','Activo').eq('acceso_habilitado',true).not('auth_user_id','is',null).or('es_solo_personalizadas.is.null,es_solo_personalizadas.eq.false')
+        if(checkError)setAccessCheckError(true)
+        else verified=Object.fromEntries((data||[]).map(p=>[p.id,p]))
+      }
+      setVerifiedAccess(verified)
+      return {requests,verified}
     } catch (e) {
       setError(e.message)
     } finally {
@@ -57,9 +73,15 @@ export default function AdminAccessRequests() {
   async function runAction(id, action) {
     setWorking(`${action}:${id}`)
     setError('')
+    setLastActivated(null)
     try {
       await invoke({ action, id })
-      await load()
+      const refreshed=await load()
+      if(action==='activate'){
+        const active=refreshed?.requests.find(row=>row.id===id&&row.estado==='activo'&&refreshed.verified[row.profile_id])
+        if(active)setLastActivated(active.id)
+        else setError('Actualizá la lista para confirmar que el acceso quedó habilitado antes de avisar.')
+      }
     } catch (e) {
       setError(e.message)
     } finally {
@@ -67,6 +89,8 @@ export default function AdminAccessRequests() {
     }
   }
 
+  const justActivated=rows.find(row=>row.id===lastActivated&&row.estado==='activo'&&verifiedAccess[row.profile_id])
+  const welcomeLink=row=>row.estado==='activo'&&verifiedAccess[row.profile_id]?accessWelcomeLink(verifiedAccess[row.profile_id].telefono,row.nombre_completo):''
   return (
     <main className="min-h-screen bg-[#09090a] text-white">
       <div className="mx-auto max-w-5xl px-4 pb-16 pt-5 sm:px-6">
@@ -90,6 +114,12 @@ export default function AdminAccessRequests() {
           ].map(([value,label]) => <button key={value} onClick={() => setFilter(value)} className={`whitespace-nowrap rounded-full border px-4 py-2 text-xs font-black ${filter === value ? 'border-white bg-white text-black' : 'border-white/10 bg-white/[.03] text-white/50'}`}>{label}</button>)}
         </div>
 
+        {justActivated&&<section className="mt-5 rounded-3xl border border-emerald-300/30 bg-emerald-300/10 p-4" role="status">
+          <p className="text-xs font-black uppercase tracking-wider text-emerald-200">✓ Acceso habilitado</p><p className="mt-1 text-lg font-black">{justActivated.nombre_completo}</p>
+          {welcomeLink(justActivated)?<a href={welcomeLink(justActivated)} target="_blank" rel="noopener noreferrer" className="mt-3 block rounded-2xl bg-[#25D366] px-4 py-3 text-center text-sm font-black text-black">Avisar por WhatsApp ↗</a>:<p className="mt-2 text-xs text-amber-200">No hay un número móvil válido en su perfil. Revisalo antes de enviar el aviso.</p>}
+          <p className="mt-2 text-xs leading-5 text-white/75">El mensaje se prepara automáticamente. Vos lo revisás y lo enviás desde WhatsApp.</p>
+        </section>}
+        {accessCheckError&&<p className="mt-4 text-xs text-amber-200">No pudimos verificar los accesos activos. Actualizá la lista antes de avisar por WhatsApp.</p>}
         {error && <div className="mt-5 rounded-2xl border border-red-400/20 bg-red-500/10 p-4 text-sm font-bold text-red-200">{error}</div>}
 
         <div className="mt-6 space-y-4">
@@ -113,6 +143,7 @@ export default function AdminAccessRequests() {
                     {row.estado === 'pendiente' && <button onClick={() => runAction(row.id, 'import')} disabled={Boolean(working)} className="rounded-2xl bg-white px-4 py-3 text-sm font-black text-black disabled:opacity-40">{importing ? 'Creando…' : 'Importar y crear perfil'}</button>}
                     {row.estado === 'pendiente' && !row.profile_id && <button onClick={() => discardRequest(row)} disabled={Boolean(working)} className="rounded-2xl border border-red-400/30 bg-red-400/5 px-4 py-3 text-sm font-bold text-red-200 disabled:opacity-40">{discarding ? 'Descartando…' : 'Descartar solicitud'}</button>}
                     {row.estado === 'perfil_creado' && <button onClick={() => runAction(row.id, 'activate')} disabled={Boolean(working)} className="rounded-2xl bg-emerald-400 px-4 py-3 text-sm font-black text-black disabled:opacity-40">{activating ? 'Habilitando…' : '✓ Habilitar acceso'}</button>}
+                    {row.estado==='activo'&&verifiedAccess[row.profile_id]&&<>{welcomeLink(row)?<a href={welcomeLink(row)} target="_blank" rel="noopener noreferrer" className="rounded-2xl border border-emerald-300/30 bg-emerald-300/10 px-4 py-3 text-center text-sm font-black text-emerald-200">Avisar por WhatsApp ↗</a>:<p className="text-center text-xs text-amber-200">Teléfono sin validar</p>}</>}
                     {row.profile_id && <div className="rounded-2xl border border-white/8 bg-black/25 px-4 py-3 text-center text-xs font-bold text-white/40">Perfil: {row.profile_id.slice(0, 18)}…</div>}
                   </div>
                 </div>
