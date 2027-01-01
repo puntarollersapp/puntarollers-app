@@ -33,3 +33,33 @@ export function accessWelcomeLink(phone,name) {
  const recipient=whatsappAccessNumber(phone)
  return recipient?'https://wa.me/'+recipient+'?text='+encodeURIComponent(accessWelcomeMessage(name)):''
 }
+
+export function whatsappBusinessLink(phone,message,android=true) {
+ const recipient=whatsappAccessNumber(phone)
+ if(!recipient||!message)return ''
+ const query='phone='+recipient+'&text='+encodeURIComponent(message)
+ // Android Chrome: open the Business package directly without an HTTP fallback.
+ // A manual copy option remains available if the app is not installed.
+ return android?'intent://send?'+query+'#Intent;scheme=whatsapp;package=com.whatsapp.w4b;end':'whatsapp://send?'+query
+}
+export function accessWelcomeBusinessLink(phone,name,android=true) {
+ return whatsappBusinessLink(phone,accessWelcomeMessage(name),android)
+}
+export function couponWelcomeMessage({name,guardian,active,link}) {
+ if(!/^https:\/\/www\.puntarollers\.com\/cuponeras#activar=[a-f0-9]{64}$/i.test(link||''))return ''
+ const first=String(guardian||name||'').trim().split(/\s+/)[0]
+ return [
+  first?'¡Hola, '+first+'! 🛼💚':'¡Hola! 🛼💚',
+  '',
+  active?'¡La cuponera digital PR FLEX de '+name+' ya está activa!':'Te compartimos el acceso privado a la cuponera PR FLEX de '+name+'.',
+  '',
+  'Abrí este enlace desde el celular donde vas a usar la cuponera:',
+  link,
+  '',
+  'El enlace privado es válido por 48 horas y se puede utilizar una sola vez. No lo reenvíes.',
+  'Después podés ingresar a la cuponera desde https://www.puntarollers.com/cuponeras con el teléfono registrado. Mostrá el QR desde tu celular al llegar a clase para registrar la asistencia.',
+  '',
+  '¡Nos vemos sobre ruedas!',
+  'Equipo Punta Rollers'
+ ].join('\n')
+}
