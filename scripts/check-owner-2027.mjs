@@ -18,14 +18,15 @@ test('canonical owner still requires verified server response, failures fall bac
   for(const response of [{ok:false,status:403},{ok:false,status:503},{ok:true,json:async()=>({allowed:false})}]) assert.equal(isOwner2027Layout(await confirmPrGoLaunchOwner({...ctx,request:async()=>response}),query()),false)
   assert.equal(isOwner2027Layout(await confirmPrGoLaunchOwner({...ctx,request:async()=>({ok:true,json:async()=>({allowed:true})})}),query()),true)
 })
-test('three routes share the visual selector and no visible simulated posts or km remain',()=>{
+test('routes respect verified edition, ranking cannot return to classic, no simulated posts or km',()=>{
   const feed = read('src/pages/Activity.jsx'), profile=read('src/pages/Profile2026.jsx'), ranking=read('src/pages/PublicWeeklyRanking.jsx')
   assert.match(feed,/summerOwner = usePrGoLaunchOwner\(user, true\)/)
   assert.match(feed,/summerView = isOwner2027Layout\(edition.status==='allowed', summerParams\)/)
   assert.match(profile,/summerOwner=useEdition2027\(\).status==='allowed'/)
   assert.match(profile,/summerView=isOwner2027Layout\(summerOwner,new URLSearchParams\(location.search\)\)/)
-  assert.match(ranking,/showPreviewButton = useEdition2027\(\).status==='allowed'/)
-  assert.match(ranking,/showingPreview = isOwner2027Layout\(showPreviewButton,params\)/)
+  assert.match(ranking,/showingPreview = useEdition2027\(\).status==='allowed'/)
+  assert.doesNotMatch(ranking,/Ver ranking anterior|toggleVuelta|isOwner2027Layout/)
+  assert.match(ranking,/next\.delete\('vista'\)/)
   assert.doesNotMatch(read('src/components/RollerFeedSummer2027.jsx'),/DemoSignals|DemoPosts|Claudinio conquistó/)
   assert.doesNotMatch(read('src/components/profile/ProfileSummer2027.jsx'),/setExample|PRUEBA · SIN PUBLICAR/)
   assert.match(read('src/components/profile/ProfileSummer2027.jsx'),/<SocialProfileGallery compact\/>/)
