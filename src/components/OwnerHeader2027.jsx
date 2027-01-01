@@ -3,6 +3,8 @@ import {Link,useLocation,useNavigate} from 'react-router-dom'
 import {useEdition2027} from '../lib/prGoLaunchOwner'
 import {prBackHistory,prBackFallback,hasStandaloneOwnerBar} from '../lib/pr27Back'
 import {PR_MASCOT} from '../lib/prMascotBrand'
+import { RClipsFloatingEntry } from './RollerClipsPreview'
+import { isRollerClipsPhone } from '../lib/rollerClipsDevice'
 import workshopPhoto from '../assets/workshop/wheel-service-cover.webp'
 import './owner-header-2027.css'
 
@@ -65,5 +67,5 @@ function StandaloneBar(){
 // Standalone PR pages do not get a second AppLayout or any access changes.
 export function OwnerStandaloneNavigation(){
  const {status}=useEdition2027(),{pathname,search}=useLocation()
- return status==='allowed'&&new URLSearchParams(search).get('vista')!=='clasica'&&hasStandaloneOwnerBar(pathname)?<StandaloneBar/>:null
+ return status==='allowed'&&new URLSearchParams(search).get('vista')!=='clasica'&&hasStandaloneOwnerBar(pathname)?<><StandaloneBar/>{isRollerClipsPhone()&&pathname!=='/app/qr-id'&&!pathname.startsWith('/admin')&&pathname!=='/tesoreria'&&<RClipsFloatingEntry profile/>}</>:null
 }

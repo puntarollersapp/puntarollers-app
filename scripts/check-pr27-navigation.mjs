@@ -99,3 +99,14 @@ test('RClips 2027 quick actions move the banner to the drawer, preserve the uplo
  assert.match(gallery,/setLimit\(n=>n\+9\)/)
  assert.match(gallery,/setLimit\(3\)/)
 })
+
+
+test('RClips floating shortcut is shared across member pages and omitted from Mi QR',()=>{
+ const shell=read('src/layouts/AppLayout.jsx'),header=read('src/components/OwnerHeader2027.jsx'),feed=read('src/components/RollerFeedSummer2027.jsx'),profile=read('src/components/profile/ProfileSummer2027.jsx'),clips=read('src/components/RollerClipsPreview.jsx')
+ assert.match(shell,/checkingAccess\?<div/);assert.match(shell,/accessBlocked\?<AccessBlocked/)
+ assert.match(shell,/summer2027&&!desktop&&!transitionStudent&&!drawerOpen&&isRollerClipsPhone\(\)&&location\.pathname!=='\/app\/qr-id'&&!hasStandaloneOwnerBar\(location\.pathname\)/)
+ assert.match(shell,/RClipsFloatingEntry profile=\{location\.pathname!=='\/app\/actividad'\}/)
+ assert.match(header,/status==='allowed'.*hasStandaloneOwnerBar\(pathname\).*isRollerClipsPhone\(\)&&pathname!=='\/app\/qr-id'/)
+ assert.doesNotMatch(feed,/<RClipsFloatingEntry/);assert.doesNotMatch(profile,/<RClipsFloatingEntry/)
+ assert.match(clips,/if\(profile\)return <Link.*rclips=1/);assert.match(clips,/if\(params.has\('clips'\)\|\|params.has\('rclips'\)\)return null/)
+})
