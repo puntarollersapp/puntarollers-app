@@ -16,7 +16,7 @@ test('own distance and calories exclude unreported calories rather than inventin
 })
 test('new La Vuelta renders shared monthly ranking plus own personal history, not classic rankings',()=>{
  const p=readFileSync('src/pages/PublicWeeklyRanking.jsx','utf8'),v=readFileSync('src/features/la-vuelta/VueltaRewardLine.jsx','utf8'),s=readFileSync('src/features/la-vuelta/RankingExperience.jsx','utf8')
- assert.match(p,/showingPreview = isOwner2027Layout\(showPreviewButton,params\)/);assert.match(p,/if\(showingPreview\|\|topRankingClosed\)\{setLoading\(false\);return\}/)
+ assert.match(p,/showingPreview = useEdition2027\(\)\.status==='allowed'/);assert.doesNotMatch(p,/Ver ranking anterior|toggleVuelta|isOwner2027Layout/);assert.match(p,/next\.delete\('vista'\)/);assert.match(p,/if\(showingPreview\|\|topRankingClosed\)\{setLoading\(false\);return\}/)
  assert.match(p,/participants=\{vueltaRows\}/);assert.match(p,/if\(!showingPreview\|\|!user\?\.authUserId\)/);assert.match(p,/select\('id,nombre,apellido,foto'\)/);assert.match(p,/profileMap\.has\(String\(r\.alumno_id\)\)/);const view=readFileSync('src/features/la-vuelta/LaVueltaPreview.jsx','utf8');assert.match(view,/<JourneyMap/);assert.match(view,/<VueltaRewardLine/);assert.match(view,/<VueltaCommunity/);assert.match(view,/<PersonalDistance viewer=\{viewer\} profileId=\{profileId\}/);assert.match(view,/showHistory && <VueltaHistory/);assert.match(s,/\.eq\('alumno_id',profileId\)/)
  assert.match(s,/Recorrido gráfico simbólico, no representa calles ni ubicaciones GPS/)
  assert.match(v,/Metas Punta Rollers en Calle/);assert.match(v,/No otorgan premios/);assert.doesNotMatch(v,/Ruta de premios|Revelar hito/)
