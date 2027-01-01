@@ -22,7 +22,8 @@ create function pr_welcome_private.student_eligible(p_id text) returns boolean l
  select exists(
   select 1 from public.profiles p where p.id=p_id and p.role='alumno'
    and p.acceso_habilitado is true and p.estado='Activo' and p.auth_user_id is not null
-   and p.es_solo_personalizadas is not true
+   and p.es_solo_personalizadas is not true and p.es_tesoreria is not true and p.es_profesor is not true
+   and left(p.id,9)<>'personal_'
    and not exists(select 1 from public.pr_kids_children k where k.treasury_profile_id=p.id)
  )
 $$;
@@ -62,8 +63,9 @@ begin
  end if;
  return coalesce((select jsonb_agg(jsonb_build_object(
   'kind',n.kind,'entity',n.entity,'name',n.name,'guardian',n.guardian,'phone',n.phone,
-  'activated_at',n.activated_at,'sent',coalesce(d.sent,false),'sent_at',d.sent_at
- ) order by coalesce(d.sent,false),n.activated_at desc,n.entity)
+  'activated_at',n.activated_at,'sent',coalesce(d.sent and d.sent_at>=n.activated_at,false),
+  'sent_at',case when d.sent and d.sent_at>=n.activated_at then d.sent_at else null end
+ ) order by coalesce(d.sent and d.sent_at>=n.activated_at,false),n.activated_at desc,n.entity)
  from pr_welcome_private.eligible_notices() n
  left join pr_welcome_private.delivery d on d.kind=n.kind and d.entity=n.entity),'[]'::jsonb);
 end $$;
@@ -81,7 +83,7 @@ begin
  insert into pr_welcome_private.delivery(kind,entity,sent,sent_at,updated_at,updated_by)
  values(p_kind,p_entity,p_sent,case when p_sent then now() else null end,now(),auth.uid())
  on conflict(kind,entity) do update set sent=excluded.sent,
- sent_at=case when excluded.sent and pr_welcome_private.delivery.sent then pr_welcome_private.delivery.sent_at else excluded.sent_at end,
+ sent_at=excluded.sent_at,
  updated_at=now(),updated_by=auth.uid();
  return jsonb_build_object('ok',true,'sent',p_sent);
 end $$;
@@ -96,7 +98,7 @@ begin
  end if;
  if not pr_welcome_private.student_eligible(p_profile_id) then raise exception 'Perfil no elegible';end if;
  insert into pr_welcome_private.manual_students(profile_id,recorded_by)
- values(p_profile_id,auth.uid()) on conflict(profile_id) do nothing;
+ values(p_profile_id,auth.uid()) on conflict(profile_id) do update set activated_at=now(), recorded_by=auth.uid();
  return true;
 end $$;
 revoke all on function public.pr_welcome_notice_inbox(),public.pr_welcome_notice_mark(text,text,boolean),public.pr_welcome_notice_enqueue_student(text) from public,anon,authenticated;

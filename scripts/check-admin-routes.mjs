@@ -80,3 +80,7 @@ assert.ok(noticeSql.includes("auth.uid() is null or coalesce(public.pr_finance_r
 assert.match(noticeSql,/grant execute on function public\.pr_welcome_notice_inbox\(\),public\.pr_welcome_notice_mark\(text,text,boolean\),public\.pr_welcome_notice_enqueue_student\(text\) to authenticated/i)
 assert.doesNotMatch(noticeSql,/recovery_hash|session_hash|issue_recovery|pr_mensualidades|pr_tesoreria_movimientos/)
 console.log('Welcome inbox: director-only, verified recipients, explicit confirmation/undo, ephemeral private coupon link.')
+assert.ok(noticeSql.includes("d.sent_at>=n.activated_at"))
+assert.ok(noticeSql.includes("p.es_profesor is not true"))
+assert.ok(noticeSql.includes("p.es_tesoreria is not true"))
+assert.ok(noticeSql.includes("on conflict(profile_id) do update set activated_at=now()"))
