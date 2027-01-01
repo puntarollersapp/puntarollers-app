@@ -17,14 +17,14 @@ export function accessWelcomeMessage(name) {
  return [
   greeting,
   '',
-  '¡Tu usuario de Punta Rollers ya está habilitado!',
+  '¡Bienvenido/a a Punta Rollers! Tu usuario ya quedó habilitado. Estamos felices de que seas parte de esta comunidad 🛼',
   '',
-  'Ingresá a nuestra plataforma con tu documento y el PIN que elegiste al registrarte:',
+  'Para ingresar, usá tu documento y el PIN que elegiste al registrarte. Escribí el documento sin puntos ni guiones:',
   'https://www.puntarollers.com/login',
   '',
-  'Desde tu perfil vas a poder consultar tus horarios, elegir tu membresía, acceder a tus beneficios y enterarte de todas las novedades de PR 2027.',
+  'Si asistís a las clases grupales de adultos, desde tu perfil podés elegir tu membresía y solicitar los turnos que preferís. Tesorería acreditará la mensualidad al confirmar el pago. Recordá que podés abonar hasta el día 10 de cada mes.',
   '',
-  'Si necesitás ayuda para ingresar, escribinos por acá.',
+  'También vas a encontrar tus beneficios y todas las novedades de PR 2027. Si necesitás ayuda para ingresar, escribinos por acá; estamos para acompañarte.',
   '¡Nos vemos sobre ruedas!',
   'Equipo Punta Rollers'
  ].join('\n')
@@ -51,13 +51,14 @@ export function couponWelcomeMessage({name,guardian,active,link}) {
  return [
   first?'¡Hola, '+first+'! 🛼💚':'¡Hola! 🛼💚',
   '',
-  active?'¡La cuponera digital PR FLEX de '+name+' ya está activa!':'Te compartimos el acceso privado a la cuponera PR FLEX de '+name+'.',
+  active?'¡Tenemos una buena noticia! La cuponera digital PR FLEX de '+name+' ya está activa. ¡Nos alegra que se sume a Punta Rollers!':'Te compartimos el acceso privado a la cuponera PR FLEX de '+name+'.',
   '',
   'Abrí este enlace desde el celular donde vas a usar la cuponera:',
   link,
   '',
   'El enlace privado es válido por 48 horas y se puede utilizar una sola vez. No lo reenvíes.',
-  'Después podés ingresar a la cuponera desde https://www.puntarollers.com/cuponeras con el teléfono registrado. Mostrá el QR desde tu celular al llegar a clase para registrar la asistencia.',
+  'Después podés ingresar a la cuponera desde https://www.puntarollers.com/cuponeras con el teléfono registrado. Allí vas a ver las clases restantes y la fecha de vencimiento.' ,
+  'Al llegar a cada clase, mostrá el QR fijo de la cuponera desde tu celular: el profesor registrará la asistencia, aparecerá un sello digital y se descontará una clase.',
   '',
   '¡Nos vemos sobre ruedas!',
   'Equipo Punta Rollers'

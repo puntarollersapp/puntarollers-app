@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { accessWelcomeLink, accessWelcomeBusinessLink } from '../lib/accessWelcomeWhatsApp'
+import WelcomeNoticeInbox from '../components/admin/WelcomeNoticeInbox'
 
 const statusStyles = {
   pendiente: 'border-amber-300/20 bg-amber-300/10 text-amber-200',
@@ -26,6 +26,7 @@ export default function AdminAccessRequests() {
   const [filter, setFilter] = useState('todos')
   const [verifiedAccess,setVerifiedAccess] = useState({})
   const [lastActivated,setLastActivated] = useState(null)
+  const [inboxVersion,setInboxVersion] = useState(0)
   const [accessCheckError,setAccessCheckError] = useState(false)
 
   const invoke = useCallback(async (body) => {
@@ -77,6 +78,7 @@ export default function AdminAccessRequests() {
     try {
       await invoke({ action, id })
       const refreshed=await load()
+      setInboxVersion(v=>v+1)
       if(action==='activate'){
         const active=refreshed?.requests.find(row=>row.id===id&&row.estado==='activo'&&refreshed.verified[row.profile_id])
         if(active)setLastActivated(active.id)
@@ -90,9 +92,6 @@ export default function AdminAccessRequests() {
   }
 
   const justActivated=rows.find(row=>row.id===lastActivated&&row.estado==='activo'&&verifiedAccess[row.profile_id])
-  const android=/Android/i.test(navigator.userAgent)
-  const businessLink=row=>row.estado==='activo'&&verifiedAccess[row.profile_id]?accessWelcomeBusinessLink(verifiedAccess[row.profile_id].telefono,row.nombre_completo,android):''
-  const welcomeLink=row=>row.estado==='activo'&&verifiedAccess[row.profile_id]?accessWelcomeLink(verifiedAccess[row.profile_id].telefono,row.nombre_completo):''
   return (
     <main className="min-h-screen bg-[#09090a] text-white">
       <div className="mx-auto max-w-5xl px-4 pb-16 pt-5 sm:px-6">
@@ -110,6 +109,7 @@ export default function AdminAccessRequests() {
           <div className="rounded-3xl border border-amber-300/20 bg-amber-300/10 px-5 py-4"><div className="text-xs font-black uppercase tracking-[.16em] text-amber-200/70">Por crear</div><div className="mt-1 text-3xl font-black text-amber-100">{pendingCount}</div></div>
         </div>
 
+        <div className="mt-6"><WelcomeNoticeInbox kind="student" refreshKey={inboxVersion}/></div>
         <div className="mt-7 flex gap-2 overflow-x-auto pb-1">
           {[
             ['todos','Todos'],['pendiente','Pendientes'],['perfil_creado','Perfil creado'],['activo','Activos']
@@ -118,9 +118,8 @@ export default function AdminAccessRequests() {
 
         {justActivated&&<section className="mt-5 rounded-3xl border border-emerald-300/30 bg-emerald-300/10 p-4" role="status">
           <p className="text-xs font-black uppercase tracking-wider text-emerald-200">✓ Acceso habilitado</p><p className="mt-1 text-lg font-black">{justActivated.nombre_completo}</p>
-          {welcomeLink(justActivated)?<a href={android?businessLink(justActivated):welcomeLink(justActivated)} rel="noopener noreferrer" className="mt-3 block rounded-2xl bg-[#25D366] px-4 py-3 text-center text-sm font-black text-black">{android?'Avisar por WhatsApp Business ↗':'Avisar por WhatsApp ↗'}</a>:<p className="mt-2 text-xs text-amber-200">No hay un número móvil válido en su perfil. Revisalo antes de enviar el aviso.</p>}
-          {android&&welcomeLink(justActivated)&&<a href={welcomeLink(justActivated)} target="_blank" rel="noopener noreferrer" className="mt-2 block text-center text-xs font-bold text-emerald-200 underline">WhatsApp alternativo</a>}
-          <p className="mt-2 text-xs leading-5 text-white/75">El mensaje se prepara automáticamente. Vos lo revisás y lo enviás desde WhatsApp.</p>
+          <a href="#pr-welcome-notice-inbox" className="mt-3 block rounded-2xl bg-[#25D366] px-4 py-3 text-center text-sm font-black text-black">Ir a Avisos de acceso ↑</a>
+          <p className="mt-2 text-xs leading-5 text-white/75">El aviso queda pendiente arriba hasta que confirmes el envío.</p>
         </section>}
         {accessCheckError&&<p className="mt-4 text-xs text-amber-200">No pudimos verificar los accesos activos. Actualizá la lista antes de avisar por WhatsApp.</p>}
         {error && <div className="mt-5 rounded-2xl border border-red-400/20 bg-red-500/10 p-4 text-sm font-bold text-red-200">{error}</div>}
@@ -146,7 +145,7 @@ export default function AdminAccessRequests() {
                     {row.estado === 'pendiente' && <button onClick={() => runAction(row.id, 'import')} disabled={Boolean(working)} className="rounded-2xl bg-white px-4 py-3 text-sm font-black text-black disabled:opacity-40">{importing ? 'Creando…' : 'Importar y crear perfil'}</button>}
                     {row.estado === 'pendiente' && !row.profile_id && <button onClick={() => discardRequest(row)} disabled={Boolean(working)} className="rounded-2xl border border-red-400/30 bg-red-400/5 px-4 py-3 text-sm font-bold text-red-200 disabled:opacity-40">{discarding ? 'Descartando…' : 'Descartar solicitud'}</button>}
                     {row.estado === 'perfil_creado' && <button onClick={() => runAction(row.id, 'activate')} disabled={Boolean(working)} className="rounded-2xl bg-emerald-400 px-4 py-3 text-sm font-black text-black disabled:opacity-40">{activating ? 'Habilitando…' : '✓ Habilitar acceso'}</button>}
-                    {row.estado==='activo'&&verifiedAccess[row.profile_id]&&<>{welcomeLink(row)?<a href={android?businessLink(row):welcomeLink(row)} rel="noopener noreferrer" className="rounded-2xl border border-emerald-300/30 bg-emerald-300/10 px-4 py-3 text-center text-sm font-black text-emerald-200">{android?'WhatsApp Business ↗':'Avisar por WhatsApp ↗'}</a>:<p className="text-center text-xs text-amber-200">Teléfono sin validar</p>}{android&&welcomeLink(row)&&<a href={welcomeLink(row)} target="_blank" rel="noopener noreferrer" className="text-center text-xs font-bold text-emerald-200 underline">WhatsApp alternativo</a>}</>}
+                    {row.estado==='activo'&&verifiedAccess[row.profile_id]&&<a href="#pr-welcome-notice-inbox" className="rounded-xl border border-emerald-300/25 px-3 py-3 text-center text-xs font-bold text-emerald-200">Ver avisos de acceso ↑</a>}
                     {row.profile_id && <div className="rounded-2xl border border-white/8 bg-black/25 px-4 py-3 text-center text-xs font-bold text-white/40">Perfil: {row.profile_id.slice(0, 18)}…</div>}
                   </div>
                 </div>
