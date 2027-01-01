@@ -53,3 +53,11 @@ test('ranking route and badges use pre-rendered art and avoid complex composited
   assert.equal(buf.toString('ascii',8,12),'WEBP')
  }
 })
+
+test('monthly community targets are 400, 800 and 1200 km and final level also needs 25 contributors',()=>{
+ const preview=readFileSync('src/features/la-vuelta/LaVueltaPreview.jsx','utf8'), rewards=readFileSync('src/features/la-vuelta/VueltaRewardLine.jsx','utf8')
+ assert.match(preview,/const GOAL = 1200/);assert.match(preview,/const COMMUNITY_GOAL = 25/);assert.match(preview,/const MILESTONES = \[400, 800, GOAL\]/)
+ assert.match(preview,/<JourneyMap roster=\{roster\} km=\{km\} goal=\{GOAL\} countGoal=\{COMMUNITY_GOAL\}/)
+ assert.match(preview,/<VueltaRewardLine km=\{km\} milestones=\{MILESTONES\} people=\{roster.length\} countGoal=\{COMMUNITY_GOAL\}/)
+ assert.match(rewards,/open:km>=m&&\(i!==2\|\|people>=countGoal\)/);assert.match(rewards,/No otorgan premios/)
+})
