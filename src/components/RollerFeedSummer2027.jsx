@@ -191,8 +191,8 @@ export default function RollerFeedSummer2027({analyticsTrackStatus,socialEnabled
   <FeedProgress feed={feed}/>
   <div className="rf27-private"><span>TEMPORADA 2027</span><Link to="/app/actividad?vista=clasica">Versión anterior ↗</Link></div>
   <header className="rf27-hero"><div className="rf27-notify"><RollerFeedNotifications centerHref={(membershipOwnerPreview||membershipReleased)?'/app/perfil#pr-avisos':undefined}/></div><FeedArtwork/><div className="rf27-hero-copy"><span className="rf27-eyebrow rf27-heart"><span aria-hidden="true">♥</span> El corazón de Punta Rollers</span><h1 className="font-display">Roller<em>Feed.</em></h1><div className="rf27-hero-wave"><Pulse/></div><p>La pista sigue acá.</p></div><div className="rf27-edition" aria-hidden="true">PUNTA ROLLERS <span> / </span> EST. 2016</div></header>
-  <RollerFeedOnline summer/>
   {analyticsTrackStatus&&<p role="status" className="rounded-xl border border-cyan-300/25 bg-cyan-300/10 p-3 text-sm text-cyan-100">{analyticsTrackStatus==='found'?'PR Analytics · La rodada seleccionada aparece primero.':analyticsTrackStatus==='loading'?'Buscando la rodada compartida…':'Esta rodada ya no se encuentra entre las publicaciones disponibles.'}</p>}
+  <RollerFeedOnline summer/>
   <TrackRail entries={tracks} renderTrack={renderTrack}/>
   {clipsOnPhone&&officialClips&&<RollerClipsPreview/>}
   {clipsOnPhone&&<RollerClipsPreview shared official={officialClips}/>}
