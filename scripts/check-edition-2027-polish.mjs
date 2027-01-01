@@ -27,3 +27,14 @@ test('quick publish opens actual existing composer and consumes intent without p
  assert.match(feed,/next\.delete\('publicar'\)/)
  assert.match(feed,/<LegacyCreate/)
 })
+
+test('accessory modal uses native top layer and persistent equipment actions',()=>{
+ const p=read('src/components/ProfileAccessories.jsx')
+ assert.match(p,/dialog\.showModal\(\)/);assert.match(p,/<dialog ref=\{accessoryDialog\}/)
+ assert.match(p,/maxHeight:'calc\(100dvh - max\(12px, env\(safe-area-inset-top\)\)/)
+ assert.match(p,/min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y/)
+ assert.match(p,/grid grid-cols-3 gap-2 sm:grid-cols-4/)
+ assert.match(p,/shrink-0 border-t border-white\/10 bg-\[#101015\] px-4 py-3" aria-label="Acciones del accesorio"/)
+ assert.match(p,/disabled=\{busy\|\|!visibleOwned.includes\(chosen\)\}/)
+ assert.match(p,/if\(busy\|\|!visibleOwned.includes\(code\)&&code!==null\)return/)
+})
