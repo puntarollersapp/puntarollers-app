@@ -13,10 +13,21 @@ const num=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0
 const count=v=>num(v)&&Number.isInteger(v)
 const icon='https://www.puntarollers.com/pr-app-icons-2027/icon-192.png'
 const origin='https://www.puntarollers.com'
+function familyDiscount(d){
+ const marked=d?.family_payment_id!=null||d?.family_base_amount!=null
+ if(!marked)return null
+ const base=Number(d.family_base_amount),amount=Number(d.monto)
+ if(typeof d.family_payment_id!=='string'||!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(d.family_payment_id)
+  ||!Number.isFinite(base)||base<=0||base>1000000||amount<=0||amount>base
+  ||(d.modalidad_2027==='libre'&&base!==2000)||(d.modalidad_2027==='vip'&&base!==2200))return false
+ return {base,discount:Math.round((base-amount)*100)/100}
+}
 export function receiptEligible(d){
+ const family=familyDiscount(d)
+ const priceOk=family!==false&&(family!==null||d?.modalidad_2027==='standard'||Number(d?.monto)===(d?.modalidad_2027==='libre'?2000:2200))
  return d?.estado==='pagado'&&validPeriod(d.periodo)&&Object.hasOwn(plans,d.modalidad_2027)&&
  num(Number(d.monto))&&Number(d.monto)>0&&Number(d.monto)<=1000000&&
- (d.modalidad_2027==='standard'||Number(d.monto)===(d.modalidad_2027==='libre'?2000:2200))&&
+ priceOk&&
  /^\d{4}-\d{2}-\d{2}$/.test(d.fecha_pago)&&!Number.isNaN(Date.parse(d.fecha_pago+'T12:00:00Z'))
 }
 function wrap({tag,title,intro,inner,foot,link,cta,preview=false,subjectSuffix='',plain}){
@@ -35,8 +46,9 @@ export function renderReceipt(d){
  const benefits=[['Entrená con '+plan,classes],['PR Tracking',chips]]
  if(d.club_active===true)benefits.push(['Tarjeta PR Club 2027',club])
  const amount=currency(Number(d.monto)),period=periodLabel(d.periodo),paid=dateLabel(d.fecha_pago)
- const inner='<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid '+accent+';border-radius:16px;background:#242c21"><tr><td style="padding:18px 17px"><p style="font-size:10px;letter-spacing:2px;color:'+accent+';font-weight:bold;margin:0 0 8px">MEMBRESÍA ACREDITADA · ✓</p><p style="font-size:30px;line-height:1.1;font-weight:bold;letter-spacing:-.7px;color:#f5f6f3;margin:0 0 12px">'+h(plan)+'</p><p style="font-size:34px;line-height:1;font-weight:bold;color:'+accent+';margin:0 0 6px">'+h(amount)+'</p><p style="font-size:11px;color:#abb6a5;letter-spacing:1px;margin:0 0 16px">IMPORTE REGISTRADO</p><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #46503e"><tr><td style="padding-top:12px;font-size:11px;color:#abb6a5;">PERÍODO<br><strong style="display:block;margin-top:5px;font-size:13px;color:#f5f6f3">'+h(period)+'</strong></td><td align="right" style="padding-top:12px;font-size:11px;color:#abb6a5">FECHA DE PAGO<br><strong style="display:block;margin-top:5px;font-size:13px;color:#f5f6f3">'+h(paid)+'</strong></td></tr></table></td></tr></table><p style="margin:25px 0 2px;color:#dfff00;letter-spacing:1.5px;font-size:11px;font-weight:bold">LO QUE INCLUYE TU MEMBRESÍA</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0">'+benefits.map(([k,v])=>benefit(k,v)).join('')+'</table>'
- return wrap({tag:'CONFIRMACIÓN DE TESORERÍA',title:'Mensualidad abonada',subjectSuffix:' · '+plan,intro:'¡Hola, '+(d.nombre||'roller')+'! Ya registramos tu mensualidad. Te esperamos sobre ruedas.',inner,plain:['Tu membresía: '+plan,'Importe registrado: '+amount,'Período: '+period,'Fecha de pago: '+paid,...benefits.map(([k,v])=>k+': '+v)],link:'/app/perfil#pr-membresia',cta:'Ver mi membresía',foot:'Este correo confirma el pago registrado; no solicita transferencias ni datos. Consultá tu cuenta para ver el estado actualizado.',preview:d.preview===true})
+ const family=familyDiscount(d),familyLabel=family?'Núcleo familiar · importe individual'+(family.discount>0?' · descuento '+currency(family.discount):''):''
+ const inner='<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="border:1px solid '+accent+';border-radius:16px;background:#242c21"><tr><td style="padding:18px 17px"><p style="font-size:10px;letter-spacing:2px;color:'+accent+';font-weight:bold;margin:0 0 8px">MEMBRESÍA ACREDITADA · ✓</p><p style="font-size:30px;line-height:1.1;font-weight:bold;letter-spacing:-.7px;color:#f5f6f3;margin:0 0 12px">'+h(plan)+'</p><p style="font-size:34px;line-height:1;font-weight:bold;color:'+accent+';margin:0 0 6px">'+h(amount)+'</p><p style="font-size:11px;color:#abb6a5;letter-spacing:1px;margin:0 0 16px">IMPORTE REGISTRADO</p>'+ (familyLabel?'<p style="font-size:12px;color:#dfff00;margin:0 0 14px">'+h(familyLabel)+'</p>':'') +'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #46503e"><tr><td style="padding-top:12px;font-size:11px;color:#abb6a5;">PERÍODO<br><strong style="display:block;margin-top:5px;font-size:13px;color:#f5f6f3">'+h(period)+'</strong></td><td align="right" style="padding-top:12px;font-size:11px;color:#abb6a5">FECHA DE PAGO<br><strong style="display:block;margin-top:5px;font-size:13px;color:#f5f6f3">'+h(paid)+'</strong></td></tr></table></td></tr></table><p style="margin:25px 0 2px;color:#dfff00;letter-spacing:1.5px;font-size:11px;font-weight:bold">LO QUE INCLUYE TU MEMBRESÍA</p><table role="presentation" width="100%" cellspacing="0" cellpadding="0">'+benefits.map(([k,v])=>benefit(k,v)).join('')+'</table>'
+ return wrap({tag:'CONFIRMACIÓN DE TESORERÍA',title:'Mensualidad abonada',subjectSuffix:' · '+plan,intro:'¡Hola, '+(d.nombre||'roller')+'! Ya registramos tu mensualidad. Te esperamos sobre ruedas.',inner,plain:['Tu membresía: '+plan,'Importe registrado: '+amount,'Período: '+period,'Fecha de pago: '+paid,...(familyLabel?[familyLabel]:[]),...benefits.map(([k,v])=>k+': '+v)],link:'/app/perfil#pr-membresia',cta:'Ver mi membresía',foot:'Este correo confirma el pago registrado; no solicita transferencias ni datos. Consultá tu cuenta para ver el estado actualizado.',preview:d.preview===true})
 }
 export function renderRecap(d){
  if(!validPeriod(d.period_start)||typeof d.cutoff_label!=='string'||!d.cutoff_label)throw Error('bad_recap')

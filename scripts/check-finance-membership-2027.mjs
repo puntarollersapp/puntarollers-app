@@ -38,3 +38,16 @@ test('2027 Treasury defaults to the student list and separates operator surfaces
  assert.match(s,/shown\.slice\(0,listLimit\)/)
  assert.match(s,/!isAdmin&&<OperationalSummary snapshot=\{privateTotals\}/)
 })
+
+test('family collection is explicitly linked, separate and only paid correction is direction',()=>{
+ const s=read('src/pages/PRTesoreria.jsx'),profile=read('src/components/profile/Membership2027.jsx'),family=read('src/components/admin/PaymentFamily2027.jsx')
+ assert.match(s,/membershipEnabled&&!isTreasuryOnly&&profile.account_linked/)
+ assert.match(s,/familyMode==='credit'.*<PaymentFamily2027/)
+ assert.match(s,/familyMode==='correct'&&isAdmin&&due\?\.id&&due\?\.family_payment_id/)
+ assert.match(s,/isAdmin&&alreadyPaid&&!familyPayment/)
+ assert.match(s,/onFamilyBusy=\{v=>\{writeLock.current=v\}\}/)
+ assert.match(profile,/due\?\.is_family===true/)
+ assert.match(family,/total===a1\+a2&&discount>0/)
+ assert.match(family,/data.count!==2/)
+ assert.match(family,/onWorkingChange\?\.\(true\)/)
+})

@@ -18,12 +18,14 @@ export default function Membership2027({due,paymentStatus}){
   </section>
  }
  const amount=Number(due?.monto),bonified=due?.estado==='bonificado'
+ const family=due?.is_family===true, familyBase=Number(due?.family_base_amount)
+ const familySaving=family&&Number.isFinite(familyBase)&&familyBase>amount&&Number.isFinite(amount)?familyBase-amount:0
  return <section id="pr-membresia" className={'pr27-membership pr27-membership--'+plan.id} aria-label={'Tu membresía '+plan.name}>
   <div className="pr27-membership-cap"><span>PR MEMBERSHIP <i/> TEMPORADA 2027</span><b><i className="pr27-membership-dot"/> ACTIVA</b></div>
   <div className="pr27-membership-credential">
    <div className="pr27-membership-orbit" aria-hidden="true"><i/><i/><i/><i/></div>
    <div className="pr27-membership-number" aria-hidden="true">{printTier[plan.id]}</div>
-   <div className="pr27-membership-face"><img src={icon} alt="" /><div><small>TU MEMBRESÍA ES</small><h2>{plan.name}</h2><p>{bonified&&amount<=0?'Bonificada':Number.isFinite(amount)&&amount>0?money(amount):'Cuota acreditada'}</p></div></div>
+   <div className="pr27-membership-face"><img src={icon} alt="" /><div><small>{family?'MEMBRESÍA FAMILIAR · TU PLAN':'TU MEMBRESÍA ES'}</small><h2>{plan.name}</h2><p>{bonified&&amount<=0?'Bonificada':Number.isFinite(amount)&&amount>0?money(amount):'Cuota acreditada'}</p>{family&&<p className="mt-1 text-xs font-black">{familySaving>0?'Descuento familiar aplicado · $ '+familySaving.toLocaleString('es-UY'):'Beneficio familiar acreditado'}</p>}</div></div>
    <div className="pr27-membership-idline"><span>PUNTA ROLLERS</span><span>{due?.estado==='acuerdo'?'ACUERDO VIGENTE':bonified?'BONIFICADA':'ACREDITADA'} · {due.periodo.slice(0,7).split('-').reverse().join('/')}</span></div>
   </div>
   <p className="pr27-membership-benefits-title"><span>✓</span> TUS BENEFICIOS ACTIVOS</p>
