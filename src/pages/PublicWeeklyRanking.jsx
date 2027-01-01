@@ -1,7 +1,7 @@
 import { useTopRankingClosed } from '../lib/useTopRankingClosed.js'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { useEdition2027 } from '../lib/prGoLaunchOwner'
+import { useEdition2027, usePrGoOwnerEdition } from '../lib/prGoLaunchOwner'
 import { isOwner2027Layout } from '../lib/owner2027.js'
 import PublicLayout from '../layouts/PublicLayout'
 import AppLayout from '../layouts/AppLayout'
@@ -330,6 +330,7 @@ export default function PublicWeeklyRanking() {
   const ranges = useMemo(() => dateRanges(), [rangeDay])
   const [params, setParams] = useSearchParams()
   const showPreviewButton = useEdition2027().status==='allowed'
+  const verifiedDirector = usePrGoOwnerEdition().status==='allowed'
   const showingPreview = isOwner2027Layout(showPreviewButton,params)
   function toggleVuelta(open) {
     const next = new URLSearchParams(params)
@@ -342,6 +343,8 @@ export default function PublicWeeklyRanking() {
   const [period, setPeriod] = useState(initialPeriod)
   const [loading, setLoading] = useState(true)
   const [rankingRows, setRankingRows] = useState({ week: [], month: [], previousMonth: [] })
+  const [vueltaRows,setVueltaRows]=useState([])
+  const [vueltaReady,setVueltaReady]=useState(false)
   const [unlockRanking, setUnlockRanking] = useState([])
   const [profiles, setProfiles] = useState(new Map())
   const [message, setMessage] = useState('')
@@ -357,7 +360,38 @@ export default function PublicWeeklyRanking() {
     setParams(previous=>{const changed=new URLSearchParams(previous);changed.set('period',next);return changed})
   }
 
-  // The new edition retains only the signed-in member's own activity. Shared Strava rankings remain held.
+  // La Vuelta uses only the approved shared monthly feed. It must not depend on
+  // December prize campaigns, PR GO pilot data, or the classic podium queries.
+  useEffect(() => {
+    if(!showingPreview||!user?.authUserId){setVueltaReady(false);setVueltaRows([]);return}
+    let active=true
+    async function loadPreview({silent=false}={}){
+      if(!silent)setVueltaReady(false)
+      try{
+        const [profileResult,rankingResult]=await Promise.all([
+          supabase.from('profiles_public').select('id,nombre,apellido,foto').limit(500),
+          supabase.rpc('pr_get_inline_ranking',{p_start_date:ranges.month.start,p_end_date:ranges.month.end})
+        ])
+        if(!active)return
+        if(profileResult.error||rankingResult.error)throw (profileResult.error||rankingResult.error)
+        const profileMap=buildProfileMap(profileResult.data||[])
+        const rows=(rankingResult.data||[]).filter(r=>r.alumno_id&&profileMap.has(String(r.alumno_id))&&Number.isFinite(Number(r.km))&&Number(r.km)>0).map(row=>{
+          const alumnoId=String(row.alumno_id),profile=profileMap.get(alumnoId)||{}
+          return {alumnoId,km:Number(row.km),sessions:Number(row.sessions)||0,name:profileName(profile),photo:profilePhoto(profile)}
+        })
+        setProfiles(profileMap);setVueltaRows(rows);setVueltaReady(true)
+      }catch{if(active){setVueltaRows([]);setVueltaReady(false)}}
+    }
+    loadPreview()
+    const timer=setInterval(()=>loadPreview({silent:true}),60000)
+    const onFocus=()=>loadPreview({silent:true})
+    const onVisible=()=>{if(document.visibilityState==='visible')onFocus()}
+    window.addEventListener('focus',onFocus);document.addEventListener('visibilitychange',onVisible)
+    return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',onFocus);document.removeEventListener('visibilitychange',onVisible)}
+  },[showingPreview,user?.authUserId,ranges.month.start,ranges.month.end])
+
+
+  // The classic ranking remains closed after 2026.
   useEffect(() => {
     if(showingPreview||topRankingClosed){setLoading(false);return}
     let active = true
@@ -498,7 +532,7 @@ export default function PublicWeeklyRanking() {
           <div><strong>La Vuelta · Comunidad PR</strong><p className="mt-0.5 text-xs">Tus registros personales del mes en curso.</p></div>
           <button type="button" onClick={() => toggleVuelta(!showingPreview)} className="min-h-11 rounded-xl bg-teal-200 px-4 font-black text-teal-950">{showingPreview ? 'Ver ranking anterior' : 'Volver a La Vuelta'}</button>
         </div>}
-        {showingPreview ? <Suspense fallback={<p className="p-4">Cargando La Vuelta…</p>}><LaVueltaPreview viewer={{name:profileName(previewViewerProfile),photo:profilePhoto(previewViewerProfile)||profilePhoto(user)}} profileId={myId} periodDay={rangeDay} /></Suspense> : topRankingClosed ? <>
+        {showingPreview ? <Suspense fallback={<p className="p-4">Cargando La Vuelta…</p>}><LaVueltaPreview participants={vueltaRows} liveReady={vueltaReady} showHistory={verifiedDirector} viewer={{name:profileName(previewViewerProfile),photo:profilePhoto(previewViewerProfile)||profilePhoto(user)}} profileId={myId} periodDay={rangeDay} /></Suspense> : topRankingClosed ? <>
           <section className="rounded-[30px] border border-[#DFFF00]/30 bg-[#111411] p-6 sm:p-8" aria-label="TopRanking finalizado">
             <p className="text-[10px] font-black uppercase tracking-[.22em] text-[#DFFF00]">TEMPORADA 2027</p>
             <h1 className="mt-3 text-4xl font-black tracking-tight">No es un adiós.<br/><span className="text-[#DFFF00]">Es un cambio de pista.</span></h1>
