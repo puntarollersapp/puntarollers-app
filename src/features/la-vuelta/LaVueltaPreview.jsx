@@ -9,9 +9,9 @@ import './laVuelta.css'
 import './laVuelta2027.css'
 import './vueltaOrbit2027.css'
 
-const GOAL = 400
+const GOAL = 1200
 const COMMUNITY_GOAL = 25
-const MILESTONES = [100, 250, GOAL]
+const MILESTONES = [400, 800, GOAL]
 export default function LaVueltaPreview({ participants = [], liveReady = false, viewer, profileId, periodDay, showHistory = false }) {
   const roster = useMemo(()=>liveReady
     ? participants.filter(row=>Number.isFinite(Number(row.km)) && Number(row.km)>0).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),'es-UY'))
