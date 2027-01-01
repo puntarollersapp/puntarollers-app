@@ -132,7 +132,7 @@ export function VueltaCommunity({roster,km,goal,isDemo,countGoal,children,afterE
         <div className="lv-energy-summary">
           {view==='orbit'?<div className="lv-orbit-overview">
              <div><span className="vuelta-stat-label">Meta de distancia</span><strong>{pct}<small>%</small></strong></div>
-             <span className="lv-orbit-remaining">{km>=goal?'Meta alcanzada':`Faltan ${fmt(goal-km)} km`}</span>
+             <span className="lv-orbit-remaining">{km>=goal?'Distancia alcanzada':`Faltan ${fmt(goal-km)} km`}</span>
              <progress aria-label="Avance de distancia" max={goal} value={Math.min(km,goal)}/>
            </div>:<div><span className="vuelta-stat-label">Kilómetros entre todos</span><p className="vuelta-total" aria-live="polite"><strong>{fmt(km)}</strong> / {goal} km</p></div>}
           <div className="lv-energy-participation">
