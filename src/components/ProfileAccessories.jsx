@@ -9,6 +9,7 @@ export default function ProfileAccessories({profile,compact=false}){
  const id=user?.id
  const equipped=useEquippedAccessory(id)
  const accessoryStrip=useRef(null)
+ const accessoryDialog=useRef(null)
  const [open,setOpen]=useState(false),[catalog,setCatalog]=useState([]),[owned,setOwned]=useState([]),[chosen,setChosen]=useState(null)
  const [busy,setBusy]=useState(false),[loading,setLoading]=useState(false),[error,setError]=useState(''),[now,setNow]=useState(Date.now)
  const allowed=accessoryAccess(user,now)
@@ -40,6 +41,13 @@ export default function ProfileAccessories({profile,compact=false}){
   return()=>{active=false;clearInterval(timer);window.removeEventListener('focus',load);document.removeEventListener('visibilitychange',load)}
  },[open,id,profile?.id,allowed])
  useEffect(()=>{setCatalog([]);setOwned([]);setChosen(null);setOpen(false)},[id])
+ // A native top-layer dialog sits above the fixed mobile navigation.
+ useEffect(()=>{
+  const dialog=accessoryDialog.current
+  if(!open||!dialog)return
+  if(!dialog.open)dialog.showModal()
+  return()=>{if(dialog.open)dialog.close()}
+ },[open])
  if(!accessoryAccess(user,now)||!id||profile?.id!==id)return null
  async function equip(code){
   if(busy||!visibleOwned.includes(code)&&code!==null)return
@@ -87,15 +95,44 @@ export default function ProfileAccessories({profile,compact=false}){
     {!compact&&ownerControls}
     {error&&!open&&<p className="mt-1 text-[10px] text-rose-200">{error}</p>}
   </section>
-  {open&&<div role="dialog" aria-modal="true" aria-label="Mis accesorios" className="fixed inset-0 z-[120] flex items-end justify-center bg-black/80 p-3 backdrop-blur-sm" onClick={()=>!busy&&setOpen(false)}>
-    <div onClick={e=>e.stopPropagation()} className="max-h-[85dvh] w-full max-w-lg overflow-y-auto rounded-[32px] border border-white/10 bg-gradient-to-b from-[#211a27] to-[#101015] p-5 text-left text-white">
-      <div className="flex items-center justify-between"><div><p className="text-[10px] font-black tracking-widest text-violet-300">PERSONALIZÁ TU PERFIL</p><h2 className="mt-1 text-2xl font-black">Mis accesorios</h2></div><button type="button" disabled={busy} onClick={()=>setOpen(false)} className="min-h-11 px-3 text-sm text-white/70">Cerrar ×</button></div>
-      <p className="mt-3 text-[12px] leading-[1.55] text-white/75"><strong className="font-bold text-white/95">¡Coleccioná accesorios!</strong> Desbloquealos con tus asistencias, kilómetros, logros y eventos. También hay regalos especiales. Equipá tu favorito y los demás podrán verlo junto a tu foto en tu perfil y en RollerFeed.</p>
-      <div className="mt-2 bg-[radial-gradient(ellipse_at_center,rgba(255,0,85,.12),transparent_70%)] p-4 text-center"><div className="relative mx-auto h-24 w-24"><div className="grid h-full w-full place-items-center overflow-hidden rounded-[26px] border border-white/10 bg-white/10">{profile?.foto?<img src={profile.foto} alt="" className="h-full w-full object-cover"/>:<span className="text-2xl font-black">PR</span>}</div>{preview&&<ProfileAccessory preview={preview} large/>}</div><p className="mt-3 text-xs text-white/65">Vista previa · {preview?.title||'Sin accesorio'}</p>{chosen&&!visibleOwned.includes(chosen)&&<p className="mt-1 text-[10px] font-bold text-amber-200">🔒 Bloqueado · desbloquealo para equiparlo</p>}</div>
-      {compact&&ownerControls}
-      {error&&<p role="alert" className="mt-3 rounded-xl bg-red-500/15 p-3 text-sm text-red-100">{error}</p>}
-      {loading?<p className="mt-4 text-sm text-white/60">Cargando…</p>:<><p className="mt-4 text-xs font-bold text-white/65">{visibleOwned.length} / {catalog.length} desbloqueados</p><div className="mt-3 flex snap-x gap-2 overflow-x-auto pb-2 [scrollbar-width:none]">{catalog.map(c=>{const unlocked=visibleOwned.includes(c.code);return <button type="button" key={c.code} disabled={busy} onClick={()=>setChosen(c.code)} className={'relative flex min-h-24 w-24 shrink-0 snap-start flex-col items-center justify-center gap-1 rounded-2xl p-2 '+(chosen===c.code?'bg-[#FF0055]/10 ring-1 ring-[#FF0055]/40':'bg-transparent')}><img src={accessoryUrl(c.asset_file)} alt="" loading="lazy" className={'h-12 w-12 object-contain '+(!unlocked?'grayscale opacity-30':'')}/><span className="text-center text-[10px] font-bold">{c.title}</span>{!unlocked&&<span className="text-[9px] text-white/50">🔒 Bloqueado</span>}</button>})}</div>{chosen&&<p className="mt-3 text-xs leading-5 text-white/70">{catalog.find(c=>c.code===chosen)?.unlock_description}</p>}<div className="mt-4 flex gap-2"><button type="button" onClick={()=>equip(chosen)} disabled={busy||!visibleOwned.includes(chosen)} className="min-h-12 flex-1 rounded-xl bg-[#FF0055] text-sm font-black text-white disabled:opacity-35">{busy?'Guardando…':'Equipar'}</button><button type="button" disabled={busy} onClick={()=>equip(null)} className="min-h-12 rounded-xl bg-white/10 px-4 text-xs font-bold">Quitar</button></div></>}
+  {open&&<dialog ref={accessoryDialog} aria-label="Mis accesorios" aria-modal="true"
+    className="pr-native-modal bg-black/80 flex items-end justify-center backdrop-blur-sm sm:items-center"
+    style={{paddingTop:'max(12px, env(safe-area-inset-top))',paddingBottom:'max(12px, env(safe-area-inset-bottom))',paddingLeft:'12px',paddingRight:'12px'}}
+    onCancel={e=>{e.preventDefault();if(!busy)setOpen(false)}}
+    onClick={e=>{if(e.target===e.currentTarget&&!busy)setOpen(false)}}>
+    <div className="flex min-h-0 w-full max-w-lg flex-col overflow-hidden rounded-[28px] border border-white/10 bg-gradient-to-b from-[#211a27] to-[#101015] text-left text-white"
+      style={{maxHeight:'calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)))'}}>
+      <div className="flex shrink-0 items-center justify-between border-b border-white/10 px-4 py-3">
+        <div><p className={'text-[10px] font-black tracking-widest '+(compact?'text-[#dfff00]':'text-violet-300')}>PERSONALIZÁ TU PERFIL</p><h2 className="mt-1 text-xl font-black">Mis accesorios</h2></div>
+        <button type="button" disabled={busy} onClick={()=>setOpen(false)} className="min-h-11 px-3 text-sm text-white/70">Cerrar ×</button>
+      </div>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain touch-pan-y px-4 pb-4 pt-3 [-webkit-overflow-scrolling:touch]" tabIndex={0} aria-label="Explorá tus accesorios">
+        <p className="text-[12px] leading-[1.55] text-white/75"><strong className="font-bold text-white/95">¡Coleccioná accesorios!</strong> Desbloquealos con tus asistencias, kilómetros, logros y eventos. Equipá tu favorito y los demás podrán verlo junto a tu foto.</p>
+        <div className="mt-2 bg-[radial-gradient(ellipse_at_center,rgba(255,0,85,.12),transparent_70%)] p-3 text-center">
+          <div className="relative mx-auto h-20 w-20"><div className="grid h-full w-full place-items-center overflow-hidden rounded-[24px] border border-white/10 bg-white/10">{profile?.foto?<img src={profile.foto} alt="" className="h-full w-full object-cover"/>:<span className="text-2xl font-black">PR</span>}</div>{preview&&<ProfileAccessory preview={preview} large/>}</div>
+          <p className="mt-3 text-xs text-white/65">Vista previa · {preview?.title||'Sin accesorio'}</p>
+        </div>
+        {compact&&ownerControls}
+        {loading?<p className="mt-3 text-sm text-white/60">Cargando…</p>:<>
+          <p className="mt-3 text-xs font-bold text-white/65">{visibleOwned.length} / {catalog.length} desbloqueados</p>
+          <div className="mt-2 grid grid-cols-3 gap-2 sm:grid-cols-4" aria-label="Catálogo de accesorios">
+            {catalog.map(c=>{const unlocked=visibleOwned.includes(c.code);return <button type="button" key={c.code} disabled={busy} aria-pressed={chosen===c.code} onClick={()=>setChosen(c.code)} className={'relative flex min-h-24 min-w-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-2xl p-2 '+(chosen===c.code?(compact?'bg-[#dfff00]/10 ring-1 ring-inset ring-[#dfff00]/60':'bg-[#FF0055]/10 ring-1 ring-inset ring-[#FF0055]/40'):'bg-white/[.035]')}><img src={accessoryUrl(c.asset_file)} alt="" loading="lazy" className={'h-12 w-12 object-contain '+(!unlocked?'grayscale opacity-30':'')}/><span className="text-center text-[10px] font-bold break-words">{c.title}</span>{!unlocked&&<span className="text-[9px] text-white/50">🔒 Bloqueado</span>}</button>})}
+          </div>
+        </>}
+      </div>
+      <div className="shrink-0 border-t border-white/10 bg-[#101015] px-4 py-3" aria-label="Acciones del accesorio">
+        {error&&<p role="alert" className="mb-2 rounded-xl bg-red-500/15 p-2 text-xs text-red-100">{error}</p>}
+        {!loading&&<>
+          <p className="truncate text-xs font-bold text-white/90" aria-live="polite">{chosen?catalog.find(c=>c.code===chosen)?.title||'Accesorio seleccionado':'Elegí un accesorio'}</p>
+          {chosen&&!visibleOwned.includes(chosen)&&<p className="mt-1 text-[10px] font-bold text-amber-200">🔒 Bloqueado · desbloquealo para equiparlo</p>}
+          {chosen&&<p className="mt-1 max-h-12 overflow-y-auto text-[11px] leading-4 text-white/65">{catalog.find(c=>c.code===chosen)?.unlock_description}</p>}
+          <div className="mt-2 flex gap-2">
+            <button type="button" onClick={()=>equip(chosen)} disabled={busy||!visibleOwned.includes(chosen)} className={'min-h-12 flex-1 rounded-xl text-sm font-black disabled:opacity-35 '+(compact?'bg-[#dfff00] text-[#151a12]':'bg-[#FF0055] text-white')}>{busy?'Guardando…':'Equipar'}</button>
+            <button type="button" disabled={busy} onClick={()=>equip(null)} className="min-h-12 rounded-xl bg-white/10 px-4 text-xs font-bold">Quitar</button>
+          </div>
+        </>}
+      </div>
     </div>
-  </div>}
+  </dialog>}
  </>
 }
