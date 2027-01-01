@@ -67,7 +67,7 @@ assert.match(coupons,/row\.guardian\|\|row\.name/)
 console.log('PR FLEX: per-card, per-recipient private access draft and native Business package.')
 
 const inbox=readFileSync(new URL('../src/components/admin/WelcomeNoticeInbox.jsx',import.meta.url),'utf8')
-const noticeSql=readFileSync(new URL('../supabase/migrations/20270101162846_pr_welcome_notice_inbox.sql',import.meta.url),'utf8')
+const noticeSql=readFileSync(new URL('../supabase/migrations/20270101163100_pr_welcome_notice_inbox.sql',import.meta.url),'utf8')
 assert.match(inbox,/rpc\('pr_welcome_notice_inbox'\)/)
 assert.match(inbox,/rpc\('pr_welcome_notice_mark',\{p_kind:row.kind,p_entity:row.entity,p_sent:value\}/)
 assert.match(inbox,/couponRpc\('issue_recovery',\{p_card:row.entity\}/)

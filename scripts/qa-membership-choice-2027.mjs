@@ -45,7 +45,7 @@ for(const [key,day,title,time,aud,venue,enabled,from] of [
 await q("insert into pr_check_turn_memberships values('p:adult-a','adult-a',null,$1)",[ids.s2])
 for(const [id,status,plan,paid,monto] of [['adult-a','pendiente',null,null,1700],['adult-b','pendiente',null,null,1700],['paid','pagado','vip','2027-01-01',2200],['special','bonificado','standard',null,1700]])
  await q('insert into pr_mensualidades(alumno_id,periodo,estado,modalidad_2027,fecha_pago,monto) values($1,$2,$3,$4,$5,$6)',[id,period,status,plan,paid,monto])
-const actual=readFileSync(new URL('../supabase/migrations/20270101162500_pr_membership_choice_2027.sql',import.meta.url),'utf8')
+const actual=readFileSync(new URL('../supabase/migrations/20270101162759_pr_membership_choice_2027.sql',import.meta.url),'utf8')
 // Freeze the synthetic business clock (no production manipulation); test real SQL otherwise.
 const migration=actual.replaceAll("(now() at time zone 'America/Montevideo')::date","date '2027-01-01'").replaceAll("date_trunc('month',timezone('America/Montevideo',now()))::date","date '2027-01-01'")
 await db.exec(migration)
