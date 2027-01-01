@@ -172,7 +172,7 @@ function HallOfChampions({ octoberResult, novemberResult, decemberResult = null,
     <div className="relative text-center"><p className="text-[10px] font-black uppercase tracking-[.25em] text-[#c9fb60]">PR UNLOCK · LEGADO</p>
       <h2 className="mt-2 text-[clamp(27px,7vw,42px)] font-black uppercase italic leading-none text-[#f3f1e9]">HALL OF <span className="text-[#c9fb60]">CHAMPIONS.</span></h2>
       <p className="mx-auto mt-3 max-w-lg text-xs leading-5 text-white/60">Hay kilómetros que se recorren. Y nombres que quedan en la historia.</p>
-      <div className="mt-5 grid grid-cols-2 items-stretch gap-2 sm:gap-4">{editions.map(({key,month,result})=><article key={key} className="flex min-w-0 flex-col items-center rounded-[22px] border border-[#c9fb60]/20 bg-black/25 p-2.5 text-center sm:p-5">
+      <div className="mt-5 grid grid-cols-1 items-stretch gap-3 sm:grid-cols-3">{editions.map(({key,month,result})=><article key={key} className="flex min-w-0 flex-col items-center rounded-[22px] border border-[#c9fb60]/20 bg-black/25 p-2.5 text-center sm:p-5">
         <p className="text-[9px] font-black uppercase tracking-[.12em] text-[#c9fb60] sm:text-xs">{result?.finalized_at&&result?.winner_name?'Ganadora':'Cierre'} de {month}</p><p className="mt-1 text-[9px] font-bold text-white/45">2026</p>
         {result?.finalized_at&&result?.winner_name?<><div className="relative mt-4">{result.winner_photo?<img src={result.winner_photo} alt="" className="h-20 w-20 rounded-full border-[3px] border-[#c9fb60]/55 object-cover shadow-[0_0_28px_rgba(201,251,96,.15)] sm:h-28 sm:w-28"/>:<div className="grid h-20 w-20 place-items-center rounded-full border-[3px] border-[#c9fb60]/50 bg-[#c9fb60]/10 text-xl font-black sm:h-28 sm:w-28">{initials(result.winner_name)}</div>}<span className="absolute -bottom-2 left-1/2 -translate-x-1/2 rounded-full border border-[#c9fb60]/40 bg-[#182016] px-2 py-1 text-[12px]" aria-hidden="true">🏆</span></div>
         <h3 className="mt-5 min-h-[3em] w-full break-words text-sm font-black leading-tight text-[#f3f1e9] [overflow-wrap:anywhere] sm:text-lg">{result.winner_name}</h3><p className="mt-2 text-[clamp(18px,5vw,30px)] font-black leading-tight text-[#c9fb60]">{km(result.winner_km)} <span className="text-[10px]">km</span></p><p className="mt-1 text-[9px] leading-4 text-white/50">Kilómetros de la misión</p>
@@ -183,6 +183,36 @@ function HallOfChampions({ octoberResult, novemberResult, decemberResult = null,
       {champions.length>0&&<p className="mx-auto mt-4 max-w-lg text-xs leading-5 text-white/70">{champions.length>1?'¡Felicitaciones a nuestras campeonas!':'¡Felicitaciones a nuestra campeona!'} Gracias por sumar kilómetros y hacer crecer a toda la comunidad.</p>}
       <p className="mt-4 text-[9px] font-bold uppercase tracking-[.18em] text-white/30">El esfuerzo se recuerda. El legado permanece.</p>
     </div>
+  </section>
+}
+
+// Closed official results, deliberately separate from live rankings and awards.
+const LEGACY_WINNER_CAMPAIGNS = [
+  'cae7fa65-2dfc-4e02-ac23-dd50f78d0ac9',
+  '898cf83d-ff61-480a-8178-c79cbb665bea',
+  '0d93d67d-d0a9-4c4e-8292-9de3c2fa1508',
+]
+function PermanentHallOfChampions() {
+  const [state,setState]=useState({status:'loading',rows:[]})
+  const [retry,setRetry]=useState(0)
+  useEffect(()=>{
+    let active=true
+    async function load(){
+      try {
+        const {data,error}=await supabase.from('pr_unlock_results')
+          .select('campaign_id,winner_name,winner_photo,winner_km,unlocked_level,prize_title,group_km,finalized_at')
+          .in('campaign_id',LEGACY_WINNER_CAMPAIGNS).not('finalized_at','is',null)
+        if(error)throw error
+        if(active)setState({status:'ready',rows:data||[]})
+      } catch {if(active)setState({status:'error',rows:[]})}
+    }
+    load()
+    return()=>{active=false}
+  },[retry])
+  const rows=LEGACY_WINNER_CAMPAIGNS.map(id=>state.rows.find(row=>row.campaign_id===id)||null)
+  return <section id="hall-of-champions" className="mt-6 scroll-mt-24" aria-label="Ganadores históricos de PR Unlock 2026">
+    {state.status==='loading' ? <p className="rounded-2xl border border-white/10 p-4 text-sm text-white/65" role="status">Cargando campeones oficiales…</p> : state.status==='error' ? <p className="rounded-2xl border border-white/10 p-4 text-sm text-white/65" role="status">No pudimos consultar el archivo. <button className="underline" type="button" onClick={()=>{setState({status:'loading',rows:[]});setRetry(v=>v+1)}}>Reintentar</button></p> : <HallOfChampions octoberResult={rows[0]} novemberResult={rows[1]} decemberResult={rows[2]} includeDecember/>}
+    <p className="mt-3 text-center text-xs leading-5 text-white/60">Archivo oficial de octubre a diciembre de 2026. Los premios de esta etapa se conservan para su entrega; no hay nuevos premios individuales en La Vuelta 2027.</p>
   </section>
 }
 
@@ -532,17 +562,15 @@ export default function PublicWeeklyRanking() {
           <div><strong>La Vuelta · Comunidad PR</strong><p className="mt-0.5 text-xs">Tus registros personales del mes en curso.</p></div>
           <button type="button" onClick={() => toggleVuelta(!showingPreview)} className="min-h-11 rounded-xl bg-teal-200 px-4 font-black text-teal-950">{showingPreview ? 'Ver ranking anterior' : 'Volver a La Vuelta'}</button>
         </div>}
+        {topRankingClosed && <a href="#hall-of-champions" className="mb-5 flex min-h-12 items-center justify-center rounded-[18px] border border-[#c9fb60]/25 bg-[#c9fb60]/[.07] px-4 text-xs font-black text-[#c9fb60]">🏆 HALL OF CHAMPIONS · GANADORES 2026 ↓</a>}
         {showingPreview ? <Suspense fallback={<p className="p-4">Cargando La Vuelta…</p>}><LaVueltaPreview participants={vueltaRows} liveReady={vueltaReady} showHistory={verifiedDirector} viewer={{name:profileName(previewViewerProfile),photo:profilePhoto(previewViewerProfile)||profilePhoto(user)}} profileId={myId} periodDay={rangeDay} /></Suspense> : topRankingClosed ? <>
           <section className="rounded-[30px] border border-[#DFFF00]/30 bg-[#111411] p-6 sm:p-8" aria-label="TopRanking finalizado">
             <p className="text-[10px] font-black uppercase tracking-[.22em] text-[#DFFF00]">TEMPORADA 2027</p>
             <h1 className="mt-3 text-4xl font-black tracking-tight">No es un adiós.<br/><span className="text-[#DFFF00]">Es un cambio de pista.</span></h1>
-            <p className="mt-4 text-sm leading-6 text-white/70">El TopRanking individual y sus premios cerraron el 31 de diciembre de 2026. Tus salidas, tus kilómetros y tu historial siguen intactos. Próximamente, La Vuelta nos invita a avanzar en comunidad.</p>
-            <p className="mt-3 text-xs text-white/55">Los resultados y premios de diciembre se conservan para su verificación y liquidación.</p>
+            <p className="mt-4 text-sm leading-6 text-white/70">El TopRanking individual y sus premios cerraron el 31 de diciembre de 2026. Tus salidas, tus kilómetros y tu historial siguen intactos. La Vuelta 2027 nos invita a avanzar en comunidad.</p>
+            <p className="mt-3 text-xs text-white/55">Los premios de octubre, noviembre y diciembre se conservan para su entrega.</p>
           </section>
-          <details className="mt-5 rounded-[24px] border border-white/10 bg-white/[.03] p-4">
-            <summary className="cursor-pointer font-black text-sm">Archivo histórico · Premios 2026</summary>
-            <p className="mt-4 text-xs text-white/60">El archivo se conserva para su revisión y liquidación. Los resultados compartidos estarán disponibles cuando se confirme una fuente compatible.</p>
-          </details>
+          <p className="mt-5 text-xs text-white/60">Archivo histórico · Premios 2026. El archivo se conserva para su revisión y liquidación.</p>
           <Link to={user ? '/app/actividad' : '/'} className="mt-5 flex min-h-12 items-center justify-center rounded-[18px] border border-white/10 bg-white/[.04] text-xs font-black text-white/55">{user ? 'VOLVER AL ROLLER FEED' : 'VOLVER A PUNTA ROLLERS'}</Link>
         </> : <>
         <section className="relative isolate overflow-hidden rounded-[30px] border border-[#c9fb60]/20 bg-[#111419] px-5 pb-6 pt-7 shadow-[0_25px_80px_rgba(0,0,0,.38)] sm:px-8 sm:py-9">
@@ -632,6 +660,7 @@ export default function PublicWeeklyRanking() {
 
         <Link to={user ? '/app/actividad' : '/'} className="mt-5 flex min-h-12 items-center justify-center rounded-[18px] border border-white/10 bg-white/[.04] text-xs font-black text-white/55">{user ? 'VOLVER AL ROLLER FEED' : 'VOLVER A PUNTA ROLLERS'}</Link>
         </>}
+        {topRankingClosed && <PermanentHallOfChampions/>}
       </div>
     </Shell>
   )
