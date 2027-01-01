@@ -21,3 +21,13 @@ test('all three podium surfaces gated and historical archive separate',()=>{
  assert.match(p,/combineSkatingSources\(/)
 })
 
+
+test('closed official Hall stays pinned without reopening campaigns or mutating awards',()=>{
+ const p=readFileSync('src/pages/PublicWeeklyRanking.jsx','utf8')
+ const hall=p.slice(p.indexOf('function PermanentHallOfChampions'),p.indexOf('function PRUnlock('))
+ assert.match(p,/href="#hall-of-champions"/);assert.match(p,/topRankingClosed && <PermanentHallOfChampions\/>/)
+ assert.match(hall,/from\('pr_unlock_results'\)/);assert.match(hall,/\.in\('campaign_id',LEGACY_WINNER_CAMPAIGNS\)\.not\('finalized_at','is',null\)/)
+ assert.match(hall,/winner_name,winner_photo,winner_km,unlocked_level,prize_title,group_km,finalized_at/)
+ assert.match(hall,/octoberResult=\{rows\[0\]\} novemberResult=\{rows\[1\]\} decemberResult=\{rows\[2\]\} includeDecember/)
+ assert.doesNotMatch(hall,/\.(insert|update|delete|upsert|rpc)\(/)
+})
