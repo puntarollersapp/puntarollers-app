@@ -23,7 +23,7 @@ export function accessWelcomeMessage(name) {
   '',
   'https://www.puntarollers.com/login',
   '',
-  'Desde tu perfil podrás consultar los horarios asignados, los beneficios de tu membresía y todas las novedades de PR 2027',
+  'Desde tu cuenta podés acceder a tu perfil, tu QR de clase, las novedades de PR y todas las funciones disponibles para vos',
   '',
   'Para que lo tengas en cuenta, tu próxima mensualidad se abona del 1 al 10 del mes siguiente al que ya abonaste',
   '',
