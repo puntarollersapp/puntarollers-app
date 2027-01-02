@@ -103,3 +103,8 @@ test('profile reminder and request use self-scoped authoritative state, refresh 
  assert.equal(approximateClassValue('standard',null),null);assert.equal(paymentAmountForPlan('standard',1500),1500);assert.equal(paymentAmountForPlan('standard',1700),1700);assert.equal(paymentAmountForPlan('libre',1500),2000);assert.equal(paymentAmountForPlan('vip',1500),2200);
  assert.match(read('src/pages/Inscripciones2026.jsx'),/paymentAmountForPlan\(id,1700\)/);assert.match(read('src/components/profile/Membership2027.jsx'),/amount=\{due\?\.monto\}/);
  });
+
+ test('member class value informs actual attendance calculation, never an approximate forecast',async()=>{
+ const {readFileSync}=await import('node:fs');const value=readFileSync(new URL('../src/components/MembershipClassValue.jsx',import.meta.url),'utf8');
+ assert.match(value,/Valor efectivo por clase/);assert.match(value,/mensualidad que realmente abonaste/);assert.match(value,/asistencias registradas con tu QR/);assert.match(value,/no implica ningún cargo adicional/);assert.doesNotMatch(value,/approximateClassValue|4 semanas|Ejemplo con una cuota|Valor aprox/);
+ });
