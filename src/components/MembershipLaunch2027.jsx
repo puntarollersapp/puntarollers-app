@@ -5,7 +5,7 @@ import { MEMBERSHIP_PLANS } from '../lib/membership2027'
 
 const abbreviated={'Lunes':'Lun','Miércoles':'Mié','Sábado':'Sáb'}
 const subtitles=['Tu ritmo','Más pista','Más flexibilidad']
-const plans=MEMBERSHIP_PLANS.map((p,i)=>({id:p.id,number:'0'+(i+1),label:p.name,subtitle:subtitles[i],amount:p.price,price:p.price?'$ '+p.price.toLocaleString('es-UY'):'Tu cuota habitual',days:p.days.map(d=>abbreviated[d]),benefit:p.description,saturday:p.id==='vip'?'Sábado · cambio de turno':'Sábado · turno fijo'}))
+const plans=MEMBERSHIP_PLANS.map((p,i)=>({id:p.id,number:'0'+(i+1),label:p.name,subtitle:subtitles[i],amount:p.price,price:p.price?'$ '+p.price.toLocaleString('es-UY'):'Tu mensualidad actual',days:p.days.map(d=>abbreviated[d]),benefit:p.description,saturday:p.id==='vip'?'Sábado · cambio de turno':'Sábado · turno fijo'}))
 const schedules=[
  {day:'Lunes',access:'Libre y VIP',rows:[['19:00–20:00','Principiantes'],['20:00–21:00','Avanzados']]},
  {day:'Miércoles',access:'Todas las modalidades',rows:[['19:00–20:00','Principiantes'],['20:00–21:00','Intermedios + avanzados']]},
@@ -57,10 +57,10 @@ export default function MembershipLaunch2027({ownerPreview=false,released=false}
        <div className="pr27-member-ticket-bottom"><span>{plan.subtitle}</span><b>2027</b></div>
       </div>
       <div className="pr27-member-days" aria-label={'Días de clase: '+plan.days.join(', ')}>{plan.days.map(day=><span className="pr27-member-day-on" key={day}>✓ {day}</span>)}</div>
-      {plan.id==='standard'&&<p className="pr27-member-current">Con Standard conservás tu cuota habitual.</p>}
+      {plan.id==='standard'&&<p className="pr27-member-current">Standard es la mensualidad que estás abonando actualmente.</p>}
       <p className="pr27-member-benefit">{plan.benefit}</p>
       <strong className="pr27-member-flex">{plan.saturday}</strong>
-      <MembershipClassValue planId={plan.id} amount={plan.amount??1700} example={plan.id==='standard'}/>
+      <MembershipClassValue planId={plan.id} amount={plan.amount}/>
     </section>)}
     <ScheduleCard active={active===plans.length}/>
    </div>
@@ -69,6 +69,6 @@ export default function MembershipLaunch2027({ownerPreview=false,released=false}
     <div>{slides.map((slide,index)=><button key={slide.id} type="button" aria-label={slide.label} aria-current={index===active?'true':undefined} onClick={()=>select(index)}><span/></button>)}</div>
     <button type="button" aria-label="Membresía siguiente" disabled={active===slides.length-1} onClick={()=>select(active+1)}>›</button>
    </nav>
-   <footer className="pr27-membership-footer"><span aria-hidden="true">↗</span><p>Tu modalidad y cuota se acreditan desde Tesorería. Standard conserva tu cuota habitual. La fecha límite de pago es el día 10 de cada mes.</p></footer>
+   <footer className="pr27-membership-footer"><span aria-hidden="true">↗</span><p>Tu modalidad y cuota se acreditan desde Tesorería. Standard mantiene tu mensualidad actual. La fecha límite de pago es el día 10 de cada mes.</p></footer>
  </article>
 }

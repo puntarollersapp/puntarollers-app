@@ -94,3 +94,12 @@ test('profile reminder and request use self-scoped authoritative state, refresh 
  assert.match(choice,/Desde el 11 de enero/)
  assert.match(choice,/Enviar solicitud a Tesorería/)
 })
+
+ test('informative Standard never advertises an example price; own accredited price and new enrollment remain distinct',async()=>{
+ const {readFileSync}=await import('node:fs');const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8');
+ const launch=read('src/components/MembershipLaunch2027.jsx'),choice=read('src/components/profile/MembershipRequest2027.jsx');
+ assert.match(launch,/Tu mensualidad actual/);assert.match(launch,/Standard es la mensualidad que estás abonando actualmente/);assert.doesNotMatch(launch,/1700|1\.700|example=/);assert.match(launch,/amount=\{plan.amount\}/);
+ assert.match(choice,/p.price!==null\?money\(p.price\):'Tu cuota actual'/);assert.doesNotMatch(choice,/standardPrice|Number\(data.due\?\.monto\)/);
+ assert.equal(approximateClassValue('standard',null),null);assert.equal(paymentAmountForPlan('standard',1500),1500);assert.equal(paymentAmountForPlan('standard',1700),1700);assert.equal(paymentAmountForPlan('libre',1500),2000);assert.equal(paymentAmountForPlan('vip',1500),2200);
+ assert.match(read('src/pages/Inscripciones2026.jsx'),/paymentAmountForPlan\(id,1700\)/);assert.match(read('src/components/profile/Membership2027.jsx'),/amount=\{due\?\.monto\}/);
+ });
