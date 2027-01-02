@@ -12,7 +12,7 @@ export default function PublicLayout({ children }) {
     )
 
     legacyKidsLinks.forEach((link) => {
-      link.setAttribute('href', '/inscripciones-kids-2026')
+      link.setAttribute('href', '/inscripciones-kids-2027')
       link.removeAttribute('target')
       link.removeAttribute('rel')
     })

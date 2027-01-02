@@ -50,7 +50,7 @@
       ]
     },
     {
-      "src": "^/inscripciones-2026/?$",
+      "src": "^/inscripciones-(?:2026|2027)/?$",
       "dest": "/share-meta/adultos.html",
       "methods": [
         "GET",
@@ -58,7 +58,7 @@
       ]
     },
     {
-      "src": "^/inscripciones-kids-2026/?$",
+      "src": "^/inscripciones-kids-(?:2026|2027)/?$",
       "dest": "/share-meta/kids.html",
       "methods": [
         "GET",
