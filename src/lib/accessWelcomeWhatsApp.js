@@ -17,16 +17,21 @@ export function accessWelcomeMessage(name) {
  return [
   greeting,
   '',
-  '¡Bienvenido/a a Punta Rollers! Tu usuario ya quedó habilitado. Estamos felices de que seas parte de esta comunidad 🛼',
+  '¡Te damos la bienvenida a Punta Rollers!',
   '',
-  'Para ingresar, usá tu documento y el PIN que elegiste al registrarte. Escribí el documento sin puntos ni guiones:',
+  'Tu usuario ya está habilitado y podés ingresar con tu documento (sin puntos ni guiones) y el PIN que elegiste al registrarte',
+  '',
   'https://www.puntarollers.com/login',
   '',
-  'Si asistís a las clases grupales de adultos, desde tu perfil podés elegir tu membresía y solicitar los turnos que preferís. Tesorería acreditará la mensualidad al confirmar el pago. Recordá que podés abonar hasta el día 10 de cada mes.',
+  'Desde tu perfil podrás consultar los horarios asignados, los beneficios de tu membresía y todas las novedades de PR 2027',
   '',
-  'También vas a encontrar tus beneficios y todas las novedades de PR 2027. Si necesitás ayuda para ingresar, escribinos por acá; estamos para acompañarte.',
+  'Para que lo tengas en cuenta, tu próxima mensualidad se abona del 1 al 10 del mes siguiente al que ya abonaste',
+  '',
+  'Si necesitás ayuda, escribinos por acá',
+  '',
   '¡Nos vemos sobre ruedas!',
-  'Equipo Punta Rollers'
+  '',
+  'Equipo Punta Rollers 💚'
  ].join('\n')
 }
 export function accessWelcomeLink(phone,name) {
