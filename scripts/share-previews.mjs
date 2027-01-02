@@ -11,14 +11,14 @@ export const shareRoutes = [
     "alt": "Punta Rollers · Temporada 2027 · Escuela de patinaje"
   },
   {
-    "path": "/inscripciones-2026",
+    "path": "/inscripciones-2027",
     "slug": "adultos",
     "title": "Inscripciones de adultos | Punta Rollers",
     "description": "Conocé las modalidades de patinaje para adultos, horarios y disponibilidad en Maldonado y Punta del Este.",
     "alt": "Inscripciones de adultos · Punta Rollers · 2027"
   },
   {
-    "path": "/inscripciones-kids-2026",
+    "path": "/inscripciones-kids-2027",
     "slug": "kids",
     "title": "Inscripciones PR Kids | Punta Rollers",
     "description": "Descubrí las clases de patinaje para niños de Punta Rollers y consultá cómo inscribirte.",

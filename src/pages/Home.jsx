@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import './HomeSummer.css'
 
-const ADULT='/inscripciones-2026', KIDS='/inscripciones-kids-2026'
+const ADULT='/inscripciones-2027', KIDS='/inscripciones-kids-2027'
 const schedule={
  lunes:[
   {time:'19:00',end:'20:00',title:'Principiantes',place:'Estacionamiento La Parada · Punta del Este',type:'Aire libre'},
